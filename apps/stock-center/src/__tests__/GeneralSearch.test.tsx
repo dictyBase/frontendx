@@ -5,10 +5,12 @@ import { MockedProvider } from "@apollo/client/testing"
 import { MemoryRouter } from "react-router-dom"
 import {
   ListStockSuggestionsDocument,
+  RecentStockSearchesDocument,
   StockEntityType,
   StockSearchFieldEnum,
 } from "dicty-graphql-schema"
 import { GeneralSearch } from "../features/NewHome/GeneralSearch"
+import { RECENT_SEARCHES_LIMIT } from "../features/NewHome/RecentStockSearches"
 import { QUERY_LIMIT, MIN_CHARS } from "../features/NewHome/types"
 
 const navigateMock = vi.fn()
@@ -77,7 +79,23 @@ const strainOnlySuggestionsMock = {
   },
 }
 
-const renderGeneralSearch = (mocks = [suggestionsMock]) =>
+const recentSearchesMock = {
+  request: {
+    query: RecentStockSearchesDocument,
+    variables: { limit: RECENT_SEARCHES_LIMIT },
+  },
+  result: {
+    data: {
+      recentStockSearches: [
+        { query: "sadA", searchedAt: "2026-11-20T10:00:00Z" },
+        { query: "gfp", searchedAt: "2026-11-20T09:00:00Z" },
+        { query: "piaA", searchedAt: "2026-11-20T08:00:00Z" },
+      ],
+    },
+  },
+}
+
+const renderGeneralSearch = (mocks = [suggestionsMock, recentSearchesMock]) =>
   render(
     <MockedProvider mocks={mocks} addTypename={false}>
       <MemoryRouter>
@@ -96,6 +114,23 @@ beforeEach(() => {
 test("renders the search input", () => {
   renderGeneralSearch()
   expect(getInput()).toBeInTheDocument()
+})
+
+test("renders recent stock searches below the search input", async () => {
+  renderGeneralSearch()
+  expect(await screen.findByText(/recent searches:/i)).toBeInTheDocument()
+  expect(screen.getByRole("link", { name: "sadA" })).toHaveAttribute(
+    "href",
+    "/catalog?q=sadA",
+  )
+  expect(screen.getByRole("link", { name: "gfp" })).toHaveAttribute(
+    "href",
+    "/catalog?q=gfp",
+  )
+  expect(screen.getByRole("link", { name: "piaA" })).toHaveAttribute(
+    "href",
+    "/catalog?q=piaA",
+  )
 })
 
 test("typing into the input updates its value", async () => {
