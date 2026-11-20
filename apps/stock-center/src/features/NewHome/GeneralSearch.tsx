@@ -3,6 +3,7 @@ import { Box, Typography, ClickAwayListener } from "@mui/material"
 import { SEARCH_MAX_WIDTH, MIN_CHARS } from "./types"
 import { SearchInput } from "./SearchInput"
 import { SearchDropdown } from "./SearchDropdown"
+import { RecentStockSearches } from "./RecentStockSearches"
 import { useComprehensiveSearch } from "./useComprehensiveSearch"
 
 const GeneralSearch = () => {
@@ -84,6 +85,8 @@ const GeneralSearch = () => {
           />
         </Box>
       </ClickAwayListener>
+
+      <RecentStockSearches />
 
       <Box
         sx={{
