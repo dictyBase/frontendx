@@ -6,6 +6,7 @@ import { MemoryRouter, useLocation } from "react-router-dom"
 import { Provider, createStore } from "jotai"
 import {
   SearchStocksDocument,
+  RecentStockSearchesDocument,
   StockEntityType,
   StockSearchFieldEnum,
   StrainType,
@@ -14,6 +15,7 @@ import {
   PlasmidListFilterDocument,
 } from "dicty-graphql-schema"
 import { cartAtom } from "../cartState"
+import { CATALOG_RECENT_SEARCHES_LIMIT } from "../components/CatalogRecentSearches"
 import CatalogSearch from "../pages/catalog/index"
 
 const navigateMock = vi.fn()
@@ -25,6 +27,7 @@ vi.mock("react-router-dom", async () => {
 })
 
 const SEARCH_LIMIT = 50
+const QUERY_TIMEOUT = { timeout: 3000 }
 const searchQuery = "axe"
 const AXEA_SUMMARY = "Axenic growth mutant A"
 const ALL_RESULTS_LABEL = "All Results"
@@ -94,6 +97,23 @@ const baseMocks = [
     result: {
       data: {
         listPlasmids: { plasmids: [], nextCursor: 0 },
+      },
+    },
+  },
+  {
+    request: {
+      query: RecentStockSearchesDocument,
+      variables: { limit: CATALOG_RECENT_SEARCHES_LIMIT },
+    },
+    result: {
+      data: {
+        recentStockSearches: [
+          { query: "axe", searchedAt: "2026-11-20T10:00:00Z" },
+          { query: "sadA", searchedAt: "2026-11-20T09:00:00Z" },
+          { query: "gfp", searchedAt: "2026-11-20T08:00:00Z" },
+          { query: "piaA", searchedAt: "2026-11-20T07:00:00Z" },
+          { query: "yakA", searchedAt: "2026-11-20T06:00:00Z" },
+        ],
       },
     },
   },
@@ -328,6 +348,20 @@ test("renders the search input", () => {
   expect(getInput()).toBeInTheDocument()
 })
 
+test("renders recent stock search pills and clicking one triggers a catalog search", async () => {
+  renderPage([suggestionsMock])
+  const recentPill = await screen.findByRole("button", { name: "axe" })
+  expect(recentPill).toBeInTheDocument()
+  expect(screen.getByRole("button", { name: "sadA" })).toBeInTheDocument()
+  expect(screen.getByRole("button", { name: "gfp" })).toBeInTheDocument()
+  expect(screen.getByRole("button", { name: "piaA" })).toBeInTheDocument()
+  expect(screen.getByRole("button", { name: "yakA" })).toBeInTheDocument()
+
+  await userEvent.click(recentPill)
+  expect(getInput()).toHaveValue(searchQuery)
+  expect(await screen.findByText("axeA", {}, QUERY_TIMEOUT)).toBeInTheDocument()
+})
+
 test("shows the search prompt before any input is entered", async () => {
   renderPage()
   expect(await screen.findByText(/search the catalog/i)).toBeInTheDocument()
@@ -346,8 +380,6 @@ test("typing updates the input value", async () => {
   await userEvent.type(getInput(), searchQuery)
   expect(getInput()).toHaveValue(searchQuery)
 })
-
-const QUERY_TIMEOUT = { timeout: 3000 }
 
 test("shows strain and plasmid results after typing 3+ characters", async () => {
   renderPage()
