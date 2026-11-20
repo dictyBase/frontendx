@@ -71,6 +71,7 @@ import {
   type FilterOption,
   type FilterGroupOption,
 } from "../../components/CatalogFilterSelector"
+import { CatalogRecentSearches } from "../../components/CatalogRecentSearches"
 import { AddToCartButtonHandler } from "../../components/AddToCartButtonHandler"
 import {
   getCountFetcher,
@@ -827,6 +828,12 @@ const CatalogSearch = ({ entity = ENTITY_ALL }: CatalogSearchProperties) => {
           placeholder={SEARCH_PLACEHOLDER[entity]}
           searchTerm={searchTerm}
           onSearchTermChange={onSearchTermChange}
+        />
+
+        {/* Recent searches */}
+        <CatalogRecentSearches
+          activeQuery={searchTerm}
+          onSelectSearch={onSearchTermChange}
         />
 
         {/* Horizontal filter selector */}
