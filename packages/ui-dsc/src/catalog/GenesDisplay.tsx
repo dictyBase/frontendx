@@ -1,7 +1,8 @@
+import { Fragment } from "react"
 import { pipe } from "fp-ts/function"
 import { map as Amap } from "fp-ts/Array"
 import type { Gene } from "dicty-graphql-schema"
-import { LinkTag } from "./LinkTag"
+import { LinkTag, OutgoingGeneLinkTag } from "./LinkTag"
 
 type GenesDisplayProperties = {
   /** List of genes associated with a stock item. */
@@ -15,13 +16,19 @@ type GenesDisplayProperties = {
  * responsibility of the caller — use the `hasUsableName` utility exported from
  * this package before passing genes down to this component.
  *
- * @param genes - The gene associations to display.
+ * @param properties - Component properties containing the gene associations to display.
+ * @returns A fragment of default and outgoing gene link tags for each gene.
  */
 const GenesDisplay = ({ genes }: GenesDisplayProperties) => (
   <>
     {pipe(
       genes,
-      Amap((gene) => <LinkTag key={gene.name} item={gene.name} route="gene" />),
+      Amap((gene) => (
+        <Fragment key={gene.name}>
+          <LinkTag item={gene.name} route="gene" />
+          <OutgoingGeneLinkTag item={gene.name} />
+        </Fragment>
+      )),
     )}
   </>
 )

@@ -39,7 +39,10 @@ test("Displays annotated strains for a phenotype and navigates to strain details
   ).toBeVisible()
   const strainLink = page.getByRole("link", { name: "krsA-" })
   await expect(strainLink).toBeVisible()
-  await expect(page.getByText("DDB_G0269364").first()).toBeVisible()
+  await expect(page.locator('a[href="/gene/DDB_G0269364"]')).toBeVisible()
+  await expect(
+    page.locator('a[href="https://dictybase.org/gene/DDB_G0269364"]'),
+  ).toBeVisible()
 
   await strainLink.click()
   await expect(page).toHaveURL(/\/stockcenter\/strains\/DBS0238720/)

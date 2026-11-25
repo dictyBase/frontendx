@@ -30,7 +30,7 @@ describe("PlasmidDetailsCard", () => {
   test("renders associated genes correctly", () => {
     render(<PlasmidDetailsCard plasmid={mockPlasmid} />)
     mockPlasmid.genes.forEach((gene) => {
-      expect(screen.getByText(gene.name)).toBeInTheDocument()
+      expect(screen.getAllByText(gene.name)).toHaveLength(2)
     })
   })
 
@@ -104,6 +104,12 @@ describe("PlasmidDetailsCard gene filtering", () => {
       <PlasmidDetailsCard plasmid={plasmidWithGenes} />,
     )
     expect(container.querySelector('a[href="/gene/sadA"]')).not.toBeNull()
+    expect(
+      container.querySelector('a[href="https://dictybase.org/gene/sadA"]'),
+    ).not.toBeNull()
     expect(container.querySelector('a[href="/gene/gflB"]')).not.toBeNull()
+    expect(
+      container.querySelector('a[href="https://dictybase.org/gene/gflB"]'),
+    ).not.toBeNull()
   })
 })
