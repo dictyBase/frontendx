@@ -22,7 +22,7 @@ test.each(genes)("Gene name is displayed", ({ name }) => {
       <SearchPhenotypeListItem strain={availableStrain} />
     </BrowserRouter>,
   )
-  expect(screen.getByText(name)).toBeInTheDocument()
+  expect(screen.getAllByText(name)).toHaveLength(2)
 })
 
 test("renders publication link", () => {
@@ -31,8 +31,7 @@ test("renders publication link", () => {
       <SearchPhenotypeListItem strain={availableStrain} />
     </BrowserRouter>,
   )
-  const links = screen.getAllByRole("link")
-  const pubLink = links[2]
+  const pubLink = screen.getByTitle("Visit publication page")
   const pub = availableStrain?.publications as Array<Publication>
   expect(pubLink).toHaveAttribute(
     "href",

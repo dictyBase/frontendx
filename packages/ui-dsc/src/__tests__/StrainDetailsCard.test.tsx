@@ -96,7 +96,13 @@ test("renders a gene tag for every named gene", () => {
     </MemoryRouter>,
   )
   expect(container.querySelector('a[href="/gene/sadA"]')).not.toBeNull()
+  expect(
+    container.querySelector('a[href="https://dictybase.org/gene/sadA"]'),
+  ).not.toBeNull()
   expect(container.querySelector('a[href="/gene/gflB"]')).not.toBeNull()
+  expect(
+    container.querySelector('a[href="https://dictybase.org/gene/gflB"]'),
+  ).not.toBeNull()
 })
 
 test("does not render a 'Reference(s)' row when publications is undefined", () => {

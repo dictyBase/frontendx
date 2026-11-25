@@ -27,7 +27,12 @@ test("Displays Plasmid Details", async ({ page }) => {
   await Promise.all(
     pipe(
       EXPECTED_PLASMID.genes,
-      Amap(({ name }) => expect(details.getByText(name)).toBeVisible()),
+      Amap(async ({ name }) => {
+        await expect(details.locator(`a[href="/gene/${name}"]`)).toBeVisible()
+        await expect(
+          details.locator(`a[href="https://dictybase.org/gene/${name}"]`),
+        ).toBeVisible()
+      }),
     ),
   )
   // Reference(s)
