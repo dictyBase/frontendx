@@ -28,7 +28,7 @@ import {
   traverseArray as IOtraverseArray,
   type IO,
 } from "fp-ts/IO"
-import { map as Rmap } from "fp-ts/Reader"
+import { ap as Rap, map as Rmap } from "fp-ts/Reader"
 import {
   type Option,
   filter as Ofilter,
@@ -42,11 +42,14 @@ import {
   toUndefined as OtoUndefined,
 } from "fp-ts/Option"
 import {
+  apS as RAapS,
   append as RAappend,
+  bindTo as RAbindTo,
   filterMap as RAfilterMap,
   flatMap as RAflatMap,
   fromOption as RAfromOption,
   map as RAmap,
+  of as RAof,
   prepend as RAprepend,
   some as RAsome,
   uniq as RAuniq,
@@ -103,6 +106,38 @@ type SpacingDeclaration = Readonly<{
   value: Option<string>
 }>
 type SpacingDeclarations = readonly SpacingDeclaration[]
+type OptionFormatter = (value: Option<number>) => Option<string>
+type NodeStateInput = Readonly<{
+  state: SpacingState
+  node: LexicalNode
+}>
+type NodeLookup = (key: string) => LexicalNode | null
+type SelectionSeed = Readonly<{ selection: RangeSelection }>
+type SelectionWithAnchor = SelectionSeed & Readonly<{ anchor: LexicalNode }>
+type SelectionWithEndpoints = SelectionWithAnchor &
+  Readonly<{ focus: LexicalNode }>
+type SelectionTouched = SelectionWithEndpoints &
+  Readonly<{ nodes: SpacingNodes }>
+type SpacingPropertyPair = Readonly<{
+  spacing: BlockSpacing
+  property: SpacingProperty
+}>
+type SetSpacingSeed = Readonly<{
+  node: LexicalNode
+  property: SpacingProperty
+  value: Option<number>
+}>
+type SetSpacingWithState = SetSpacingSeed & Readonly<{ state: SpacingState }>
+type SetSpacingInput = SetSpacingWithState &
+  Readonly<{ rawValue: number | undefined }>
+type ElementDeclaration = Readonly<{
+  declaration: SpacingDeclaration
+  element: HTMLElement
+}>
+type NodeChange = Readonly<{
+  change: SpacingChange
+  node: LexicalNode
+}>
 
 const MAX_LINE_HEIGHT = 5
 const MAX_PARAGRAPH_SPACE = 200
@@ -185,20 +220,45 @@ const $isSpacingBlock: Refinement<LexicalNode | null | undefined, ElementNode> =
     Ror($isListItemNode),
   )
 
+const $findSpacingBlock = (node: LexicalNode): ElementNode | null =>
+  $findMatchingParent(node, $isSpacingBlock)
+
 /** Nearest spacing-capable block, starting from (and including) the node. */
-const $getSpacingBlock = (node: LexicalNode): Option<ElementNode> =>
-  OfromNullable($findMatchingParent(node, $isSpacingBlock))
+const $getSpacingBlock: (node: LexicalNode) => Option<ElementNode> = flow(
+  $findSpacingBlock,
+  OfromNullable,
+)
 
-const toNodeKey = (node: ElementNode): string => node.getKey()
+const toNodeKey = (node: LexicalNode): string => node.getKey()
 
-const KEY_EQ = pipe(StringEq, EqContramap(toNodeKey))
+const KEY_EQ = pipe(StringEq, EqContramap<string, ElementNode>(toNodeKey))
+
+const $getSelectionAnchor = ({ selection }: SelectionSeed): LexicalNode =>
+  selection.anchor.getNode()
+
+const $getSelectionFocus = ({ selection }: SelectionWithAnchor): LexicalNode =>
+  selection.focus.getNode()
+
+const $getSelectionNodes = ({
+  selection,
+}: SelectionWithEndpoints): SpacingNodes => selection.getNodes()
+
+const concatTouchedNodes = ({
+  anchor,
+  focus,
+  nodes,
+}: SelectionTouched): SpacingNodes =>
+  pipe(nodes, RAprepend(anchor), RAappend(focus))
 
 /** Anchor, every selected node, then focus. */
 const $getTouchedNodes = (selection: RangeSelection): SpacingNodes =>
   pipe(
-    selection.getNodes(),
-    RAprepend<LexicalNode>(selection.anchor.getNode()),
-    RAappend<LexicalNode>(selection.focus.getNode()),
+    selection,
+    IdbindTo("selection"),
+    Idlet("anchor", $getSelectionAnchor),
+    Idlet("focus", $getSelectionFocus),
+    Idlet("nodes", $getSelectionNodes),
+    Idmap(concatTouchedNodes),
   )
 
 /**
@@ -217,46 +277,69 @@ const $getSelectedSpacingBlocks = (
     RAuniq(KEY_EQ),
   )
 
+const $readNodeState = ({ node, state }: NodeStateInput): Option<number> =>
+  pipe($getState(node, state), OfromNullable)
+
 const $getBlockSpacing = (node: LexicalNode): BlockSpacing =>
   pipe(
     SPACING_STATES,
-    RRmap((state) => OfromNullable($getState(node, state))),
+    RRmap(IdbindTo("state")),
+    RRmap(IdapS("node", node)),
+    RRmap($readNodeState),
   )
+
+const toSpacingChange = ({
+  spacing,
+  property,
+}: SpacingPropertyPair): SpacingChange =>
+  tuple(property, spacingValueLens(property).get(spacing))
 
 const toSpacingChanges = (spacing: BlockSpacing): SpacingChanges =>
   pipe(
-    SPACING_PROPERTIES,
-    RAmap(
-      (property): SpacingChange =>
-        tuple(property, spacingValueLens(property).get(spacing)),
-    ),
+    spacing,
+    RAof,
+    RAbindTo("spacing"),
+    RAapS("property", SPACING_PROPERTIES),
+    RAmap(toSpacingChange),
   )
+
+const getSpacingState = ({ property }: SetSpacingSeed): SpacingState =>
+  spacingStateLens(property).get(SPACING_STATES)
+
+const getRawSpacingValue = ({
+  value,
+}: SetSpacingWithState): number | undefined => OtoUndefined(value)
+
+const $writeSpacingState = ({
+  node,
+  state,
+  rawValue,
+}: SetSpacingInput): LexicalNode => $setState(node, state, rawValue)
 
 const $setBlockSpacing = (
   node: LexicalNode,
   property: SpacingProperty,
   value: Option<number>,
 ): LexicalNode =>
-  $setState(
-    node,
-    spacingStateLens(property).get(SPACING_STATES),
-    OtoUndefined(value),
+  pipe(
+    IdDo,
+    IdapS("node", node),
+    IdapS("property", property),
+    IdapS("value", value),
+    Idlet("state", getSpacingState),
+    Idlet("rawValue", getRawSpacingValue),
+    Idmap($writeSpacingState),
   )
 
-type SetChange = (change: SpacingChange) => IO<void>
-
-const toSetChangeIO = (node: LexicalNode): SetChange => {
-  const setChange: SetChange = (change) => {
-    const writeChange: IO<void> = () => {
-      $setBlockSpacing(
-        node,
-        changePropertyLens.get(change),
-        changeValueLens.get(change),
-      )
-    }
-    return writeChange
+const $setChangeIO = ({ change, node }: NodeChange): IO<void> => {
+  const writeChange: IO<void> = () => {
+    $setBlockSpacing(
+      node,
+      changePropertyLens.get(change),
+      changeValueLens.get(change),
+    )
   }
-  return setChange
+  return writeChange
 }
 
 /** Writes every change to the node. Run it inside `editor.update`. */
@@ -264,7 +347,13 @@ const $applySpacingChanges = (
   changes: SpacingChanges,
 ): Handler<LexicalNode> => {
   const applyToNode: Handler<LexicalNode> = (node) =>
-    pipe(changes, IOtraverseArray(toSetChangeIO(node)), IOasUnit)()
+    pipe(
+      changes,
+      RAbindTo("change"),
+      RAapS("node", RAof(node)),
+      IOtraverseArray($setChangeIO),
+      IOasUnit,
+    )()
   return applyToNode
 }
 
@@ -274,26 +363,35 @@ const $applyBlockSpacing = (
   spacing: BlockSpacing,
 ): IO<void> =>
   pipe(
-    toSpacingChanges(spacing),
-    IOtraverseArray(toSetChangeIO(node)),
+    spacing,
+    toSpacingChanges,
+    RAbindTo("change"),
+    RAapS("node", RAof(node)),
+    IOtraverseArray($setChangeIO),
     IOasUnit,
   )
 
-const hasSpacing = (spacing: BlockSpacing): boolean =>
-  pipe(
-    SPACING_PROPERTIES,
-    RAsome((property) => OisSome(spacingValueLens(property).get(spacing))),
-  )
+const isPresentChange: Predicate<SpacingChange> = flow(
+  changeValueLens.get,
+  OisSome,
+)
+
+const hasSpacing: Predicate<BlockSpacing> = flow(
+  toSpacingChanges,
+  RAsome(isPresentChange),
+)
+
+const $getPreviousNode = (previousState: EditorState): NodeLookup => {
+  const $lookup: NodeLookup = (key) => $getNodeByKey(key, previousState)
+  return $lookup
+}
 
 /**
  * Whether the node did not exist in the given (previously committed) editor
  * state, i.e. it was created during the current update.
  */
-const $isNewNode = (previousState: EditorState): Predicate<LexicalNode> => {
-  const isAbsentFromPreviousState: Predicate<LexicalNode> = (node) =>
-    pipe($getNodeByKey(node.getKey(), previousState), OfromNullable, OisNone)
-  return isAbsentFromPreviousState
-}
+const $isNewNode = (previousState: EditorState): Predicate<LexicalNode> =>
+  flow(toNodeKey, $getPreviousNode(previousState), OfromNullable, OisNone)
 
 const toPx: CssFormatter = (value) => `${value}px`
 const toLineHeight: CssFormatter = (value) => `${value}`
@@ -307,19 +405,29 @@ const CSS_BY_SPACING_PROPERTY: CssSpacingTable = {
   [SpacingProperty.SPACE_AFTER]: { cssProperty: "margin-bottom", format: toPx },
 }
 
-const toCssSpacing = (change: SpacingChange): CssSpacing =>
-  cssSpacingLens(changePropertyLens.get(change)).get(CSS_BY_SPACING_PROPERTY)
+const getCssSpacing = (property: SpacingProperty): CssSpacing =>
+  cssSpacingLens(property).get(CSS_BY_SPACING_PROPERTY)
+
+const toCssSpacing: (change: SpacingChange) => CssSpacing = flow(
+  changePropertyLens.get,
+  getCssSpacing,
+)
 
 const toCssPropertyName: (change: SpacingChange) => string = flow(
   toCssSpacing,
   cssPropertyLens.get,
 )
 
-const toFormattedValue = (change: SpacingChange): Option<string> =>
-  pipe(
-    changeValueLens.get(change),
-    Omap(cssFormatLens.get(toCssSpacing(change))),
-  )
+const toOptionFormatter: (change: SpacingChange) => OptionFormatter = flow(
+  toCssSpacing,
+  cssFormatLens.get,
+  Omap,
+)
+
+const toFormattedValue: (change: SpacingChange) => Option<string> = pipe(
+  toOptionFormatter,
+  Rap(changeValueLens.get),
+)
 
 const EMPTY_DECLARATION: SpacingDeclaration = { cssProperty: "", value: Onone }
 
@@ -338,19 +446,22 @@ const getSpacingDeclarations: (spacing: BlockSpacing) => SpacingDeclarations =
 // CSSOM treats an empty value as removeProperty, restoring the theme default.
 const toCssValue: (value: Option<string>) => string = OgetOrElse(constant(""))
 
-type SetDeclaration = (declaration: SpacingDeclaration) => IO<void>
+const toDeclarationValue: (declaration: SpacingDeclaration) => string = flow(
+  declarationValueLens.get,
+  toCssValue,
+)
 
-const toSetDeclarationIO = (element: HTMLElement): SetDeclaration => {
-  const setDeclaration: SetDeclaration = (declaration) => {
-    const writeStyle: IO<void> = () => {
-      element.style.setProperty(
-        declarationPropertyLens.get(declaration),
-        toCssValue(declarationValueLens.get(declaration)),
-      )
-    }
-    return writeStyle
+const setDeclarationIO = ({
+  declaration,
+  element,
+}: ElementDeclaration): IO<void> => {
+  const writeStyle: IO<void> = () => {
+    element.style.setProperty(
+      declarationPropertyLens.get(declaration),
+      toDeclarationValue(declaration),
+    )
   }
-  return setDeclaration
+  return writeStyle
 }
 
 /** Lazy write of the block spacing as inline styles on the DOM element. */
@@ -361,7 +472,9 @@ const applySpacingToElement = (
   pipe(
     spacing,
     getSpacingDeclarations,
-    IOtraverseArray(toSetDeclarationIO(element)),
+    RAbindTo("declaration"),
+    RAapS("element", RAof(element)),
+    IOtraverseArray(setDeclarationIO),
     IOasUnit,
   )
 
