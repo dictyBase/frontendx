@@ -151,6 +151,7 @@ const $collectSpacingTargets = (
 const toRenderIO = ({ element, spacing }: SpacingTarget): IO<void> =>
   applySpacingToElement(element, spacing)
 
+/** Renders the spacing of all blocks that have changed. */
 const renderSpacing = (editor: LexicalEditor): Handler<SpacingMutations> => {
   const render: Handler<SpacingMutations> = (mutations) =>
     pipe(
