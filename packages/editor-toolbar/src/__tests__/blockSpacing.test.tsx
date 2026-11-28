@@ -73,7 +73,6 @@ const setupParagraph = async (
   editor: LexicalEditor,
   text: string,
 ): Promise<string> => {
-  let nodeKey: Option<string> = Onone
   await act(async () => {
     editor.update(
       () => {
@@ -89,13 +88,17 @@ const setupParagraph = async (
           SpacingProperty.SPACE_AFTER,
           Osome(NO_SPACING),
         )
-        nodeKey = Osome(paragraph.getKey())
         paragraph.selectEnd()
       },
       { discrete: true },
     )
   })
-  return pipe(nodeKey, getOrThrow<string>("Paragraph node was not created"))
+  return pipe(
+    editor
+      .getEditorState()
+      .read(() => OfromNullable($getRoot().getFirstChild()?.getKey())),
+    getOrThrow<string>("Paragraph node was not created"),
+  )
 }
 
 test("getSpacingDeclarations keeps unset values absent and preserves explicit zero", () => {
