@@ -29,10 +29,12 @@ import {
   toUndefined as OtoUndefined,
 } from "fp-ts/Option"
 import {
+  concat as RAconcat,
   filterMap as RAfilterMap,
   flatMap as RAflatMap,
   fromOption as RAfromOption,
   map as RAmap,
+  of as RAof,
   some as RAsome,
   uniq as RAuniq,
 } from "fp-ts/ReadonlyArray"
@@ -119,13 +121,12 @@ const KEY_EQ = EqContramap((node: ElementNode) => node.getKey())(StringEq)
  * Returns every distinct spacing-capable block touched by the selection,
  * in document order.
  */
-const $getTouchedNodes = (
-  selection: RangeSelection,
-): readonly LexicalNode[] => [
-  selection.anchor.getNode(),
-  ...selection.getNodes(),
-  selection.focus.getNode(),
-]
+const $getTouchedNodes = (selection: RangeSelection): readonly LexicalNode[] =>
+  pipe(
+    RAof<LexicalNode>(selection.anchor.getNode()),
+    RAconcat<LexicalNode>(selection.getNodes()),
+    RAconcat(RAof<LexicalNode>(selection.focus.getNode())),
+  )
 
 const $getSelectedSpacingBlocks = (
   selection: BaseSelection | null,
@@ -157,12 +158,15 @@ const $setBlockSpacing = (
   value: Option<number>,
 ): LexicalNode => $setState(node, SPACING_STATES[property], OtoUndefined(value))
 
-const $applySpacingChanges =
-  (changes: readonly SpacingChange[]) =>
-  (node: LexicalNode): void =>
+const $applySpacingChanges = (
+  changes: readonly SpacingChange[],
+): ((node: LexicalNode) => void) => {
+  const applyToNode: (node: LexicalNode) => void = (node) =>
     changes.forEach(([property, value]) =>
       $setBlockSpacing(node, property, value),
     )
+  return applyToNode
+}
 
 const $applyBlockSpacing = (node: LexicalNode, spacing: BlockSpacing): void =>
   $applySpacingChanges(toSpacingChanges(spacing))(node)
@@ -177,10 +181,11 @@ const hasSpacing = (spacing: BlockSpacing): boolean =>
  * Whether the node did not exist in the given (previously committed) editor
  * state, i.e. it was created during the current update.
  */
-const $isNewNode =
-  (previousState: EditorState) =>
-  (node: LexicalNode): boolean =>
+const $isNewNode = (previousState: EditorState): Predicate<LexicalNode> => {
+  const isAbsentFromPreviousState: Predicate<LexicalNode> = (node) =>
     pipe($getNodeByKey(node.getKey(), previousState), OfromNullable, OisNone)
+  return isAbsentFromPreviousState
+}
 
 const toPx = (value: number): string => `${value}px`
 const toLineHeight = (value: number): string => `${value}`
@@ -197,10 +202,10 @@ const CSS_BY_SPACING_PROPERTY = {
 const toSpacingDeclaration = ([
   property,
   value,
-]: SpacingChange): SpacingDeclaration => ({
-  cssProperty: CSS_BY_SPACING_PROPERTY[property].cssProperty,
-  value: pipe(value, Omap(CSS_BY_SPACING_PROPERTY[property].format)),
-})
+]: SpacingChange): SpacingDeclaration => {
+  const { cssProperty, format } = CSS_BY_SPACING_PROPERTY[property]
+  return { cssProperty, value: pipe(value, Omap(format)) }
+}
 
 /** Maps a block spacing to CSS declarations; None means use the theme default. */
 const getSpacingDeclarations: (

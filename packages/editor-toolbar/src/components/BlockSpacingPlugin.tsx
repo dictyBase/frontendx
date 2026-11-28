@@ -48,9 +48,9 @@ import {
   of as IOof,
   tap as IOtap,
 } from "fp-ts/IO"
-import type { Eq } from "fp-ts/Eq"
-import { type Predicate, not as Pnot } from "fp-ts/Predicate"
-import { Eq as StringEq, Ord as StringOrd } from "fp-ts/string"
+import type { Predicate } from "fp-ts/Predicate"
+import { Ord as StringOrd } from "fp-ts/string"
+import { notEqualString } from "@dictybase/fp-ts-loom"
 import {
   type BlockSpacing,
   $applyBlockSpacing,
@@ -73,28 +73,28 @@ type SpacingMutationListener = (mutations: Map<NodeKey, NodeMutation>) => void
 
 type SpacingTarget = Readonly<{ element: HTMLElement; spacing: BlockSpacing }>
 
-const equalTo =
-  <A,>(eq: Eq<A>) =>
-  (expected: A): Predicate<A> =>
-  (actual) =>
-    eq.equals(actual, expected)
+const isLiveMutation: Predicate<NodeMutation> = notEqualString("destroyed")
 
-const isLiveMutation: Predicate<NodeMutation> = Pnot(
-  equalTo(StringEq)("destroyed"),
-)
+const toSpacingTarget = ({
+  node,
+  element,
+}: Readonly<{ node: LexicalNode; element: HTMLElement }>): SpacingTarget => {
+  const spacing = $getBlockSpacing(node)
+  return { element, spacing }
+}
 
-const $getSpacingTarget =
-  (editor: LexicalEditor) =>
-  (key: NodeKey): Option<SpacingTarget> =>
+const $getSpacingTarget = (
+  editor: LexicalEditor,
+): ((key: NodeKey) => Option<SpacingTarget>) => {
+  const $getTarget: (key: NodeKey) => Option<SpacingTarget> = (key) =>
     pipe(
       ODo,
       OapS("node", OfromNullable($getNodeByKey(key))),
       OapS("element", OfromNullable(editor.getElementByKey(key))),
-      Omap(({ node, element }) => ({
-        element,
-        spacing: $getBlockSpacing(node),
-      })),
+      Omap(toSpacingTarget),
     )
+  return $getTarget
+}
 
 const $collectSpacingTargets = (
   editor: LexicalEditor,
@@ -107,15 +107,16 @@ const $collectSpacingTargets = (
     RAfilterMap($getSpacingTarget(editor)),
   )
 
-const renderSpacing =
-  (editor: LexicalEditor): SpacingMutationListener =>
-  (mutations) =>
+const renderSpacing = (editor: LexicalEditor): SpacingMutationListener => {
+  const listener: SpacingMutationListener = (mutations) =>
     editor
       .getEditorState()
       .read(() => $collectSpacingTargets(editor, mutations))
       .forEach(({ element, spacing }) =>
         applySpacingToElement(element, spacing),
       )
+  return listener
+}
 
 type SpacingCarry = Readonly<{ target: ElementNode; spacing: BlockSpacing }>
 
@@ -126,58 +127,74 @@ const ADJACENT_SIBLINGS: readonly SiblingAccessor[] = [
   (node) => node.getNextSibling(),
 ]
 
-const $getNewSiblingBlocks =
-  (previousState: EditorState) =>
-  (block: ElementNode): readonly ElementNode[] =>
+const $getNewSiblingBlocks = (
+  previousState: EditorState,
+): ((block: ElementNode) => readonly ElementNode[]) => {
+  const $getSiblings: (block: ElementNode) => readonly ElementNode[] = (
+    block,
+  ) =>
     pipe(
       ADJACENT_SIBLINGS,
       RAflap(block.getLatest()),
       RAfilter($isSpacingBlock),
       RAfilter($isNewNode(previousState)),
     )
+  return $getSiblings
+}
 
 const $getCarriedSpacing = (source: ElementNode): readonly BlockSpacing[] =>
   pipe(source, $getBlockSpacing, OfromPredicate(hasSpacing), RAfromOption)
 
-const $collectSpacingCarries =
-  (previousState: EditorState) =>
-  (source: Option<ElementNode>): readonly SpacingCarry[] =>
+const $collectSpacingCarries = (
+  previousState: EditorState,
+): ((source: Option<ElementNode>) => readonly SpacingCarry[]) => {
+  const $getNewSiblings = $getNewSiblingBlocks(previousState)
+  const $collect: (source: Option<ElementNode>) => readonly SpacingCarry[] = (
+    source,
+  ) =>
     pipe(
       RADo,
       RAapS("block", RAfromOption(source)),
       RAbind("spacing", ({ block }) => $getCarriedSpacing(block)),
-      RAbind("target", ({ block }) =>
-        $getNewSiblingBlocks(previousState)(block),
-      ),
+      RAbind("target", ({ block }) => $getNewSiblings(block)),
     )
+  return $collect
+}
 
-const $resolveSpacingSource =
-  (selection: RangeSelection): IO<Option<ElementNode>> =>
-  () =>
+const $resolveSpacingSource = (
+  selection: RangeSelection,
+): IO<Option<ElementNode>> => {
+  const $resolve: IO<Option<ElementNode>> = () =>
     pipe(selection.anchor.getNode(), $getSpacingBlock)
+  return $resolve
+}
 
-const $insertParagraph =
-  (selection: RangeSelection): IO<void> =>
-  () =>
-    selection.insertParagraph()
+const $insertParagraph = (selection: RangeSelection): IO<void> => {
+  const $insert: IO<void> = () => selection.insertParagraph()
+  return $insert
+}
 
-const $applySpacingCarries =
-  (carries: readonly SpacingCarry[]): IO<void> =>
-  () =>
+const $applySpacingCarries = (carries: readonly SpacingCarry[]): IO<void> => {
+  const $apply: IO<void> = () =>
     carries.forEach(({ target, spacing }) =>
       $applyBlockSpacing(target, spacing),
     )
+  return $apply
+}
 
 /** The source is resolved before the split moves the selection. */
-const $splitKeepingSpacing =
-  (editor: LexicalEditor) =>
-  (selection: RangeSelection): IO<void> =>
+const $splitKeepingSpacing = (
+  editor: LexicalEditor,
+): ((selection: RangeSelection) => IO<void>) => {
+  const $split: (selection: RangeSelection) => IO<void> = (selection) =>
     pipe(
       $resolveSpacingSource(selection),
       IOtap(() => $insertParagraph(selection)),
       IOmap($collectSpacingCarries(editor.getEditorState())),
       IOflatMap($applySpacingCarries),
     )
+  return $split
+}
 
 /**
  * Like a word processor, a paragraph created by pressing Enter continues the
