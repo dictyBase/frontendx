@@ -17,10 +17,18 @@ import { $isHeadingNode, $isQuoteNode } from "@lexical/rich-text"
 import { $isListItemNode } from "@lexical/list"
 import { constant, flow, pipe, tuple } from "fp-ts/function"
 import {
+  Do as IdDo,
+  apS as IdapS,
+  bindTo as IdbindTo,
+  let as Idlet,
+  map as Idmap,
+} from "fp-ts/Identity"
+import {
   asUnit as IOasUnit,
   traverseArray as IOtraverseArray,
   type IO,
 } from "fp-ts/IO"
+import { map as Rmap } from "fp-ts/Reader"
 import {
   type Option,
   filter as Ofilter,
@@ -44,7 +52,10 @@ import {
   uniq as RAuniq,
 } from "fp-ts/ReadonlyArray"
 import { type ReadonlyNonEmptyArray } from "fp-ts/ReadonlyNonEmptyArray"
-import { map as RRmap } from "fp-ts/ReadonlyRecord"
+import {
+  map as RRmap,
+  mapWithIndex as RRmapWithIndex,
+} from "fp-ts/ReadonlyRecord"
 import { type Refinement, or as Ror } from "fp-ts/Refinement"
 import { contramap as EqContramap } from "fp-ts/Eq"
 import { Eq as StringEq } from "fp-ts/string"
@@ -73,6 +84,14 @@ type SpacingNodes = readonly LexicalNode[]
 type SpacingBlocks = readonly ElementNode[]
 type SpacingState = StateConfig<SpacingProperty, number | undefined>
 type SpacingStates = Readonly<Record<SpacingProperty, SpacingState>>
+type RawSpacingParser = (value: unknown) => number | undefined
+type SpacingLimitEntry = readonly [SpacingProperty, number]
+type StateSeedRecord = Readonly<{ entry: SpacingLimitEntry }>
+type StateConfigRecord = Readonly<{
+  entry: SpacingLimitEntry
+  parse: RawSpacingParser
+}>
+type SpacingStateBuilder = (key: SpacingProperty, max: number) => SpacingState
 type CssFormatter = (value: number) => string
 type CssSpacing = Readonly<{
   cssProperty: string
@@ -111,6 +130,9 @@ const cssSpacingLens = (
 ): Lens<CssSpacingTable, CssSpacing> =>
   pipe(Lid<CssSpacingTable>(), Lprop(property))
 
+const entryKeyLens = pipe(Lid<StateSeedRecord>(), Lprop("entry"), Lcomponent(0))
+const entryMaxLens = pipe(Lid<StateSeedRecord>(), Lprop("entry"), Lcomponent(1))
+
 const changePropertyLens = pipe(Lid<SpacingChange>(), Lcomponent(0))
 const changeValueLens = pipe(Lid<SpacingChange>(), Lcomponent(1))
 
@@ -130,33 +152,30 @@ const isSpacingValueWithin = (max: number): Predicate<number> =>
 const parseSpacingValue = (max: number): SpacingValueParser =>
   flow(OfromPredicate(isNumber), Ofilter(isSpacingValueWithin(max)))
 
+// The Do-record has `{ parse }`, which satisfies Lexical's StateValueConfig.
+const toLexicalState = (config: StateConfigRecord): SpacingState =>
+  createState(entryKeyLens.get(config), config)
+
 /**
  * NodeState values are serialized under the node's "$" key in the editor
  * JSON. Unset values are not serialized, so existing content is unaffected.
  */
-const createSpacingState = (key: SpacingProperty, max: number): SpacingState =>
-  createState(key, { parse: flow(parseSpacingValue(max), OtoUndefined) })
+const createSpacingState: SpacingStateBuilder = flow(
+  tuple,
+  IdbindTo("entry"),
+  Idlet("parse", flow(entryMaxLens.get, parseSpacingValue, Rmap(OtoUndefined))),
+  Idmap(toLexicalState),
+)
 
-const SPACING_STATES: SpacingStates = {
-  [SpacingProperty.LINE_HEIGHT]: createSpacingState(
-    SpacingProperty.LINE_HEIGHT,
-    MAX_LINE_HEIGHT,
-  ),
-  [SpacingProperty.SPACE_BEFORE]: createSpacingState(
-    SpacingProperty.SPACE_BEFORE,
-    MAX_PARAGRAPH_SPACE,
-  ),
-  [SpacingProperty.SPACE_AFTER]: createSpacingState(
-    SpacingProperty.SPACE_AFTER,
-    MAX_PARAGRAPH_SPACE,
-  ),
-}
+const SPACING_STATES: SpacingStates = pipe(
+  IdDo,
+  IdapS(SpacingProperty.LINE_HEIGHT, MAX_LINE_HEIGHT),
+  IdapS(SpacingProperty.SPACE_BEFORE, MAX_PARAGRAPH_SPACE),
+  IdapS(SpacingProperty.SPACE_AFTER, MAX_PARAGRAPH_SPACE),
+  RRmapWithIndex(createSpacingState),
+)
 
-const EMPTY_SPACING: BlockSpacing = {
-  [SpacingProperty.LINE_HEIGHT]: Onone,
-  [SpacingProperty.SPACE_BEFORE]: Onone,
-  [SpacingProperty.SPACE_AFTER]: Onone,
-}
+const EMPTY_SPACING: BlockSpacing = pipe(SPACING_STATES, RRmap(constant(Onone)))
 
 const $isSpacingBlock: Refinement<LexicalNode | null | undefined, ElementNode> =
   pipe(
