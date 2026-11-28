@@ -359,7 +359,8 @@ const applySpacingToElement = (
   spacing: BlockSpacing,
 ): IO<void> =>
   pipe(
-    getSpacingDeclarations(spacing),
+    spacing,
+    getSpacingDeclarations,
     IOtraverseArray(toSetDeclarationIO(element)),
     IOasUnit,
   )
