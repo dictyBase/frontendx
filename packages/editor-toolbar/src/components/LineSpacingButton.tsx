@@ -16,10 +16,20 @@ import {
   Typography,
 } from "@mui/material"
 import { Check, FormatLineSpacing } from "@mui/icons-material"
-import { constant, pipe } from "fp-ts/function"
-import { apS as IdapS } from "fp-ts/Identity"
-import { isSome as OisSome, toNullable as OtoNullable } from "fp-ts/Option"
-import { map as RAmap } from "fp-ts/ReadonlyArray"
+import { constant, flow, pipe } from "fp-ts/function"
+import { apS as IdapS, let as Idlet } from "fp-ts/Identity"
+import {
+  isSome as OisSome,
+  toNullable as OtoNullable,
+  type Option,
+} from "fp-ts/Option"
+import type { Predicate } from "fp-ts/Predicate"
+import {
+  apS as RAapS,
+  bindTo as RAbindTo,
+  map as RAmap,
+  of as RAof,
+} from "fp-ts/ReadonlyArray"
 import { id as Lid, prop as Lprop } from "monocle-ts/Lens"
 import {
   contramapHandler,
@@ -27,6 +37,8 @@ import {
   foldViews,
   whenNode,
   wrapView,
+  wrapViewWith,
+  type ContextualWrapper,
   type Handler,
   type View,
 } from "@dictybase/fp-ts-loom"
@@ -40,12 +52,11 @@ import { type BlockSpacing, type SpacingChange } from "../utils/blockSpacing"
 import { Aura } from "./Aura"
 import {
   isCurrentValue,
-  optionLabelLens,
-  optionValueLens,
   REMOVE_PARAGRAPH_SPACE,
   RESET_SPACING,
   SECTIONS,
   toOptionChange,
+  type SpacingOption,
   type SpacingSection,
 } from "./helpers/lineSpacingHelpers"
 
@@ -151,41 +162,90 @@ type SpacingPanelProperties = Readonly<{
 type SpacingSectionColumnProperties = SpacingPanelProperties &
   Readonly<{ section: SpacingSection }>
 
-/** One column: a heading and the radio list for one spacing property. */
-const SpacingSectionColumn = ({
-  section: { heading, property, options },
-  current,
-  onApply,
-}: SpacingSectionColumnProperties): ReactElement => {
-  const isSelected = isCurrentValue(current, property)
+type ColumnWithSelection = SpacingSectionColumnProperties &
+  Readonly<{ isSelected: Predicate<Option<number>> }>
+
+type OptionEntry = Readonly<{
+  option: SpacingOption
+  column: ColumnWithSelection
+}>
+
+const toOptionItem = ({
+  option: { label, value },
+  column: {
+    section: { property },
+    isSelected,
+    onApply,
+  },
+}: OptionEntry): ReactElement => {
+  const changes = toOptionChange(property, value)
   return (
-    <Box component="section" aria-label={heading}>
-      <Typography variant="overline" sx={headingStyles}>
-        {heading}
-      </Typography>
-      <MenuList dense aria-label={heading} autoFocusItem={false}>
-        {pipe(
-          options,
-          RAmap((option) => {
-            const label = optionLabelLens.get(option)
-            const value = optionValueLens.get(option)
-            return (
-              <SpacingOptionItem
-                key={label}
-                label={label}
-                isSelected={isSelected(value)}
-                onSelect={pipe(
-                  onApply,
-                  contramapHandler(constant(toOptionChange(property, value))),
-                )}
-              />
-            )
-          }),
-        )}
-      </MenuList>
-    </Box>
+    <SpacingOptionItem
+      key={label}
+      label={label}
+      isSelected={isSelected(value)}
+      onSelect={pipe(onApply, contramapHandler(constant(changes)))}
+    />
   )
 }
+
+const deriveSelection = ({
+  current,
+  section: { property },
+}: SpacingSectionColumnProperties): Predicate<Option<number>> =>
+  isCurrentValue(current, property)
+
+const toOptionItems = (column: ColumnWithSelection): readonly ReactElement[] =>
+  pipe(
+    column.section.options,
+    RAbindTo("option"),
+    RAapS("column", RAof(column)),
+    RAmap(toOptionItem),
+  )
+
+const withMenuList: ContextualWrapper<SpacingSectionColumnProperties> = (
+  { section: { heading } },
+  items,
+) => (
+  <MenuList dense aria-label={heading} autoFocusItem={false}>
+    {items}
+  </MenuList>
+)
+
+const withSectionFrame: ContextualWrapper<SpacingSectionColumnProperties> = (
+  { section: { heading } },
+  body,
+) => (
+  <Box component="section" aria-label={heading}>
+    {body}
+  </Box>
+)
+
+/** Heading view for one spacing section column. */
+const SpacingHeading: View<SpacingSectionColumnProperties> = ({
+  section: { heading },
+}: SpacingSectionColumnProperties) => (
+  <Typography variant="overline" sx={headingStyles}>
+    {heading}
+  </Typography>
+)
+
+const OptionItemsView: View<SpacingSectionColumnProperties> = flow(
+  Idlet("isSelected", deriveSelection),
+  toOptionItems,
+)
+
+const SpacingOptions: View<SpacingSectionColumnProperties> = pipe(
+  OptionItemsView,
+  wrapViewWith(withMenuList),
+)
+
+/** One column: heading and radio list folded via `Monoid<View<P>>` inside a section frame. */
+const SpacingSectionColumn: View<SpacingSectionColumnProperties> = pipe(
+  [SpacingHeading, SpacingOptions],
+  foldViews,
+  wrapViewWith(withSectionFrame),
+)
 
 // ---------------------------------------------------------------------------
 // Panel views: the popover body, top to bottom

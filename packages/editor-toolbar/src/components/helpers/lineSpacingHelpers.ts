@@ -220,5 +220,6 @@ export {
   RESET_SPACING,
   SECTIONS,
   toOptionChange,
+  type SpacingOption,
   type SpacingSection,
 }

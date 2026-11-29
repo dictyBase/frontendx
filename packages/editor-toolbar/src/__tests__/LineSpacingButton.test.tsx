@@ -353,3 +353,18 @@ test("retains checked state during popover exit transition and refreshes on next
     within(section(LINE_SPACING)).getByRole(RADIO, { name: "Double" }),
   ).toHaveAttribute(CHECKED, "true")
 })
+
+test("supports ArrowDown keyboard navigation across direct MenuList radio children", () => {
+  renderToolbar()
+  openMenu()
+
+  const lineMenu = section(LINE_SPACING)
+  const items = within(lineMenu).getAllByRole(RADIO)
+  const firstItem = items[0] as HTMLElement
+  const secondItem = items[1] as HTMLElement
+
+  firstItem.focus()
+  expect(document.activeElement).toBe(firstItem)
+  fireEvent.keyDown(lineMenu, { key: "ArrowDown" })
+  expect(document.activeElement).toBe(secondItem)
+})
