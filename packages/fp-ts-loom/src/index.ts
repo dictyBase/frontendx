@@ -20,6 +20,7 @@ export {
   buildFrom,
 } from "./endomorphism"
 export {
+  type ContextualWrapper,
   type View,
   getViewSemigroup,
   getViewMonoid,
@@ -27,6 +28,7 @@ export {
   intercalateViews,
   contramapView,
   wrapView,
+  wrapViewWith,
   guardView,
 } from "./view"
 export {

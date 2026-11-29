@@ -76,7 +76,7 @@ import { getHandlerMonoid } from "@dictybase/fp-ts-loom/handler"
 | :----------------- | :-------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `void`             | `Semigroup<void>`, `Monoid<void>`             | `SemigroupVoid`, `MonoidVoid`                                                                                                                                                                                                                                                       |
 | `node`             | `Monoid<ReactNode>`, `Semigroup<ReactNode>`   | `MonoidNode`, `intercalateNode`, `foldNodes`, `joinNodes`, `fromOptionNode`, `whenNode`                                                                                                                                                                                             |
-| `view`             | `Reader<P, ReactNode>`                        | `View`, `getViewSemigroup`, `getViewMonoid`, `foldViews`, `intercalateViews`, `contramapView`, `wrapView`, `guardView`                                                                                                                                                              |
+| `view`             | `Reader<P, ReactNode>`                        | `View`, `ContextualWrapper`, `getViewSemigroup`, `getViewMonoid`, `foldViews`, `intercalateViews`, `contramapView`, `wrapView`, `wrapViewWith`, `guardView`                                                                                                                         |
 | `endomorphism`     | `Endomorphism<ReactNode>`, `Endomorphism<A>`  | `Wrapper`, `MonoidWrapper`, `MonoidWrapperOuter`, `getEndomorphismMonoid`, `foldEndomorphisms`, `foldWrappers`, `nestWrappers`, `whenEndomorphism`, `buildFrom`                                                                                                                     |
 | `handler`          | `Reader<E, void>`, `Endomorphism<Handler<E>>` | `Handler`, `getHandlerMonoid`, `foldHandlers`, `when`, `contramapHandler`                                                                                                                                                                                                           |
 | `effect`           | `IO<void>`, `IO<IO<void>>`                    | `Cleanup`, `Effect`, `MonoidCleanup`, `MonoidEffect`, `foldCleanups`, `foldEffects`, `fromMount`, `whenEffect`                                                                                                                                                                      |
@@ -560,9 +560,9 @@ const DoiLink = ({ doi }: DoiLinkProperties): ReactNode => {
   const doiLink = pipe(
     doi,
     OfromNullable,
-    Omap(
-      (value): ReactNode => <a href={`https://doi.org/${value}`}>Full Text</a>,
-    ),
+    Omap((value): ReactNode => (
+      <a href={`https://doi.org/${value}`}>Full Text</a>
+    )),
   )
 
   return <nav>{fromOptionNode(doiLink)}</nav>
@@ -961,6 +961,67 @@ export { CatalogRow }
 <aside class="badge"><span>In stock (DBS0235764)</span></aside>
 ```
 
+#### wrapViewWith
+
+`wrapView` takes a static `Wrapper` that sees only the child `ReactNode`. `wrapViewWith` takes a `ContextualWrapper<P>` that reads the view properties `P` and the child `ReactNode` together. Use `wrapViewWith` when the outer element needs an attribute from `P`, such as `aria-label` or `id`.
+
+**Signature:** `wrapViewWith: <P>(wrapper: ContextualWrapper<P>) => Endomorphism<View<P>>`
+
+**Call:** `pipe([StrainId, StrainLabel], foldViews, wrapViewWith(inLabeledSection))`
+
+```tsx
+import type { ReactNode } from "react"
+import { pipe } from "fp-ts/function"
+import {
+  type ContextualWrapper,
+  foldViews,
+  type View,
+  wrapViewWith,
+} from "@dictybase/fp-ts-loom/view"
+
+type Strain = Readonly<{ id: string; label: string; inStock: boolean }>
+
+const StrainId: View<Strain> = ({ id }: Strain) => <code>{id}</code>
+const StrainLabel: View<Strain> = ({ label }: Strain) => (
+  <strong>{label}</strong>
+)
+
+const inLabeledSection: ContextualWrapper<Strain> = ({ label }, body) => (
+  <section aria-label={label}>{body}</section>
+)
+
+const StrainSection: View<Strain> = pipe(
+  [StrainId, StrainLabel],
+  foldViews,
+  wrapViewWith(inLabeledSection),
+)
+
+const CatalogCard = (strain: Strain): ReactNode => <StrainSection {...strain} />
+
+export { CatalogCard, StrainSection }
+```
+
+**Equivalent React JSX component:**
+
+```tsx
+const EquivalentStrainSection = (strain: Strain): ReactNode => (
+  <section aria-label={strain.label}>
+    <>
+      <StrainId {...strain} />
+      <StrainLabel {...strain} />
+    </>
+  </section>
+)
+```
+
+**Renders (`id="DBS0235764"`, `label="axeA2"`):**
+
+```html
+<section aria-label="axeA2">
+  <code>DBS0235764</code><strong>axeA2</strong>
+</section>
+```
+
 #### contramapView
 
 `contramapView` lets a view read a different props type. You give a function that takes the new props and returns the props that the view needs.
@@ -1146,6 +1207,7 @@ export { CatalogRow }
 - `foldViews` is `MconcatAll(getViewMonoid<P>())`.
 - `intercalateViews(separator)` folds the list with `getViewSemigroup<P>(intercalateNode(separator))`, and returns the empty view for `[]`.
 - `wrapView` is `Reader.map`, and `contramapView` is `Reader.local`.
+- `wrapViewWith(wrapper)` evaluates `view(properties)` and passes `(properties, body)` to `wrapper`.
 
 See [ReactNode monoid & intercalation](#reactnode-monoid--intercalation) for `MonoidNode` and `intercalateNode`.
 
@@ -2105,7 +2167,7 @@ packages/fp-ts-loom/
 ├── src/
 │   ├── void.ts                  # SemigroupVoid, MonoidVoid
 │   ├── node.tsx                 # MonoidNode, intercalateNode, foldNodes, joinNodes, fromOptionNode, whenNode
-│   ├── view.ts                  # View, getViewSemigroup, getViewMonoid, foldViews, intercalateViews, contramapView, wrapView, guardView
+│   ├── view.ts                  # View, ContextualWrapper, getViewSemigroup, getViewMonoid, foldViews, intercalateViews, contramapView, wrapView, wrapViewWith, guardView
 │   ├── endomorphism.ts          # Wrapper, MonoidWrapper, MonoidWrapperOuter, getEndomorphismMonoid, foldEndomorphisms, foldWrappers, nestWrappers, whenEndomorphism, buildFrom
 │   ├── handler.ts               # Handler, getHandlerMonoid, foldHandlers, when, contramapHandler
 │   ├── effect.ts                # Cleanup, Effect, MonoidCleanup, MonoidEffect, foldCleanups, foldEffects, fromMount, whenEffect
