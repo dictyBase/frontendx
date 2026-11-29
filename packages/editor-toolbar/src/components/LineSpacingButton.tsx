@@ -11,18 +11,20 @@ import {
   Popover,
   type PopoverOrigin,
   Stack,
+  type SxProps,
+  type Theme,
   Typography,
 } from "@mui/material"
 import { Check, FormatLineSpacing } from "@mui/icons-material"
-import { flow, pipe } from "fp-ts/function"
+import { constant, pipe } from "fp-ts/function"
+import { apS as IdapS } from "fp-ts/Identity"
 import { isSome as OisSome, toNullable as OtoNullable } from "fp-ts/Option"
 import { map as RAmap } from "fp-ts/ReadonlyArray"
 import { id as Lid, prop as Lprop } from "monocle-ts/Lens"
 import {
-  buildFrom,
+  contramapHandler,
   contramapView,
   foldViews,
-  getHandlerMonoid,
   whenNode,
   wrapView,
   type Handler,
@@ -34,11 +36,7 @@ import {
   useLineSpacing,
 } from "../hooks/useLineSpacing"
 import { useToolbarItemStyles } from "../hooks/useToolbarItemStyles"
-import {
-  EMPTY_SPACING,
-  type BlockSpacing,
-  type SpacingChange,
-} from "../utils/blockSpacing"
+import { type BlockSpacing, type SpacingChange } from "../utils/blockSpacing"
 import { Aura } from "./Aura"
 import {
   isCurrentValue,
@@ -66,23 +64,26 @@ const TRANSFORM_ORIGIN: PopoverOrigin = pipe(
   verticalOriginLens.set("top"),
 )
 
-const popoverStyles = { py: 1, width: "min(440px, 95vw)" }
+const popoverStyles: SxProps<Theme> = { py: 1, width: "min(440px, 95vw)" }
 
-const columnsStyles = {
+const columnsStyles: SxProps<Theme> = {
   display: "grid",
   gridTemplateColumns: "repeat(3, 1fr)",
 }
 
-const headingStyles = {
+const headingStyles: SxProps<Theme> = {
   display: "block",
   px: 2,
   color: "text.secondary",
   lineHeight: 2,
 }
 
-const actionsStyles = { px: FOOTER_SPACING, pt: FOOTER_SPACING }
+const actionsStyles: SxProps<Theme> = {
+  px: FOOTER_SPACING,
+  pt: FOOTER_SPACING,
+}
 
-const tipStyles = { display: "block", px: 2, pt: 1 }
+const tipStyles: SxProps<Theme> = { display: "block", px: 2, pt: 1 }
 
 // ---------------------------------------------------------------------------
 // Leaf pieces: each one renders one thing
@@ -116,8 +117,10 @@ const SpacingTrigger = ({
 type SpacingOptionItemProperties = Readonly<{
   label: string
   isSelected: boolean
-  onSelect: () => void
+  onSelect: Handler<unknown>
 }>
+
+const renderCheck = (): ReactNode => <Check fontSize="small" />
 
 /** One radio item. A check mark shows the selected value. */
 const SpacingOptionItem = ({
@@ -130,11 +133,7 @@ const SpacingOptionItem = ({
     aria-checked={isSelected}
     role="menuitemradio"
     onClick={onSelect}>
-    <ListItemIcon>
-      {whenNode(isSelected)(() => (
-        <Check fontSize="small" />
-      ))}
-    </ListItemIcon>
+    <ListItemIcon>{pipe(renderCheck, whenNode(isSelected))}</ListItemIcon>
     <ListItemText>{label}</ListItemText>
   </MenuItem>
 )
@@ -148,11 +147,9 @@ type SpacingPanelProperties = Readonly<{
   onApply: Handler<readonly SpacingChange[]>
 }>
 
-type SpacingSectionColumnProperties = Readonly<{
-  section: SpacingSection
-  current: BlockSpacing
-  onApply: Handler<readonly SpacingChange[]>
-}>
+/** The panel properties plus the section that one column shows. */
+type SpacingSectionColumnProperties = SpacingPanelProperties &
+  Readonly<{ section: SpacingSection }>
 
 /** One column: a heading and the radio list for one spacing property. */
 const SpacingSectionColumn = ({
@@ -177,7 +174,10 @@ const SpacingSectionColumn = ({
                 key={label}
                 label={label}
                 isSelected={isSelected(value)}
-                onSelect={() => onApply(toOptionChange(property, value))}
+                onSelect={pipe(
+                  onApply,
+                  contramapHandler(constant(toOptionChange(property, value))),
+                )}
               />
             )
           }),
@@ -191,48 +191,26 @@ const SpacingSectionColumn = ({
 // Panel views: the popover body, top to bottom
 // ---------------------------------------------------------------------------
 
-const columnCurrentLens = pipe(
-  Lid<SpacingSectionColumnProperties>(),
-  Lprop("current"),
-)
-const columnOnApplyLens = pipe(
-  Lid<SpacingSectionColumnProperties>(),
-  Lprop("onApply"),
-)
-const panelCurrentLens = pipe(Lid<SpacingPanelProperties>(), Lprop("current"))
-const panelOnApplyLens = pipe(Lid<SpacingPanelProperties>(), Lprop("onApply"))
-
-/** Build a column view from a section and the panel properties. */
-const withSection = (
-  section: SpacingSection,
-): ((properties: SpacingPanelProperties) => SpacingSectionColumnProperties) =>
-  buildFrom<SpacingPanelProperties, SpacingSectionColumnProperties>(
-    {
-      section,
-      current: EMPTY_SPACING,
-      onApply: getHandlerMonoid<readonly SpacingChange[]>().empty,
-    },
-    [
-      flow(panelCurrentLens.get, columnCurrentLens.set),
-      flow(panelOnApplyLens.get, columnOnApplyLens.set),
-    ],
-  )
-
 const withColumnsGrid = (columns: ReactNode): ReactNode => (
   <Box sx={columnsStyles}>{columns}</Box>
 )
 
 /** Build a column view from a section and the panel properties. */
 const toSectionView = (section: SpacingSection): View<SpacingPanelProperties> =>
-  pipe(SpacingSectionColumn, contramapView(withSection(section)))
-
-const SECTION_VIEWS: readonly View<SpacingPanelProperties>[] = pipe(
-  SECTIONS,
-  RAmap(toSectionView),
-)
+  pipe(
+    SpacingSectionColumn,
+    contramapView(
+      IdapS<"section", SpacingPanelProperties, SpacingSection>(
+        "section",
+        section,
+      ),
+    ),
+  )
 
 const SpacingColumns: View<SpacingPanelProperties> = pipe(
-  foldViews(SECTION_VIEWS),
+  SECTIONS,
+  RAmap(toSectionView),
+  foldViews,
   wrapView(withColumnsGrid),
 )
 
@@ -241,25 +219,29 @@ const SectionDivider: View<SpacingPanelProperties> = () => <Divider />
 /** The actions row: remove space and reset buttons. */
 const SpacingActions: View<SpacingPanelProperties> = ({
   onApply,
-}: SpacingPanelProperties) => (
-  <Stack
-    direction="row"
-    spacing={FOOTER_SPACING}
-    alignItems="center"
-    sx={actionsStyles}>
-    <Aura>
-      <Button
-        size="small"
-        color="inherit"
-        onClick={() => onApply(REMOVE_PARAGRAPH_SPACE)}>
-        Remove space between paragraphs
+}: SpacingPanelProperties) => {
+  const removeSpace = pipe(
+    onApply,
+    contramapHandler(constant(REMOVE_PARAGRAPH_SPACE)),
+  )
+  const reset = pipe(onApply, contramapHandler(constant(RESET_SPACING)))
+  return (
+    <Stack
+      direction="row"
+      spacing={FOOTER_SPACING}
+      alignItems="center"
+      sx={actionsStyles}>
+      <Aura>
+        <Button size="small" color="inherit" onClick={removeSpace}>
+          Remove space between paragraphs
+        </Button>
+      </Aura>
+      <Button size="small" color="inherit" onClick={reset}>
+        Reset
       </Button>
-    </Aura>
-    <Button size="small" color="inherit" onClick={() => onApply(RESET_SPACING)}>
-      Reset
-    </Button>
-  </Stack>
-)
+    </Stack>
+  )
+}
 
 /** The tip at the bottom of the popover. */
 const SpacingTip: View<SpacingPanelProperties> = () => (
@@ -274,7 +256,8 @@ const withPanelFrame = (body: ReactNode): ReactNode => (
 
 /** The popover body: columns, divider, actions and tip in one frame. */
 const SpacingPanel: View<SpacingPanelProperties> = pipe(
-  foldViews([SpacingColumns, SectionDivider, SpacingActions, SpacingTip]),
+  [SpacingColumns, SectionDivider, SpacingActions, SpacingTip],
+  foldViews,
   wrapView(withPanelFrame),
 )
 
