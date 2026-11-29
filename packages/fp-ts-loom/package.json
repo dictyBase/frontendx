@@ -20,7 +20,8 @@
     "./parse": "./src/parse.ts",
     "./array": "./src/array.ts",
     "./matchopt": "./src/matchopt.ts",
-    "./string": "./src/string.ts"
+    "./string": "./src/string.ts",
+    "./run": "./src/run.ts"
   },
   "author": "Siddhartha Basu",
   "license": "BSD-2-Clause",

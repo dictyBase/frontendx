@@ -19,6 +19,7 @@ Reusable [fp-ts](https://gcanti.github.io/fp-ts/) and [React 19](https://react.d
   - [Predicates, parsers and errors](#predicates-parsers-and-errors)
   - [Option matching](#option-matching)
   - [String monoids](#string-monoids)
+  - [Runners](#runners)
 - [Pipelines](#pipelines)
   - [Metadata row from optional fields](#metadata-row-from-optional-fields)
   - [Predicate-guarded form submission](#predicate-guarded-form-submission)
@@ -87,6 +88,7 @@ import { getHandlerMonoid } from "@dictybase/fp-ts-loom/handler"
 | `array`            | `ReadonlyArray.filterMap`                     | `parseWith`                                                                                                                                                                                                                                                                         |
 | `matchopt`         | `Option<B>`, `ReadonlyArray.findFirstMap`     | `Case`, `matchCase`, `matchConst`, `matchDefault`, `match`                                                                                                                                                                                                                          |
 | `string`           | `Monoid<string>`                              | `separatorMonoid`, `Space`, `Comma`, `Semicolon`, `Colon`, `Label`, `MiddleDot`, `EmDash`, `Newline`, `joinSpace`, `joinComma`, `joinSemicolon`, `joinMiddleDot`, `joinLines`, `collapseWhitespace`, `wrap`, `parens`, `brackets`, `quote`, `period`, `mapNonEmpty`, `concatFields` |
+| `run`              | `IO<A>`, `IOEither<E, A>`, `Task<A>`          | `runIO`, `toEither`, `runTask`                                                                                                                                                                                                                                                      |
 
 > **Note:** every combinator is implemented purely with `fp-ts` (`pipe`, `Option.fromPredicate`, `Option.match`, `boolean.match`, `ReadonlyArray.matchLeft`, `Monoid.concatAll`, `Semigroup.intercalate`) — zero imperative `if` statements, loops, ternaries, or `null` values.
 
@@ -1855,6 +1857,33 @@ const citationLine = concatFields<Citation>(MiddleDot)([
 citationLine({ authors: "Lee", year: "2020", doi: "" }) // "Lee · (2020)"
 ```
 
+### Runners
+
+A runner runs a lazy `IO`, `IOEither`, or `Task` one time. Use a runner as the last step of a `pipe` at the effect edge. The effect edge is an event handler or a `useEffect` body. Do not end a `pipe` with `()`.
+
+- `runIO(io)` runs an `IO` and returns its value.
+- `toEither(ioe)` runs an `IOEither` and returns its `Either`. This function has the same purpose as fp-go `ioeutils.ToEither`.
+- `runTask(task)` starts a `Task` or `TaskEither` and returns its `Promise`.
+
+```ts
+import { pipe } from "fp-ts/function"
+import { asUnit as IOasUnit, traverseArray as IOtraverseArray } from "fp-ts/IO"
+import { match as TEmatch } from "fp-ts/TaskEither"
+import { runIO, runTask, toEither } from "@dictybase/fp-ts-loom"
+
+// IO: write each block, then run the IO one time.
+pipe(blocks, IOtraverseArray(writeBlock), IOasUnit, runIO)
+
+// IOEither: get the Either result.
+const result = pipe(input, parseConfig, toEither) // Either<ConfigError, Config>
+
+// TaskEither: fold both branches, then start the Task.
+void pipe(draft, saveDraft, TEmatch(toErrorNotice, toSuccessNotice), runTask)
+
+// useEffect: the Effect returns its Cleanup to React.
+useEffect(() => pipe(editor, blockSpacingEffect, runIO), [editor])
+```
+
 ## Pipelines
 
 These four pipelines combine primitives across modules with `pipe` to build complete, branch-free React + `fp-ts` flows.
@@ -2088,6 +2117,7 @@ packages/fp-ts-loom/
 │   ├── array.ts                 # parseWith
 │   ├── matchopt.ts              # Case, matchCase, matchConst, matchDefault, match
 │   ├── string.ts                # separator monoids, joins, wrap helpers, mapNonEmpty, concatFields
+│   ├── run.ts                   # runIO, toEither, runTask
 │   ├── index.ts                 # Public barrel exports
 │   └── __tests__/               # Law and React integration unit tests
 │       ├── void.test.ts

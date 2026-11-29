@@ -1,4 +1,5 @@
 export { SemigroupVoid, MonoidVoid } from "./void"
+export { runIO, toEither, runTask } from "./run"
 export {
   MonoidNode,
   intercalateNode,
