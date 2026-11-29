@@ -1,10 +1,20 @@
-import { useState, type MouseEvent } from "react"
-import { $getSelection, type ElementNode } from "lexical"
+import {
+  useState,
+  type Dispatch,
+  type MouseEvent,
+  type SetStateAction,
+} from "react"
+import { $getSelection, type ElementNode, type LexicalEditor } from "lexical"
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext"
 import type { Endomorphism } from "fp-ts/Endomorphism"
-import { constant, pipe } from "fp-ts/function"
+import { constant, flow, pipe } from "fp-ts/function"
 import {
+  apS as IOapS,
   asUnit as IOasUnit,
+  bindTo as IObindTo,
+  flatMap as IOflatMap,
+  map as IOmap,
+  of as IOof,
   traverseArray as IOtraverseArray,
   type IO,
 } from "fp-ts/IO"
@@ -21,6 +31,7 @@ import {
   contramapHandler,
   foldEndomorphisms,
   foldHandlers,
+  runIO,
   type Handler,
 } from "@dictybase/fp-ts-loom"
 import {
@@ -57,10 +68,16 @@ const menuCurrentLens = pipe(Lid<SpacingMenu>(), Lprop("current"))
 
 const closeMenu: Endomorphism<SpacingMenu> = menuAnchorLens.set(Onone)
 
-const openMenuAt = (
-  anchor: HTMLElement,
-  current: BlockSpacing,
-): Endomorphism<SpacingMenu> =>
+/** The values that open the menu: where it anchors and what it shows. */
+type OpenStage = Readonly<{
+  anchor: HTMLElement
+  current: BlockSpacing
+}>
+
+const openMenuAt = ({
+  anchor,
+  current,
+}: OpenStage): Endomorphism<SpacingMenu> =>
   foldEndomorphisms([
     menuAnchorLens.set(Osome(anchor)),
     menuCurrentLens.set(current),
@@ -69,20 +86,47 @@ const openMenuAt = (
 const toAnchor = (event: MouseEvent<HTMLElement>): HTMLElement =>
   event.currentTarget
 
+/** The selected spacing blocks. Run it inside an editor read or update. */
+const $selectedBlocks: IO<readonly ElementNode[]> = flow(
+  $getSelection,
+  $getSelectedSpacingBlocks,
+)
+
 /** Spacing of the first selected block, or no spacing when nothing is selected. */
-const $readSelectionSpacing = (): BlockSpacing =>
-  pipe(
-    $getSelectedSpacingBlocks($getSelection()),
-    RAhead,
-    Omap($getBlockSpacing),
-    OgetOrElse(constant(EMPTY_SPACING)),
-  )
+const $readSelectionSpacing: IO<BlockSpacing> = flow(
+  $selectedBlocks,
+  RAhead,
+  Omap($getBlockSpacing),
+  OgetOrElse(constant(EMPTY_SPACING)),
+)
+
+/** Lazy read of the selection spacing from the current editor state. */
+const readSelectionSpacingIn = (editor: LexicalEditor): IO<BlockSpacing> => {
+  const readSpacing: IO<BlockSpacing> = () =>
+    editor.getEditorState().read($readSelectionSpacing)
+  return readSpacing
+}
+
+type SetMenu = Dispatch<SetStateAction<SpacingMenu>>
+type MenuUpdateIO = (update: Endomorphism<SpacingMenu>) => IO<void>
+
+/** Lifts a menu update into a lazy `IO` that gives it to React state. */
+const setMenuIO = (setMenu: SetMenu): MenuUpdateIO => {
+  const toUpdateIO: MenuUpdateIO = (update) => {
+    const applyUpdate: IO<void> = () => {
+      setMenu(update)
+    }
+    return applyUpdate
+  }
+  return toUpdateIO
+}
 
 type ApplyToBlock = (block: ElementNode) => IO<void>
 
 const toApplyIO = (changes: readonly SpacingChange[]): ApplyToBlock => {
   const applyToBlock: ApplyToBlock = (block) => {
-    const applyChanges: IO<void> = () => $applySpacingChanges(changes)(block)
+    const applyChanges: IO<void> = () =>
+      pipe(block, $applySpacingChanges(changes))
     return applyChanges
   }
   return applyToBlock
@@ -91,10 +135,11 @@ const toApplyIO = (changes: readonly SpacingChange[]): ApplyToBlock => {
 /** Writes `changes` to every selected block. Run it inside `editor.update`. */
 const $applyToSelection = (changes: readonly SpacingChange[]): void =>
   pipe(
-    $getSelectedSpacingBlocks($getSelection()),
-    IOtraverseArray(toApplyIO(changes)),
+    $selectedBlocks,
+    IOflatMap(IOtraverseArray(toApplyIO(changes))),
     IOasUnit,
-  )()
+    runIO,
+  )
 
 /**
  * Owns the spacing menu: open reads the selection spacing, apply writes
@@ -104,11 +149,16 @@ const useLineSpacing = (): LineSpacing => {
   const [editor] = useLexicalComposerContext()
   const [menu, setMenu] = useState<SpacingMenu>(CLOSED_MENU)
 
-  const openAt: Handler<HTMLElement> = (anchor) => {
-    setMenu(
-      openMenuAt(anchor, editor.getEditorState().read($readSelectionSpacing)),
+  const openAt: Handler<HTMLElement> = (anchor) =>
+    pipe(
+      anchor,
+      IOof,
+      IObindTo("anchor"),
+      IOapS("current", readSelectionSpacingIn(editor)),
+      IOmap(openMenuAt),
+      IOflatMap(setMenuIO(setMenu)),
+      runIO,
     )
-  }
 
   const close: Handler<unknown> = () => {
     setMenu(closeMenu)

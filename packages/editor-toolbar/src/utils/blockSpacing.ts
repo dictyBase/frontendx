@@ -71,7 +71,7 @@ import {
   prop as Lprop,
   type Lens,
 } from "monocle-ts/Lens"
-import { buildFrom, type Handler } from "@dictybase/fp-ts-loom"
+import { buildFrom, runIO, type Handler } from "@dictybase/fp-ts-loom"
 
 enum SpacingProperty {
   LINE_HEIGHT = "lineHeight",
@@ -353,7 +353,8 @@ const $applySpacingChanges = (
       RAapS("node", RAof(node)),
       IOtraverseArray($setChangeIO),
       IOasUnit,
-    )()
+      runIO,
+    )
   return applyToNode
 }
 

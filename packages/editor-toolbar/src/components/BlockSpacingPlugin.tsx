@@ -67,6 +67,7 @@ import { Ord as StringOrd } from "fp-ts/string"
 import {
   foldEffects,
   notEqualString,
+  runIO,
   type Effect,
   type Handler,
 } from "@dictybase/fp-ts-loom"
@@ -198,7 +199,8 @@ const renderSpacing = (editor: LexicalEditor): Handler<SpacingMutations> => {
       readSpacingTargets,
       IOflatMap(IOtraverseArray(toRenderIO)),
       IOasUnit,
-    )()
+      runIO,
+    )
   return render
 }
 
@@ -364,7 +366,7 @@ const blockSpacingEffect: EditorEffect = flow(
  */
 const BlockSpacingPlugin = (): undefined => {
   const [editor] = useLexicalComposerContext()
-  useEffect(() => blockSpacingEffect(editor)(), [editor])
+  useEffect(() => pipe(editor, blockSpacingEffect, runIO), [editor])
   return undefined
 }
 

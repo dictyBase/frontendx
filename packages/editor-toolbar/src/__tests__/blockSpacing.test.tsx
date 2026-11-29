@@ -101,6 +101,23 @@ const setupParagraph = async (
   )
 }
 
+test("BlockSpacingPlugin removes its mutation listeners on unmount", () => {
+  captured.editor = Onone
+  const { unmount } = render(
+    <LexicalTestComposer config={{ nodes: [HeadingNode, QuoteNode] }}>
+      <BlockSpacingPlugin />
+      <CaptureEditor />
+    </LexicalTestComposer>,
+  )
+  const editor = pipe(
+    captured.editor,
+    getOrThrow<LexicalEditor>("Lexical editor was not mounted"),
+  )
+  expect(editor._listeners.mutation.size).toBeGreaterThan(0)
+  unmount()
+  expect(editor._listeners.mutation.size).toBe(0)
+})
+
 test("getSpacingDeclarations keeps unset values absent and preserves explicit zero", () => {
   expect(
     getSpacingDeclarations({
