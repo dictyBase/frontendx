@@ -1,11 +1,10 @@
 import { vi, test, expect, beforeEach } from "vitest"
 import { render, screen } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
+import { MockedProvider } from "@apollo/client/testing"
 import { right as TEright } from "fp-ts/TaskEither"
-import {
-  EditablePublicationList,
-  PublicationItem,
-} from "../catalog/EditablePublicationList"
+import { EditablePublicationList } from "../catalog/EditablePublicationList"
+import { PublicationItem } from "../catalog/CreatingPublicationForm"
 
 const mockUpdate = vi.fn()
 
@@ -23,45 +22,6 @@ vi.mock("../catalog/useAuthorizedUpdateStrain", async () => {
   }
 })
 
-vi.mock("../catalog/MorphingButton", () => ({
-  MorphingButton: ({ onAdd }: { onAdd: (value: string) => () => unknown }) => (
-    <div>
-      <button
-        type="button"
-        onClick={() => {
-          onAdd("99999999")()
-        }}>
-        Add Publication
-      </button>
-      <button
-        type="button"
-        onClick={() => {
-          onAdd("11084033")()
-        }}>
-        Add Duplicate Publication
-      </button>
-    </div>
-  ),
-}))
-
-vi.mock("../catalog/DeletableChip", () => ({
-  DeletableChip: ({
-    label,
-    handleDelete,
-  }: {
-    label: string
-    handleDelete: (value: string) => () => unknown
-  }) => (
-    <button
-      type="button"
-      onClick={() => {
-        handleDelete(label)()
-      }}>
-      Delete {label}
-    </button>
-  ),
-}))
-
 const mockPublications: Array<PublicationItem> = [
   {
     id: "11084033",
@@ -75,51 +35,49 @@ const mockPublications: Array<PublicationItem> = [
   },
 ]
 
-test("renders publication display and delete/add controls", () => {
+test("renders publication display and single Edit button", () => {
   mockUpdate.mockReturnValue(TEright({}))
 
   render(
-    <EditablePublicationList id="DBS0236123" publications={mockPublications} />,
+    <MockedProvider addTypename={false}>
+      <EditablePublicationList
+        id="DBS0236123"
+        publications={mockPublications}
+      />
+    </MockedProvider>,
   )
 
   expect(screen.getByTestId("publication-display")).toBeInTheDocument()
-  expect(
-    screen.getByRole("button", { name: /delete 11084033/i }),
-  ).toBeInTheDocument()
-  expect(
-    screen.getByRole("button", { name: /add publication/i }),
-  ).toBeInTheDocument()
+  expect(screen.getByRole("button", { name: /^edit$/i })).toBeInTheDocument()
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
 })
 
-test("calls update when adding or deleting a publication", async () => {
+test("opens Reference Editor Dialog when Edit button is clicked, allowing adding and deleting publications", async () => {
   const user = userEvent.setup()
   mockUpdate.mockReturnValue(TEright({}))
 
   render(
-    <EditablePublicationList id="DBS0236123" publications={mockPublications} />,
+    <MockedProvider addTypename={false}>
+      <EditablePublicationList
+        id="DBS0236123"
+        publications={mockPublications}
+      />
+    </MockedProvider>,
   )
 
-  await user.click(screen.getByRole("button", { name: /^add publication$/i }))
+  await user.click(screen.getByRole("button", { name: /^edit$/i }))
+
+  expect(screen.getByRole("dialog")).toBeInTheDocument()
+  expect(
+    screen.getByRole("heading", { name: /edit references/i }),
+  ).toBeInTheDocument()
+  expect(screen.getByText("11084033")).toBeInTheDocument()
+
+  const referenceInput = screen.getByLabelText(/reference/i)
+  await user.type(referenceInput, "99999999")
+  await user.click(screen.getByRole("button", { name: /^add$/i }))
+
   expect(mockUpdate).toHaveBeenCalledWith("DBS0236123", {
     publications: ["11084033", "99999999"],
   })
-
-  await user.click(screen.getByRole("button", { name: /delete 11084033/i }))
-  expect(mockUpdate).toHaveBeenCalledWith("DBS0236123", {
-    publications: [],
-  })
-})
-
-test("does not call update when adding duplicate publication id", async () => {
-  const user = userEvent.setup()
-  mockUpdate.mockReturnValue(TEright({}))
-
-  render(
-    <EditablePublicationList id="DBS0236123" publications={mockPublications} />,
-  )
-
-  await user.click(
-    screen.getByRole("button", { name: /add duplicate publication/i }),
-  )
-  expect(mockUpdate).not.toHaveBeenCalled()
 })

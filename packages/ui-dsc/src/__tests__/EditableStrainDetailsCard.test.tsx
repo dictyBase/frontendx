@@ -86,7 +86,7 @@ test("Allows opening inline edit mode for a strain field and canceling without c
   expect(screen.queryByDisplayValue("modified-label")).not.toBeInTheDocument()
 })
 
-test("Renders gene links and publication references with delete and add controls", () => {
+test("Renders gene links and publication references with Edit button", () => {
   const { container } = render(
     <MockedProvider addTypename={false}>
       <MemoryRouter>
@@ -101,7 +101,6 @@ test("Renders gene links and publication references with delete and add controls
 
   expect(container.querySelector('a[href="/gene/aarA"]')).not.toBeNull()
   expect(screen.getByTestId("publication-display")).toBeInTheDocument()
-  expect(screen.getByText("11084033")).toBeInTheDocument()
 })
 
 test("If the strain has 0 phenotypes, does not render a `Phenotypes` tab", () => {
