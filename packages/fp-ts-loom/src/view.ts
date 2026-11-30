@@ -90,6 +90,27 @@ const wrapView = <P>(wrapper: Wrapper): Endomorphism<View<P>> => {
 }
 
 /**
+ * Vertical React wrapper `(properties: P, body: ReactNode) => ReactNode` that reads
+ * the view's `P` properties when building the outer element.
+ */
+type ContextualWrapper<P> = (properties: P, body: ReactNode) => ReactNode
+
+/**
+ * Decorates a `View<P>` with a `ContextualWrapper<P>` so the outer element can read
+ * `P` alongside the rendered `body`.
+ */
+const wrapViewWith = <P>(
+  wrapper: ContextualWrapper<P>,
+): Endomorphism<View<P>> => {
+  const decorateView: Endomorphism<View<P>> = (view) => {
+    const DecoratedView: View<P> = (properties) =>
+      pipe(properties, view, (body) => wrapper(properties, body))
+    return DecoratedView
+  }
+  return decorateView
+}
+
+/**
  * Guards a `View<P>` with a `Predicate<P>`, rendering `MonoidNode.empty` (`<></>`)
  * when the predicate does not hold.
  */
@@ -107,6 +128,7 @@ const guardView = <P>(predicate: Predicate<P>): Endomorphism<View<P>> => {
 }
 
 export {
+  type ContextualWrapper,
   type View,
   getViewSemigroup,
   getViewMonoid,
@@ -114,5 +136,6 @@ export {
   intercalateViews,
   contramapView,
   wrapView,
+  wrapViewWith,
   guardView,
 }
