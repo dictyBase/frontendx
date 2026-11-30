@@ -1,0 +1,227 @@
+import { Dispatch, SetStateAction, useState } from "react"
+import { pipe } from "fp-ts/function"
+import { isEmpty as SisEmpty, trim, Eq as SEq } from "fp-ts/string"
+import {
+  elem as Aelem,
+  map as Amap,
+  filter as Afilter,
+  match as Amatch,
+} from "fp-ts/Array"
+import { match as Bmatch } from "fp-ts/boolean"
+import {
+  flatMap as TEflatMap,
+  left as TEleft,
+  of as TEof,
+  tapIO,
+  match as TEmatch,
+} from "fp-ts/TaskEither"
+import { of as IOof } from "fp-ts/IO"
+import { Option, none, some, match as Omatch } from "fp-ts/Option"
+import { useForm, FormProvider } from "react-hook-form"
+import Container from "@mui/material/Container"
+import Stack from "@mui/material/Stack"
+import Divider from "@mui/material/Divider"
+import Typography from "@mui/material/Typography"
+import Button from "@mui/material/Button"
+import CircularProgress from "@mui/material/CircularProgress"
+import { Publication } from "dicty-graphql-schema"
+import {
+  useAuthorizedUpdateStrain,
+  StrainUpdateErrorType,
+  UpdateStrainError,
+} from "./useAuthorizedUpdateStrain"
+import { PublicationDisplay } from "./PublicationDisplay"
+import { DeletableChip } from "./DeletableChip"
+import { PhenotypeReferencePanel } from "./PhenotypeReferencePanel"
+import { StrainEditErrorAlert } from "./StrainEditErrorAlert"
+
+type PublicationItem = Pick<
+  Publication,
+  | "id"
+  | "pub_date"
+  | "journal"
+  | "title"
+  | "authors"
+  | "volume"
+  | "pages"
+  | "doi"
+>
+
+type PublicationFormValues = {
+  publication: string
+}
+
+type CreatingPublicationFormProperties = {
+  /** Strain ID */
+  id: string
+  /** Existing publications on the strain */
+  publications: Array<PublicationItem>
+  /** State setter to close the dialog */
+  setOpen: Dispatch<SetStateAction<boolean>>
+}
+
+/**
+ * Reference editor dialog content that allows deleting existing publications
+ * and searching/adding new publications via `PhenotypeReferencePanel`.
+ *
+ * @param properties - Strain ID, existing publications, and dialog open state setter.
+ * @returns The rendered CreatingPublicationForm component.
+ */
+const CreatingPublicationForm = ({
+  id,
+  publications,
+  setOpen,
+}: CreatingPublicationFormProperties) => {
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<Option<UpdateStrainError>>(none)
+  const update = useAuthorizedUpdateStrain()
+
+  const existingPublicationIds = pipe(
+    publications,
+    Amap((publication) => publication.id),
+  )
+
+  const methods = useForm<PublicationFormValues>({
+    mode: "onChange",
+    defaultValues: {
+      publication: "",
+    },
+  })
+
+  const publicationValue = methods.watch("publication")
+  const trimmedPublication = pipe(publicationValue, trim)
+
+  const submitPublication = (value: string) => {
+    if (pipe(existingPublicationIds, Aelem(SEq)(value))) {
+      return TEleft({
+        errorType: StrainUpdateErrorType.VALIDATION,
+        message: "Value already exists",
+      })
+    }
+    return update(id, {
+      publications: [...existingPublicationIds, value],
+    })
+  }
+
+  const handleAdd = () => {
+    if (SisEmpty(trimmedPublication)) return
+    pipe(
+      trimmedPublication,
+      TEof,
+      tapIO(() => IOof(setLoading(true))),
+      TEflatMap(submitPublication),
+      TEmatch(
+        (errorValue) => {
+          setError(some(errorValue))
+          setLoading(false)
+        },
+        () => {
+          methods.reset({ publication: "" })
+          setLoading(false)
+        },
+      ),
+    )()
+  }
+
+  const handleDelete = (value: string) =>
+    pipe(
+      existingPublicationIds,
+      Afilter((publicationId) => publicationId !== value),
+      (filteredIds) => update(id, { publications: filteredIds }),
+    )
+
+  const handleClose = () => {
+    setOpen(false)
+  }
+
+  const handleCloseSnackbar = () => {
+    setError(none)
+  }
+
+  return (
+    <FormProvider {...methods}>
+      <Container sx={{ paddingTop: "1rem", paddingBottom: "1rem" }}>
+        <Stack direction="column" spacing={2}>
+          <Typography variant="h3">Edit References</Typography>
+          {pipe(
+            publications,
+            Amatch(
+              () => <></>,
+              (publicationList) => (
+                <>
+                  <Stack direction="column" spacing={1}>
+                    {pipe(
+                      publicationList,
+                      Amap((publication) => (
+                        <Stack
+                          key={publication.id}
+                          direction="row"
+                          alignItems="center"
+                          justifyContent="space-between"
+                          flexWrap="wrap"
+                          spacing={1}
+                          rowGap={1}>
+                          <PublicationDisplay publication={publication} />
+                          <DeletableChip
+                            label={publication.id}
+                            handleDelete={handleDelete}
+                          />
+                        </Stack>
+                      )),
+                    )}
+                  </Stack>
+                  <Divider />
+                </>
+              ),
+            ),
+          )}
+          <PhenotypeReferencePanel />
+          <Stack
+            direction="row"
+            spacing={1}
+            justifyContent="flex-end"
+            alignItems="center">
+            {pipe(
+              loading,
+              Bmatch(
+                () => <></>,
+                () => (
+                  <CircularProgress size={20} sx={{ color: "primary.main" }} />
+                ),
+              ),
+            )}
+            <Button
+              variant="contained"
+              color="primary"
+              onClick={handleAdd}
+              disabled={SisEmpty(trimmedPublication) || loading}>
+              Add
+            </Button>
+            <Button variant="contained" color="inherit" onClick={handleClose}>
+              Cancel
+            </Button>
+          </Stack>
+        </Stack>
+      </Container>
+      {pipe(
+        error,
+        Omatch(
+          () => <></>,
+          ({ message }) => (
+            <StrainEditErrorAlert
+              open
+              message={message}
+              handleClose={handleCloseSnackbar}
+            />
+          ),
+        ),
+      )}
+    </FormProvider>
+  )
+}
+
+export {
+  CreatingPublicationForm,
+  type CreatingPublicationFormProperties,
+  type PublicationItem,
+}

@@ -39,6 +39,7 @@ import {
   StrainListEditableField,
 } from "./EditableStrainList"
 import { AuthorizedEmptyStrainList } from "./AuthorizedEmptyStrainList"
+import { AuthorizedEmptyPublicationList } from "./AuthorizedEmptyPublicationList"
 import { EditablePublicationList } from "./EditablePublicationList"
 import { StrainTextEditableField } from "./EditingStrainText"
 import { getDepositorName } from "../utils/getDepositorName"
@@ -246,7 +247,7 @@ const renderEditablePublicationsRow = (
       (): NonNullable<NonNullable<StrainQuery["strain"]>["publications"]> => [],
     ),
     Amatch(
-      () => <AuthorizedEmptyStrainList id={strainId} field="publications" />,
+      () => <AuthorizedEmptyPublicationList id={strainId} />,
       (publicationList) => (
         <EditablePublicationList id={strainId} publications={publicationList} />
       ),
