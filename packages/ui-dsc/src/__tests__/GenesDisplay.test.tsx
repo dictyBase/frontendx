@@ -4,6 +4,7 @@ import { Gene } from "dicty-graphql-schema"
 import { GenesDisplay } from "../catalog/GenesDisplay"
 
 vi.stubEnv("VITE_APP_GENE_PAGE_URL", "https://dictybase.dev/gene")
+vi.stubEnv("VITE_APP_DICTY_ALT_URL", "https://dictybase.org/gene")
 
 test("renders default and outgoing links inside a single LinkTag for every gene", () => {
   const genes = [
@@ -15,10 +16,10 @@ test("renders default and outgoing links inside a single LinkTag for every gene"
   expect(screen.getByText("gflB")).toBeInTheDocument()
   const links = screen.getAllByRole("link")
   expect(links).toHaveLength(4)
-  expect(links[0]).toHaveAttribute("href", "/gene/sadA")
-  expect(links[1]).toHaveAttribute("href", "https://dictybase.dev/gene/sadA")
-  expect(links[2]).toHaveAttribute("href", "/gene/gflB")
-  expect(links[3]).toHaveAttribute("href", "https://dictybase.dev/gene/gflB")
+  expect(links[0]).toHaveAttribute("href", "https://dictybase.dev/gene/sadA")
+  expect(links[1]).toHaveAttribute("href", "https://dictybase.org/gene/sadA")
+  expect(links[2]).toHaveAttribute("href", "https://dictybase.dev/gene/gflB")
+  expect(links[3]).toHaveAttribute("href", "https://dictybase.org/gene/gflB")
 })
 
 test("renders no LinkTags if gene list is empty", () => {

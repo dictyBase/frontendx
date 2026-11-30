@@ -7,6 +7,7 @@ import { strainWithPhenotype, availableStrain } from "../mocks/mockStrain"
 // publications, a named gene and all other fields populated.
 
 vi.stubEnv("VITE_APP_GENE_PAGE_URL", "https://dictybase.dev/gene")
+vi.stubEnv("VITE_APP_DICTY_ALT_URL", "https://dictybase.org/gene")
 
 test("Displays strain details", () => {
   render(
@@ -97,13 +98,17 @@ test("renders a gene tag for every named gene", () => {
       />
     </MemoryRouter>,
   )
-  expect(container.querySelector('a[href="/gene/sadA"]')).not.toBeNull()
   expect(
     container.querySelector('a[href="https://dictybase.dev/gene/sadA"]'),
   ).not.toBeNull()
-  expect(container.querySelector('a[href="/gene/gflB"]')).not.toBeNull()
+  expect(
+    container.querySelector('a[href="https://dictybase.org/gene/sadA"]'),
+  ).not.toBeNull()
   expect(
     container.querySelector('a[href="https://dictybase.dev/gene/gflB"]'),
+  ).not.toBeNull()
+  expect(
+    container.querySelector('a[href="https://dictybase.org/gene/gflB"]'),
   ).not.toBeNull()
 })
 

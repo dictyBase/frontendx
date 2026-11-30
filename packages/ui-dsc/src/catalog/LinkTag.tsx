@@ -44,7 +44,7 @@ const LinkTag = ({ item, route }: LinkTagProperties) => (
     </Box>
     <Box
       component="a"
-      href={`/${route}/${item}`}
+      href={`${import.meta.env.VITE_APP_GENE_PAGE_URL}/${item}`}
       title={`View ${route} ${item}`}
       sx={(theme: Theme) => ({
         display: INLINE_FLEX_DISPLAY,
@@ -67,7 +67,7 @@ const LinkTag = ({ item, route }: LinkTagProperties) => (
     </Box>
     <Box
       component="a"
-      href={`${import.meta.env.VITE_APP_GENE_PAGE_URL}/${item}`}
+      href={`${import.meta.env.VITE_APP_DICTY_ALT_URL}/${item}`}
       title={`View ${route} ${item} on dictyBase`}
       sx={(theme: Theme) => ({
         display: INLINE_FLEX_DISPLAY,
