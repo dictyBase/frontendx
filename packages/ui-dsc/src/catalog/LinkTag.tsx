@@ -1,10 +1,11 @@
 import { Theme } from "@mui/material/styles"
 import Box from "@mui/material/Box"
-import Button from "@mui/material/Button"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faExternalLink } from "@fortawesome/free-solid-svg-icons"
 
-const DICTYBASE_GENE_URL = "https://dictybase.org/gene"
+const INLINE_FLEX_DISPLAY = "inline-flex"
+const LINK_ICON_SIZE = "22px"
+const LINK_ICON_TRANSITION = "background-color 0.2s"
 
 type LinkTagProperties = {
   /** The item to link to */
@@ -13,104 +14,81 @@ type LinkTagProperties = {
   route: string
 }
 
-type OutgoingGeneLinkTagProperties = {
-  /** The gene ID to link to on dictyBase */
-  item: string
-}
-
 /**
- * LinkTag is a tag-style display for showing links.
+ * LinkTag is a pill-style display for showing gene links with two separate
+ * color-coded links (internal and outgoing to dictyBase).
  *
  * @param properties - Component properties containing the target item and subroute.
- * @returns A tag-styled link button element.
+ * @returns A pill-styled element containing two color-coded links.
  */
 const LinkTag = ({ item, route }: LinkTagProperties) => (
-  <Button
-    component="a"
-    href={`/${route}/${item}`}
-    title={`View ${route} ${item}`}
+  <Box
+    component="span"
     sx={(theme: Theme) => ({
-      backgroundColor: theme.palette.info.main,
-      color: theme.palette.info.contrastText,
+      display: INLINE_FLEX_DISPLAY,
+      alignItems: "center",
+      gap: theme.spacing(1),
+      backgroundColor: theme.palette.primary.main,
+      color: theme.palette.primary.contrastText,
+      border: `1px solid ${theme.palette.primary.dark}`,
       borderRadius: "16px",
+      padding: "4px 12px",
       lineHeight: 1.5,
       marginRight: "5px",
-      "&:hover, &.Mui-focusVisible": {
-        "& .link-tag-icon": {
-          color: theme.palette.primary.contrastText,
-          marginLeft: theme.spacing(1),
-          visibility: "visible",
-          opacity: 1,
-        },
-      },
+      fontFamily: theme.typography.button.fontFamily,
+      fontWeight: theme.typography.button.fontWeight,
+      fontSize: theme.typography.body2.fontSize,
     })}>
-    <Box component="span" sx={{ transition: "0.2s", textTransform: "initial" }}>
+    <Box component="span" sx={{ textTransform: "initial" }}>
       {item}
     </Box>
     <Box
-      component="span"
-      className="link-tag-icon"
+      component="a"
+      href={`/${route}/${item}`}
+      title={`View ${route} ${item}`}
       sx={(theme: Theme) => ({
-        visibility: "hidden",
-        opacity: 0,
-        transition: "0.3s",
-        color: theme.palette.common.white,
-        marginLeft: -theme.spacing(1.5),
+        display: INLINE_FLEX_DISPLAY,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: theme.palette.info.main,
+        color: theme.palette.info.contrastText,
+        borderRadius: "50%",
+        width: LINK_ICON_SIZE,
+        height: LINK_ICON_SIZE,
+        transition: LINK_ICON_TRANSITION,
+        "&:hover, &.Mui-focusVisible": {
+          backgroundColor: theme.palette.info.dark,
+        },
         "& .MuiIcon--fa": {
           padding: 0,
         },
       })}>
-      <FontAwesomeIcon icon={faExternalLink} size="sm" />
-    </Box>
-  </Button>
-)
-
-/**
- * OutgoingGeneLinkTag is a tag-style display for showing outgoing gene links
- * to dictybase.org.
- *
- * @param properties - Component properties containing the gene ID.
- * @returns A green tag-styled outgoing link button element.
- */
-const OutgoingGeneLinkTag = ({ item }: OutgoingGeneLinkTagProperties) => (
-  <Button
-    component="a"
-    href={`${DICTYBASE_GENE_URL}/${item}`}
-    title={`View gene ${item} on dictyBase`}
-    sx={(theme: Theme) => ({
-      backgroundColor: theme.palette.success.main,
-      color: theme.palette.success.contrastText,
-      borderRadius: "16px",
-      lineHeight: 1.5,
-      marginRight: "5px",
-      "&:hover, &.Mui-focusVisible": {
-        "& .link-tag-icon": {
-          color: theme.palette.primary.contrastText,
-          marginLeft: theme.spacing(1),
-          visibility: "visible",
-          opacity: 1,
-        },
-      },
-    })}>
-    <Box component="span" sx={{ transition: "0.2s", textTransform: "initial" }}>
-      {item}
+      <FontAwesomeIcon icon={faExternalLink} size="xs" />
     </Box>
     <Box
-      component="span"
-      className="link-tag-icon"
+      component="a"
+      href={`${import.meta.env.VITE_APP_GENE_PAGE_URL}/${item}`}
+      title={`View ${route} ${item} on dictyBase`}
       sx={(theme: Theme) => ({
-        visibility: "hidden",
-        opacity: 0,
-        transition: "0.3s",
-        color: theme.palette.common.white,
-        marginLeft: -theme.spacing(1.5),
+        display: INLINE_FLEX_DISPLAY,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: theme.palette.success.main,
+        color: theme.palette.success.contrastText,
+        borderRadius: "50%",
+        width: LINK_ICON_SIZE,
+        height: LINK_ICON_SIZE,
+        transition: LINK_ICON_TRANSITION,
+        "&:hover, &.Mui-focusVisible": {
+          backgroundColor: theme.palette.success.dark,
+        },
         "& .MuiIcon--fa": {
           padding: 0,
         },
       })}>
-      <FontAwesomeIcon icon={faExternalLink} size="sm" />
+      <FontAwesomeIcon icon={faExternalLink} size="xs" />
     </Box>
-  </Button>
+  </Box>
 )
 
-export { LinkTag, OutgoingGeneLinkTag }
+export { LinkTag }

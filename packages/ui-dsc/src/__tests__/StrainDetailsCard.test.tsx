@@ -1,10 +1,12 @@
-import { test, expect } from "vitest"
+import { vi, test, expect } from "vitest"
 import { screen, render } from "@testing-library/react"
 import { MemoryRouter } from "react-router-dom"
 import { StrainDetailsCard } from "../catalog/StrainDetailsCard"
 import { strainWithPhenotype, availableStrain } from "../mocks/mockStrain"
 // availableStrain is used for the full-details test because it has
 // publications, a named gene and all other fields populated.
+
+vi.stubEnv("VITE_APP_GENE_PAGE_URL", "https://dictybase.dev/gene")
 
 test("Displays strain details", () => {
   render(
@@ -97,11 +99,11 @@ test("renders a gene tag for every named gene", () => {
   )
   expect(container.querySelector('a[href="/gene/sadA"]')).not.toBeNull()
   expect(
-    container.querySelector('a[href="https://dictybase.org/gene/sadA"]'),
+    container.querySelector('a[href="https://dictybase.dev/gene/sadA"]'),
   ).not.toBeNull()
   expect(container.querySelector('a[href="/gene/gflB"]')).not.toBeNull()
   expect(
-    container.querySelector('a[href="https://dictybase.org/gene/gflB"]'),
+    container.querySelector('a[href="https://dictybase.dev/gene/gflB"]'),
   ).not.toBeNull()
 })
 

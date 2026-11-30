@@ -22,7 +22,7 @@ test.each(genes)("Gene name is displayed", ({ name }) => {
       <SearchPhenotypeListItem strain={availableStrain} />
     </BrowserRouter>,
   )
-  expect(screen.getAllByText(name)).toHaveLength(2)
+  expect(screen.getByText(name)).toBeInTheDocument()
 })
 
 test("renders publication link", () => {

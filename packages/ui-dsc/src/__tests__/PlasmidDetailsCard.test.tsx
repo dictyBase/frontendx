@@ -1,8 +1,10 @@
-import { describe, test, expect } from "vitest"
+import { vi, describe, test, expect } from "vitest"
 import { render, screen, getDefaultNormalizer } from "@testing-library/react"
 import { PlasmidDetailsCard } from "../catalog/PlasmidDetailsCard"
 import { mockPlasmid } from "../mocks/mockPlasmid"
 import { getDepositorName } from "../utils/getDepositorName"
+
+vi.stubEnv("VITE_APP_GENE_PAGE_URL", "https://dictybase.dev/gene")
 
 describe("PlasmidDetailsCard", () => {
   test("renders plasmid descriptor correctly", () => {
@@ -30,7 +32,7 @@ describe("PlasmidDetailsCard", () => {
   test("renders associated genes correctly", () => {
     render(<PlasmidDetailsCard plasmid={mockPlasmid} />)
     mockPlasmid.genes.forEach((gene) => {
-      expect(screen.getAllByText(gene.name)).toHaveLength(2)
+      expect(screen.getByText(gene.name)).toBeInTheDocument()
     })
   })
 
@@ -105,11 +107,11 @@ describe("PlasmidDetailsCard gene filtering", () => {
     )
     expect(container.querySelector('a[href="/gene/sadA"]')).not.toBeNull()
     expect(
-      container.querySelector('a[href="https://dictybase.org/gene/sadA"]'),
+      container.querySelector('a[href="https://dictybase.dev/gene/sadA"]'),
     ).not.toBeNull()
     expect(container.querySelector('a[href="/gene/gflB"]')).not.toBeNull()
     expect(
-      container.querySelector('a[href="https://dictybase.org/gene/gflB"]'),
+      container.querySelector('a[href="https://dictybase.dev/gene/gflB"]'),
     ).not.toBeNull()
   })
 })

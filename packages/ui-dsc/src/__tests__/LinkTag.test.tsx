@@ -1,17 +1,17 @@
-import { test, expect } from "vitest"
+import { vi, test, expect } from "vitest"
 import { render, screen } from "@testing-library/react"
-import { LinkTag, OutgoingGeneLinkTag } from "../catalog/LinkTag"
+import { LinkTag } from "../catalog/LinkTag"
 
-test("LinkTag renders a link with the given route and item", () => {
+vi.stubEnv("VITE_APP_GENE_PAGE_URL", "https://dictybase.dev/gene")
+
+test("LinkTag renders the item label and both internal and outgoing dictyBase links", () => {
   render(<LinkTag item="sadA" route="gene" />)
-  const link = screen.getByRole("link", { name: "sadA" })
-  expect(link).toHaveAttribute("href", "/gene/sadA")
-  expect(link).toHaveAttribute("title", "View gene sadA")
-})
-
-test("OutgoingGeneLinkTag renders an outgoing link to dictyBase gene page", () => {
-  render(<OutgoingGeneLinkTag item="sadA" />)
-  const link = screen.getByRole("link", { name: "sadA" })
-  expect(link).toHaveAttribute("href", "https://dictybase.org/gene/sadA")
-  expect(link).toHaveAttribute("title", "View gene sadA on dictyBase")
+  expect(screen.getByText("sadA")).toBeInTheDocument()
+  const internalLink = screen.getByTitle("View gene sadA")
+  expect(internalLink).toHaveAttribute("href", "/gene/sadA")
+  const outgoingLink = screen.getByTitle("View gene sadA on dictyBase")
+  expect(outgoingLink).toHaveAttribute(
+    "href",
+    "https://dictybase.dev/gene/sadA",
+  )
 })
