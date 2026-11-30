@@ -123,7 +123,7 @@ test("searches publication and adds new reference ID", async () => {
   })
 })
 
-test("allows deleting an existing publication inside the dialog", async () => {
+test("switches dialog content to delete confirmation when Delete button is pressed and deletes on confirmation", async () => {
   const user = userEvent.setup()
   mockUpdate.mockReturnValue(TEright({}))
   const mockSetOpen = vi.fn()
@@ -138,17 +138,50 @@ test("allows deleting an existing publication inside the dialog", async () => {
     </MockedProvider>,
   )
 
-  expect(screen.getByText(EXISTING_PUB_ID)).toBeInTheDocument()
-  await user.click(screen.getByTestId("CancelIcon"))
+  await user.click(screen.getByRole("button", { name: /^delete$/i }))
 
-  const confirmButton = await screen.findByRole("button", {
-    name: /confirm delete/i,
-  })
-  await user.click(confirmButton)
+  expect(
+    screen.getByRole("heading", { name: /delete reference/i }),
+  ).toBeInTheDocument()
+  expect(
+    screen.getByText(/are you sure you want to delete this reference\?/i),
+  ).toBeInTheDocument()
+  expect(screen.queryByLabelText(/reference/i)).not.toBeInTheDocument()
+
+  await user.click(screen.getByRole("button", { name: /^delete$/i }))
 
   expect(mockUpdate).toHaveBeenCalledWith(TEST_ID, {
     publications: [],
   })
+})
+
+test("returns to reference editor view without deleting when Cancel is pressed on delete confirmation", async () => {
+  const user = userEvent.setup()
+  mockUpdate.mockReturnValue(TEright({}))
+  const mockSetOpen = vi.fn()
+
+  render(
+    <MockedProvider mocks={publicationMocks} addTypename={false}>
+      <CreatingPublicationForm
+        id={TEST_ID}
+        publications={mockExistingPublications}
+        setOpen={mockSetOpen}
+      />
+    </MockedProvider>,
+  )
+
+  await user.click(screen.getByRole("button", { name: /^delete$/i }))
+
+  expect(
+    screen.getByRole("heading", { name: /delete reference/i }),
+  ).toBeInTheDocument()
+
+  await user.click(screen.getByRole("button", { name: /cancel/i }))
+
+  expect(
+    screen.getByRole("heading", { name: /edit references/i }),
+  ).toBeInTheDocument()
+  expect(mockUpdate).not.toHaveBeenCalled()
 })
 
 test("shows error alert when adding a duplicate publication ID", async () => {

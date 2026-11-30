@@ -31,7 +31,6 @@ import {
   UpdateStrainError,
 } from "./useAuthorizedUpdateStrain"
 import { PublicationDisplay } from "./PublicationDisplay"
-import { DeletableChip } from "./DeletableChip"
 import { PhenotypeReferencePanel } from "./PhenotypeReferencePanel"
 import { StrainEditErrorAlert } from "./StrainEditErrorAlert"
 
@@ -62,7 +61,8 @@ type CreatingPublicationFormProperties = {
 
 /**
  * Reference editor dialog content that allows deleting existing publications
- * and searching/adding new publications via `PhenotypeReferencePanel`.
+ * (switching the dialog content to a delete confirmation view) and searching/adding
+ * new publications via `PhenotypeReferencePanel`.
  *
  * @param properties - Strain ID, existing publications, and dialog open state setter.
  * @returns The rendered CreatingPublicationForm component.
@@ -74,6 +74,8 @@ const CreatingPublicationForm = ({
 }: CreatingPublicationFormProperties) => {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<Option<UpdateStrainError>>(none)
+  const [publicationToDelete, setPublicationToDelete] =
+    useState<Option<PublicationItem>>(none)
   const update = useAuthorizedUpdateStrain()
 
   const existingPublicationIds = pipe(
@@ -123,12 +125,33 @@ const CreatingPublicationForm = ({
     )()
   }
 
-  const handleDelete = (value: string) =>
+  const handleRequestDelete = (publication: PublicationItem) => {
+    setPublicationToDelete(some(publication))
+  }
+
+  const handleCancelDelete = () => {
+    setPublicationToDelete(none)
+  }
+
+  const handleConfirmDelete = (publicationIdToDelete: string) => {
     pipe(
       existingPublicationIds,
-      Afilter((publicationId) => publicationId !== value),
-      (filteredIds) => update(id, { publications: filteredIds }),
-    )
+      Afilter((publicationId) => publicationId !== publicationIdToDelete),
+      TEof,
+      tapIO(() => IOof(setLoading(true))),
+      TEflatMap((filteredIds) => update(id, { publications: filteredIds })),
+      TEmatch(
+        (errorValue) => {
+          setError(some(errorValue))
+          setLoading(false)
+        },
+        () => {
+          setLoading(false)
+          setPublicationToDelete(none)
+        },
+      ),
+    )()
+  }
 
   const handleClose = () => {
     setOpen(false)
@@ -138,70 +161,115 @@ const CreatingPublicationForm = ({
     setError(none)
   }
 
+  const loadingIndicator = pipe(
+    loading,
+    Bmatch(
+      () => <></>,
+      () => <CircularProgress size={20} sx={{ color: "primary.main" }} />,
+    ),
+  )
+
   return (
     <FormProvider {...methods}>
       <Container sx={{ paddingTop: "1rem", paddingBottom: "1rem" }}>
-        <Stack direction="column" spacing={2}>
-          <Typography variant="h3">Edit References</Typography>
-          {pipe(
-            publications,
-            Amatch(
-              () => <></>,
-              (publicationList) => (
-                <>
-                  <Stack direction="column" spacing={1}>
-                    {pipe(
-                      publicationList,
-                      Amap((publication) => (
-                        <Stack
-                          key={publication.id}
-                          direction="row"
-                          alignItems="center"
-                          justifyContent="space-between"
-                          flexWrap="wrap"
-                          spacing={1}
-                          rowGap={1}>
-                          <PublicationDisplay publication={publication} />
-                          <DeletableChip
-                            label={publication.id}
-                            handleDelete={handleDelete}
-                          />
+        {pipe(
+          publicationToDelete,
+          Omatch(
+            () => (
+              <Stack direction="column" spacing={2}>
+                <Typography variant="h3">Edit References</Typography>
+                {pipe(
+                  publications,
+                  Amatch(
+                    () => <></>,
+                    (publicationList) => (
+                      <>
+                        <Stack direction="column" spacing={2}>
+                          {pipe(
+                            publicationList,
+                            Amap((publication) => (
+                              <Stack
+                                key={publication.id}
+                                direction="row"
+                                alignItems="center"
+                                justifyContent="space-between"
+                                flexWrap="nowrap"
+                                spacing={1}
+                                rowGap={1}>
+                                <PublicationDisplay publication={publication} />
+                                <Button
+                                  variant="contained"
+                                  color="error"
+                                  size="small"
+                                  onClick={() =>
+                                    handleRequestDelete(publication)
+                                  }>
+                                  Delete
+                                </Button>
+                              </Stack>
+                            )),
+                          )}
                         </Stack>
-                      )),
-                    )}
-                  </Stack>
-                  <Divider />
-                </>
-              ),
+                        <Divider />
+                      </>
+                    ),
+                  ),
+                )}
+                <PhenotypeReferencePanel />
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  justifyContent="flex-end"
+                  alignItems="center">
+                  {loadingIndicator}
+                  <Button
+                    variant="contained"
+                    color="primary"
+                    onClick={handleAdd}
+                    disabled={SisEmpty(trimmedPublication) || loading}>
+                    Add
+                  </Button>
+                  <Button
+                    variant="contained"
+                    color="inherit"
+                    onClick={handleClose}>
+                    Cancel
+                  </Button>
+                </Stack>
+              </Stack>
             ),
-          )}
-          <PhenotypeReferencePanel />
-          <Stack
-            direction="row"
-            spacing={1}
-            justifyContent="flex-end"
-            alignItems="center">
-            {pipe(
-              loading,
-              Bmatch(
-                () => <></>,
-                () => (
-                  <CircularProgress size={20} sx={{ color: "primary.main" }} />
-                ),
-              ),
-            )}
-            <Button
-              variant="contained"
-              color="primary"
-              onClick={handleAdd}
-              disabled={SisEmpty(trimmedPublication) || loading}>
-              Add
-            </Button>
-            <Button variant="contained" color="inherit" onClick={handleClose}>
-              Cancel
-            </Button>
-          </Stack>
-        </Stack>
+            (selectedPublication) => (
+              <Stack direction="column" spacing={2}>
+                <Typography variant="h3">Delete Reference</Typography>
+                <Typography variant="body1">
+                  Are you sure you want to delete this reference?
+                </Typography>
+                <PublicationDisplay publication={selectedPublication} />
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  justifyContent="flex-end"
+                  alignItems="center">
+                  {loadingIndicator}
+                  <Button
+                    variant="contained"
+                    color="error"
+                    disabled={loading}
+                    onClick={() => handleConfirmDelete(selectedPublication.id)}>
+                    Delete
+                  </Button>
+                  <Button
+                    variant="contained"
+                    color="inherit"
+                    disabled={loading}
+                    onClick={handleCancelDelete}>
+                    Cancel
+                  </Button>
+                </Stack>
+              </Stack>
+            ),
+          ),
+        )}
       </Container>
       {pipe(
         error,
