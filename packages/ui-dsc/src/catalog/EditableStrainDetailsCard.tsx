@@ -1,5 +1,4 @@
 import React, { ReactNode } from "react"
-import { Link } from "react-router-dom"
 import Box from "@mui/material/Box"
 import Grid from "@mui/material/Grid"
 import Card from "@mui/material/Card"
@@ -41,6 +40,8 @@ import {
 import { AuthorizedEmptyStrainList } from "./AuthorizedEmptyStrainList"
 import { AuthorizedEmptyPublicationList } from "./AuthorizedEmptyPublicationList"
 import { EditablePublicationList } from "./EditablePublicationList"
+import { AuthorizedEmptyParentalStrain } from "./AuthorizedEmptyParentalStrain"
+import { EditableParentalStrain } from "./EditableParentalStrain"
 import { StrainTextEditableField } from "./EditingStrainText"
 import { getDepositorName } from "../utils/getDepositorName"
 import { hasUsableName } from "../utils/hasUsableName"
@@ -123,7 +124,8 @@ const renderEditableListRow = (
   )
 
 /**
- * Renders the Parental Strain row with link display in read mode and inline editing.
+ * Renders the Parental Strain row with link display in read mode and a dialog
+ * search tool for selecting a parental strain.
  *
  * @param strainId - Strain ID.
  * @param parent - Parent strain object from the query.
@@ -143,33 +145,10 @@ const renderEditableParentRow = (
       ),
     ),
     Omatch(
-      () => <AuthorizedEmptyStrainText id={strainId} field="parent" />,
-      ({ id: parentId, label: parentLabel }) => {
-        const displayLabel = pipe(
-          parentLabel,
-          SisEmpty,
-          Bmatch(
-            () => parentLabel,
-            () => parentId,
-          ),
-        )
-        const displayElement = pipe(
-          parentId,
-          SisEmpty,
-          Bmatch(
-            () => <Link to={`/strains/${parentId}`}>{displayLabel}</Link>,
-            () => <>{displayLabel}</>,
-          ),
-        )
-        return (
-          <AuthorizedStrainText
-            id={strainId}
-            field="parent"
-            text={displayLabel}
-            displayValue={displayElement}
-          />
-        )
-      },
+      () => <AuthorizedEmptyParentalStrain id={strainId} />,
+      (validParent) => (
+        <EditableParentalStrain id={strainId} parent={validParent} />
+      ),
     ),
   )
 
