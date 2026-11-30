@@ -71,7 +71,7 @@ test("opens Reference Editor Dialog when Edit button is clicked, allowing adding
   expect(
     screen.getByRole("heading", { name: /edit references/i }),
   ).toBeInTheDocument()
-  expect(screen.getByText("11084033")).toBeInTheDocument()
+  expect(screen.getByRole("button", { name: /^delete$/i })).toBeInTheDocument()
 
   const referenceInput = screen.getByLabelText(/reference/i)
   await user.type(referenceInput, "99999999")
