@@ -138,7 +138,6 @@ const MorphingButton = ({ onAdd }: MorphingButtonProperties) => {
               position: "absolute",
               right: 0,
               bgcolor: BUTTON_COLOR,
-              color: "white",
               borderRadius: "50%",
               boxShadow: 2,
               width: 36,

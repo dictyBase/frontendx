@@ -30,7 +30,6 @@ const LoadingConfirmationButton = ({
       top: 0,
       height: 36,
       width: 36,
-      color: "primary.main",
       "&:hover": {
         color: "primary.dark",
       },
