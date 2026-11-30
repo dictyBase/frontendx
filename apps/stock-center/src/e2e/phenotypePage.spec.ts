@@ -41,7 +41,9 @@ test("Displays annotated strains for a phenotype and navigates to strain details
   await expect(strainLink).toBeVisible()
   await expect(page.locator('a[href="/gene/DDB_G0269364"]')).toBeVisible()
   await expect(
-    page.locator('a[href="https://dictybase.org/gene/DDB_G0269364"]'),
+    page.locator(
+      `a[href="${process.env.VITE_APP_GENE_PAGE_URL}/DDB_G0269364"]`,
+    ),
   ).toBeVisible()
 
   await strainLink.click()

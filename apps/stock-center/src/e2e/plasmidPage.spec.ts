@@ -30,7 +30,9 @@ test("Displays Plasmid Details", async ({ page }) => {
       Amap(async ({ name }) => {
         await expect(details.locator(`a[href="/gene/${name}"]`)).toBeVisible()
         await expect(
-          details.locator(`a[href="https://dictybase.org/gene/${name}"]`),
+          details.locator(
+            `a[href="${process.env.VITE_APP_GENE_PAGE_URL}/${name}"]`,
+          ),
         ).toBeVisible()
       }),
     ),
