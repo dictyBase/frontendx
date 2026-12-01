@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1000 448" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="handlers-title handlers-desc" id="handlers-root">
+      <title id="handlers-title">Handler functions: built from</title>
+      <desc id="handlers-desc">foldHandlers uses getHandlerMonoid, which lifts MonoidVoid into Reader. when uses Option. contramapHandler uses Reader.local.</desc>
+      <defs>
+      <style>#handlers-root { font-family: 'Geist',system-ui,sans-serif; color: #2d3142; }</style>
+        <marker id="handlers-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+      </defs>
+      <rect width="100%" height="100%" fill="#f5f5f5"/>
+      <path d="M 296,128 V 284 Q 296,292 304,292 H 392 Q 400,292 400,300 V 320" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#handlers-arrow)"/>
+<path d="M 496,128 V 148 Q 496,156 488,156 H 408 Q 400,156 400,164 V 196" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#handlers-arrow)"/>
+<path d="M 700,128 V 160 Q 700,168 708,168 H 702.0 Q 704,168 704,176 V 272 Q 704,280 696,280 H 639 Q 631,280 631,288 V 320" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#handlers-arrow)"/>
+<path d="M 400,252 V 260 Q 400,268 408,268 H 569 Q 577,268 577,276 V 320" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#handlers-arrow)"/>
+<line x1="484" y1="224.0" x2="524" y2="224.0" stroke="#4f5d75" stroke-width="1" marker-end="url(#handlers-arrow)"/>
+<rect x="216" y="72" width="160" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="216" y="72" width="160" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="224" y="78" width="23" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="235.5" y="87" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+<text x="296.0" y="110" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">when</text>
+<rect x="416" y="72" width="160" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="416" y="72" width="160" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="424" y="78" width="23" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="435.5" y="87" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+<text x="496.0" y="110" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">foldHandlers</text>
+<rect x="616" y="72" width="168" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="616" y="72" width="168" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="624" y="78" width="23" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="635.5" y="87" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+<text x="700.0" y="110" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">contramapHandler</text>
+<rect x="316" y="196" width="168" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="316" y="196" width="168" height="56" rx="6" fill="#2d3142" stroke="#4f5d75" stroke-width="0.8" fill-opacity="0.05"/>
+<rect x="324" y="202" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="338.0" y="211" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">BASE</text>
+<rect x="448" y="202" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="462" y="211" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">1 IN</text>
+<text x="400.0" y="234" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">getHandlerMonoid</text>
+<rect x="524" y="196" width="160" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="524" y="196" width="160" height="56" rx="6" fill="#2d3142" stroke="#4f5d75" stroke-width="0.8" fill-opacity="0.05"/>
+<rect x="532" y="202" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="546.0" y="211" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">BASE</text>
+<rect x="648" y="202" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="662" y="211" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">1 IN</text>
+<text x="604.0" y="234" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">MonoidVoid</text>
+<rect x="316" y="320" width="168" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="316" y="320" width="168" height="56" rx="6" fill="#2d3142" stroke="#2d3142" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"/>
+<rect x="324" y="326" width="33" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="340.5" y="335" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">FP-TS</text>
+<rect x="448" y="326" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="462" y="335" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">1 IN</text>
+<text x="400.0" y="354" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Option</text>
+<text x="400.0" y="369" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">fromPredicate · match</text>
+<rect x="524" y="320" width="160" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="524" y="320" width="160" height="56" rx="6" fill="#2d3142" stroke="#2d3142" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"/>
+<rect x="532" y="326" width="33" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="548.5" y="335" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">FP-TS</text>
+<rect x="648" y="326" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="662" y="335" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">2 IN</text>
+<text x="604.0" y="354" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Reader</text>
+<text x="604.0" y="369" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">getMonoid · local</text>
+<line x1="40" y1="404" x2="960" y2="404" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.10"/>
+<rect x="40" y="420" width="16" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="64" y="429" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Function in this section</text>
+<rect x="240" y="420" width="16" height="12" rx="2" fill="#2d3142" stroke="#4f5d75" stroke-width="0.8" fill-opacity="0.05"/>
+<text x="264" y="429" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">fp-ts-loom base value</text>
+<rect x="440" y="420" width="16" height="12" rx="2" fill="#2d3142" stroke="#2d3142" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"/>
+<text x="464" y="429" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">fp-ts function</text>
+<text x="640" y="429" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif" font-style="italic">An arrow points from a function to a part that it uses. Badges count users.</text>
+    </svg>

@@ -9,7 +9,6 @@ Reusable [fp-ts](https://gcanti.github.io/fp-ts/) and [React 19](https://react.d
 - [Prerequisites](#prerequisites)
 - [Install](#install)
 - [Quick start](#quick-start)
-- [Modules](#modules)
 - [Usage](#usage)
   - [Nodes](#nodes)
   - [Endomorphisms & wrappers (vertical & state composition)](#endomorphisms--wrappers-vertical--state-composition)
@@ -117,10 +116,16 @@ const CartRow: View<CartLine> = pipe(
 export { CartRow }
 ```
 
-**Renders (`strain.id="DBS0235764"`, `strain.label="axeA2"`, `strain.inStock={true}`):**
+**`<CartRow strain={{ id: "DBS0235764", label: "axeA2", inStock: true }} quantity={1} />` generates:**
 
-```html
-<li><code>DBS0235764</code><strong>axeA2</strong><em>In stock</em></li>
+```tsx
+<li>
+  <>
+    <code>DBS0235764</code>
+    <strong>axeA2</strong>
+    <em>In stock</em>
+  </>
+</li>
 ```
 
 Each step of the `pipe` changes the view from the step before it:
@@ -145,55 +150,72 @@ const asKeyedListItem: ContextualWrapper<CartLine> = ({ strain }, body) => (
   </li>
 )
 
+type CartListProperties = Readonly<{ lines: ReadonlyArray<CartLine> }>
+
+const linesOf = ({ lines }: CartListProperties): ReadonlyArray<CartLine> =>
+  lines
 const asList: Wrapper = (node) => <ul>{node}</ul>
 
-const CartList: View<ReadonlyArray<CartLine>> = pipe(
+const CartList: View<CartListProperties> = pipe(
   [StrainId, StrainLabel, InStockBadge],
   foldViews,
   contramapView(strainOf),
   wrapViewWith(asKeyedListItem),
   RAmap,
+  contramapView(linesOf),
   wrapView(asList),
 )
 
 export { CartList }
 ```
 
-`RAmap` calls the row view as a function and returns an array of rows. The array is a valid `ReactNode`, so each `<li>` keeps its `key`. Do not join the rows with `foldNodes` in a dynamic list. `foldNodes` puts the rows in nested fragments, and React then ignores the keys.
+```tsx
+const cartLines: ReadonlyArray<CartLine> = [
+  {
+    strain: { id: "DBS0235764", label: "axeA2", inStock: true },
+    quantity: 1,
+  },
+  {
+    strain: { id: "DBS0350966", label: "sadA-", inStock: false },
+    quantity: 2,
+  },
+]
+```
+
+**`<CartList lines={cartLines} />` generates:**
+
+```tsx
+<ul>
+  <li key="DBS0235764" data-in-stock={true}>
+    <>
+      <code>DBS0235764</code>
+      <strong>axeA2</strong>
+      <em>In stock</em>
+    </>
+  </li>
+  <li key="DBS0350966" data-in-stock={false}>
+    <>
+      <code>DBS0350966</code>
+      <strong>sadA-</strong>
+      <></>
+    </>
+  </li>
+</ul>
+```
+
+`RAmap` calls the row view as a function and returns an array of rows. `contramapView(linesOf)` then lets the list read the `lines` prop, so you can use `CartList` as a React component. The array is a valid `ReactNode`, so each `<li>` keeps its `key`. Do not join the rows with `foldNodes` in a dynamic list. `foldNodes` puts the rows in nested fragments, and React then ignores the keys.
 
 The [Usage](#usage) sections show each function. They show the modules in dependency order: nodes, wrappers, views, handlers, and effects.
-
-## Modules
-
-The rows show the React modules first, then the utility modules, in the same order as [Usage](#usage). The `void` row is last, because only [Algebraic foundations](#algebraic-foundations) uses it.
-
-| Module             | Algebraic Base                                | Exports                                                                                                                                                                                                                                                                             |
-| :----------------- | :-------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `node`             | `Monoid<ReactNode>`, `Semigroup<ReactNode>`   | `MonoidNode`, `intercalateNode`, `foldNodes`, `joinNodes`, `fromOptionNode`, `whenNode`                                                                                                                                                                                             |
-| `endomorphism`     | `Endomorphism<ReactNode>`, `Endomorphism<A>`  | `Wrapper`, `MonoidWrapper`, `MonoidWrapperOuter`, `getEndomorphismMonoid`, `foldEndomorphisms`, `foldWrappers`, `nestWrappers`, `whenEndomorphism`, `buildFrom`                                                                                                                     |
-| `view`             | `Reader<P, ReactNode>`                        | `View`, `ContextualWrapper`, `getViewSemigroup`, `getViewMonoid`, `foldViews`, `intercalateViews`, `contramapView`, `wrapView`, `wrapViewWith`, `guardView`                                                                                                                         |
-| `handler`          | `Reader<E, void>`, `Endomorphism<Handler<E>>` | `Handler`, `getHandlerMonoid`, `foldHandlers`, `when`, `contramapHandler`                                                                                                                                                                                                           |
-| `effect`           | `IO<void>`, `IO<IO<void>>`                    | `Cleanup`, `Effect`, `MonoidCleanup`, `MonoidEffect`, `foldCleanups`, `foldEffects`, `fromMount`, `whenEffect`                                                                                                                                                                      |
-| `predicate/ord`    | `Predicate<number>`, `Predicate<string>`      | `intBetween`, `intBetweenInclusive`, `minStringLength`, `maxStringLength`, `stringLengthEq`, `stringEq`, `notEqualString`, `notEqualNumber`                                                                                                                                         |
-| `predicate/string` | `Predicate<string>`                           | `containsMatch`, `stringLengthBetween`                                                                                                                                                                                                                                              |
-| `predicate/array`  | `Predicate<ReadonlyArray<A>>`                 | `minLength`, `maxLength`, `lengthEq`                                                                                                                                                                                                                                                |
-| `error`            | `LoomError<T>`                                | `LoomError`, `constError`                                                                                                                                                                                                                                                           |
-| `parse`            | `Either<ParseError, number>`                  | `ParseError`, `parseInt`, `parseFloat`                                                                                                                                                                                                                                              |
-| `array`            | `ReadonlyArray.filterMap`                     | `parseWith`                                                                                                                                                                                                                                                                         |
-| `matchopt`         | `Option<B>`, `ReadonlyArray.findFirstMap`     | `Case`, `matchCase`, `matchConst`, `matchDefault`, `match`                                                                                                                                                                                                                          |
-| `string`           | `Monoid<string>`                              | `separatorMonoid`, `Space`, `Comma`, `Semicolon`, `Colon`, `Label`, `MiddleDot`, `EmDash`, `Newline`, `joinSpace`, `joinComma`, `joinSemicolon`, `joinMiddleDot`, `joinLines`, `collapseWhitespace`, `wrap`, `parens`, `brackets`, `quote`, `period`, `mapNonEmpty`, `concatFields` |
-| `run`              | `IO<A>`, `IOEither<E, A>`, `Task<A>`          | `runIO`, `toEither`, `runTask`                                                                                                                                                                                                                                                      |
-| `void`             | `Semigroup<void>`, `Monoid<void>`             | `SemigroupVoid`, `MonoidVoid`                                                                                                                                                                                                                                                       |
-
-> **Note:** every combinator is implemented purely with `fp-ts` (`pipe`, `Option.fromPredicate`, `Option.match`, `boolean.match`, `ReadonlyArray.matchLeft`, `Monoid.concatAll`, `Semigroup.intercalate`) — zero imperative `if` statements, loops, ternaries, or `null` values.
 
 ## Usage
 
 The React sections come first, in dependency order: nodes, wrappers, views, handlers, and effects. The view examples use the wrappers from the section before them. The utility sections come after the React sections. Some handler and effect examples use a predicate or a runner. The introductions of these two sections refer to the applicable utility section.
 
-Each snippet shows the module import and a representative call. In the React sections, the **Renders:** and **Result:** blocks after the code show the output. In the utility sections, inline comments show the output.
+Each snippet shows the module import and a representative call. In the React sections, each example shows how you use the component and the JSX that it generates. When a function joins nodes, React gets fragments inside fragments. The examples show them as one fragment `<>…</>`, with the children in order. In the utility sections, inline comments show the output.
 
 The monoids and semigroups under the fold functions are in [Algebraic foundations](#algebraic-foundations).
+
+Each section has a **Built from:** diagram. The top row shows the functions of the section. The lower rows show the `fp-ts-loom` base values and the `fp-ts` functions that they use. An arrow points from a function to a part that it uses. The badge on a box shows how many functions use that part.
 
 ### Nodes
 
@@ -201,16 +223,18 @@ The `node` module treats React elements (`ReactNode`) as algebraic values. You c
 
 To reuse a group of nodes as a component with props, use the functions in [Views](#views-horizontal-composition).
 
-The last step of each `pipe` in the examples is a small function of type `(node: ReactNode) => ReactNode`, for example `asParagraph`. This function puts the result inside an outer element. The [Endomorphisms & wrappers](#endomorphisms--wrappers-vertical--state-composition) section names this function type `Wrapper`.
+Each example has the same three steps. A prop is the seed. A function makes the `ReactNode`. The node function runs, and the component returns its result. The examples are different only in the seed and in the empty case:
 
-Each example has the same four steps. A prop is the seed. A function makes the `ReactNode`. The node function runs. An `as…` function adds the outer element. The examples are different only in the seed and in the empty case:
+| Function         | Seed                          | Function that makes the node                   | Empty case                                                       |
+| :--------------- | :---------------------------- | :--------------------------------------------- | :--------------------------------------------------------------- |
+| `fromOptionNode` | One value that can be missing | `OfromNullable`, then `Omap(toX)`              | Returns `<></>`                                                  |
+| `whenNode`       | A function with no input      | `whenNode` calls it when the condition is true | Returns `<></>`                                                  |
+| `foldNodes`      | A list                        | `RAmap(toX)`                                   | Returns `<></>` for `[]`                                         |
+| `joinNodes`      | A list                        | `RAmap(toX)`                                   | Returns `<></>` for `[]`. Skips an empty node and its separator. |
 
-| Function         | Seed                          | Function that makes the node                   | Empty case                                           |
-| :--------------- | :---------------------------- | :--------------------------------------------- | :--------------------------------------------------- |
-| `fromOptionNode` | One value that can be missing | `OfromNullable`, then `Omap(toX)`              | Renders `<></>`                                      |
-| `whenNode`       | A function with no input      | `whenNode` calls it when the condition is true | Renders `<></>`                                      |
-| `foldNodes`      | A list                        | `RAmap(toX)`                                   | Renders `<></>` for `[]`                             |
-| `joinNodes`      | A list                        | `RAmap(toX)`                                   | Renders `<></>` for `[]`. No separator for one item. |
+**Built from:**
+
+![Node functions and the parts they use](docs/diagrams/nodes.svg)
 
 #### fromOptionNode
 
@@ -233,26 +257,23 @@ type DoiLinkProperties = Readonly<{
 const toDoiLink = (doi: string): ReactNode => (
   <a href={`https://doi.org/${doi}`}>Full Text</a>
 )
-const asNav = (node: ReactNode): ReactNode => <nav>{node}</nav>
 
 const DoiLink = ({ doi }: DoiLinkProperties): ReactNode =>
-  pipe(doi, OfromNullable, Omap(toDoiLink), fromOptionNode, asNav)
+  pipe(doi, OfromNullable, Omap(toDoiLink), fromOptionNode)
 
 export { DoiLink }
 ```
 
-**Renders (`doi="10.1093/nar/gkn841"`):**
+**`<DoiLink doi="10.1093/nar/gkn841" />` generates:**
 
-```html
-<nav>
-  <a href="https://doi.org/10.1093/nar/gkn841">Full Text</a>
-</nav>
+```tsx
+<a href="https://doi.org/10.1093/nar/gkn841">Full Text</a>
 ```
 
-**Renders (`doi={null}`):**
+**`<DoiLink doi={null} />` generates:**
 
-```html
-<nav></nav>
+```tsx
+<></>
 ```
 
 #### whenNode
@@ -275,26 +296,23 @@ type StrainStatusProperties = Readonly<{
 const toUnavailableNotice = (): ReactNode => (
   <span>Currently unavailable at the DSC</span>
 )
-const asDiv = (node: ReactNode): ReactNode => <div>{node}</div>
 
 const StrainStatus = ({ inStock }: StrainStatusProperties): ReactNode =>
-  pipe(toUnavailableNotice, whenNode(!inStock), asDiv)
+  pipe(toUnavailableNotice, whenNode(!inStock))
 
 export { StrainStatus }
 ```
 
-**Renders (`inStock={false}`):**
+**`<StrainStatus inStock={false} />` generates:**
 
-```html
-<div>
-  <span>Currently unavailable at the DSC</span>
-</div>
+```tsx
+<span>Currently unavailable at the DSC</span>
 ```
 
-**Renders (`inStock={true}`):**
+**`<StrainStatus inStock={true} />` generates:**
 
-```html
-<div></div>
+```tsx
+<></>
 ```
 
 #### foldNodes
@@ -316,32 +334,31 @@ type GeneListProperties = Readonly<{
 }>
 
 const toGeneCode = (gene: string): ReactNode => <code>{gene}</code>
-const asParagraph = (node: ReactNode): ReactNode => <p>{node}</p>
 
 const GeneList = ({ genes }: GeneListProperties): ReactNode =>
-  pipe(genes, RAmap(toGeneCode), foldNodes, asParagraph)
+  pipe(genes, RAmap(toGeneCode), foldNodes)
 
 export { GeneList }
 ```
 
-**Renders (`genes={["sadA", "axeA2"]}`):**
+**`<GeneList genes={["sadA", "axeA2"]} />` generates:**
 
-```html
-<p>
+```tsx
+<>
   <code>sadA</code>
   <code>axeA2</code>
-</p>
+</>
 ```
 
-**Renders (`genes={[]}`):**
+**`<GeneList genes={[]} />` generates:**
 
-```html
-<p></p>
+```tsx
+<></>
 ```
 
 #### joinNodes
 
-`joinNodes` places a `ReactNode` separator between adjacent elements in a list. It adds no separator when the list has zero or one element.
+`joinNodes` places a `ReactNode` separator between adjacent elements in a list. It adds no separator when the list has zero or one element. It also skips an empty node, for example the result of `fromOptionNode` for a missing value, together with its separator.
 
 **Signature:** `joinNodes: (separator: ReactNode) => (nodes: ReadonlyArray<ReactNode>) => ReactNode`
 
@@ -358,36 +375,43 @@ type AuthorListProperties = Readonly<{
 }>
 
 const toAuthorSpan = (name: string): ReactNode => <span>{name}</span>
-const asParagraph = (node: ReactNode): ReactNode => <p>{node}</p>
 
 const AuthorList = ({ authors }: AuthorListProperties): ReactNode =>
-  pipe(authors, RAmap(toAuthorSpan), joinNodes(<span>, </span>), asParagraph)
+  pipe(authors, RAmap(toAuthorSpan), joinNodes(<span>, </span>))
 
 export { AuthorList }
 ```
 
-**Renders (`authors={["R. Chisholm", "G. Shaulsky"]}`):**
+**`<AuthorList authors={["R. Chisholm", "G. Shaulsky"]} />` generates:**
 
-```html
-<p>
+```tsx
+<>
   <span>R. Chisholm</span>
   <span>, </span>
   <span>G. Shaulsky</span>
-</p>
+</>
 ```
 
-**Renders (`authors={["R. Chisholm"]}`):**
+**`<AuthorList authors={["R. Chisholm"]} />` generates:**
 
-```html
-<p>
-  <span>R. Chisholm</span>
-</p>
+```tsx
+<span>R. Chisholm</span>
 ```
 
-**Renders (`authors={[]}`):**
+**`<AuthorList authors={[]} />` generates:**
 
-```html
-<p></p>
+```tsx
+<></>
+```
+
+**Result:** A missing node does not leave a separator. `pipe([<span>Lee</span>, fromOptionNode(Onone), <span>2020</span>], joinNodes(<span>, </span>))` generates:
+
+```tsx
+<>
+  <span>Lee</span>
+  <span>, </span>
+  <span>2020</span>
+</>
 ```
 
 ### Endomorphisms & wrappers (vertical & state composition)
@@ -401,6 +425,10 @@ type Wrapper = Endomorphism<ReactNode> // (node: ReactNode) => ReactNode
 
 - A `Wrapper` puts a React node inside another element, for example a provider or a link. The [wrapView](#wrapview) function also takes a `Wrapper`.
 - An `Endomorphism<S>` changes a state value. React `setState` accepts it directly as an updater function.
+
+**Built from:**
+
+![Wrapper and endomorphism functions and the parts they use](docs/diagrams/wrappers.svg)
 
 #### nestWrappers
 
@@ -444,12 +472,14 @@ const AppShell = ({ user, children }: AppShellProperties): ReactNode => {
 export { AppShell }
 ```
 
-**Result:** `AppShell` returns this JSX tree. The providers add no HTML, so the page renders only `<main>`.
+**`<AppShell user={{ name: "Ada" }}><h1>Cart</h1></AppShell>` generates:**
 
 ```tsx
 <ThemeContext.Provider value="dark">
-  <UserContext.Provider value={user}>
-    <main>{children}</main>
+  <UserContext.Provider value={{ name: "Ada" }}>
+    <main>
+      <h1>Cart</h1>
+    </main>
   </UserContext.Provider>
 </ThemeContext.Provider>
 ```
@@ -484,11 +514,13 @@ const StockId = ({ id }: StockIdProperties): ReactNode => {
 export { StockId }
 ```
 
-**Renders (`id="DBS0235764"`):**
+**`<StockId id="DBS0235764" />` generates:**
 
-```html
+```tsx
 <td>
-  <a href="/strains/DBS0235764"><code>DBS0235764</code></a>
+  <a href="/strains/DBS0235764">
+    <code>DBS0235764</code>
+  </a>
 </td>
 ```
 
@@ -533,10 +565,12 @@ const ResultCursor = (): ReactNode => {
 export { ResultCursor }
 ```
 
-**Renders:**
+**`<ResultCursor />` generates:**
 
-```html
-<button type="button">Active result: 2</button>
+```tsx
+<button type="button" onClick={() => setActiveIndex(moveUp)}>
+  Active result: 2
+</button>
 ```
 
 **Result:** Each click moves the active result up by one: `2`, `1`, `0`, `-1`. Then `moveUp(-1)` returns `-1`, because `atLeast(NO_SELECTION)` stops the index at `-1`. For an empty list, `foldEndomorphisms([])` returns the value unchanged.
@@ -585,10 +619,12 @@ const ResultCursor = ({ lastIndex }: ResultCursorProperties): ReactNode => {
 export { ResultCursor }
 ```
 
-**Renders (`lastIndex={2}`):**
+**`<ResultCursor lastIndex={2} />` generates:**
 
-```html
-<button type="button">Active result: 0</button>
+```tsx
+<button type="button" onClick={() => setActiveIndex(moveDown(2))}>
+  Active result: 0
+</button>
 ```
 
 **Result:** Each click moves the active result down: `0`, `1`, `2`. At `2`, `isBefore(2)` is false, so further clicks keep `2`.
@@ -644,6 +680,10 @@ All examples in this section use one catalog row type:
 type Strain = Readonly<{ id: string; label: string; inStock: boolean }>
 ```
 
+**Built from:**
+
+![View functions and the parts they use](docs/diagrams/views.svg)
+
 #### wrapView
 
 `wrapView` puts the output of a view inside an outer element. The argument is a `Wrapper` from the [endomorphism module](#endomorphisms--wrappers-vertical--state-composition). The `Wrapper` reads only the child `ReactNode`, not the view props.
@@ -670,10 +710,12 @@ const BoxedStockBadge: View<Strain> = pipe(StockBadge, wrapView(inBadgeBox))
 export { BoxedStockBadge }
 ```
 
-**Renders (`id="DBS0235764"`):**
+**`<BoxedStockBadge id="DBS0235764" label="axeA2" inStock={true} />` generates:**
 
-```html
-<aside class="badge"><span>In stock (DBS0235764)</span></aside>
+```tsx
+<aside className="badge">
+  <span>In stock (DBS0235764)</span>
+</aside>
 ```
 
 **Result:** `BoxedStockBadge` is a `View<Strain>`. The subsections that follow use `wrapView` or `wrapViewWith` as the last step of their pipelines.
@@ -709,10 +751,15 @@ const StrainHeading: View<Strain> = pipe(
 export { StrainHeading }
 ```
 
-**Renders (`id="DBS0235764"`, `label="axeA2"`):**
+**`<StrainHeading id="DBS0235764" label="axeA2" inStock={true} />` generates:**
 
-```html
-<h2><code>DBS0235764</code><strong>axeA2</strong></h2>
+```tsx
+<h2>
+  <>
+    <code>DBS0235764</code>
+    <strong>axeA2</strong>
+  </>
+</h2>
 ```
 
 #### wrapViewWith
@@ -752,26 +799,14 @@ const StrainSection: View<Strain> = pipe(
 export { StrainSection }
 ```
 
-**Equivalent React JSX component:**
+**`<StrainSection id="DBS0235764" label="axeA2" inStock={true} />` generates:**
 
 ```tsx
-import type { ReactNode } from "react"
-
-const EquivalentStrainSection = (strain: Strain): ReactNode => (
-  <section aria-label={strain.label}>
-    <>
-      <StrainId {...strain} />
-      <StrainLabel {...strain} />
-    </>
-  </section>
-)
-```
-
-**Renders (`id="DBS0235764"`, `label="axeA2"`):**
-
-```html
 <section aria-label="axeA2">
-  <code>DBS0235764</code><strong>axeA2</strong>
+  <>
+    <code>DBS0235764</code>
+    <strong>axeA2</strong>
+  </>
 </section>
 ```
 
@@ -810,10 +845,16 @@ const StrainHeading: View<Strain> = pipe(
 export { StrainHeading }
 ```
 
-**Renders (`id="DBS0235764"`, `label="axeA2"`):**
+**`<StrainHeading id="DBS0235764" label="axeA2" inStock={true} />` generates:**
 
-```html
-<h2><code>DBS0235764</code> — <strong>axeA2</strong></h2>
+```tsx
+<h2>
+  <>
+    <code>DBS0235764</code>
+    {" — "}
+    <strong>axeA2</strong>
+  </>
+</h2>
 ```
 
 #### guardView
@@ -845,16 +886,20 @@ const StockCell: View<Strain> = pipe(
 export { StockCell }
 ```
 
-**Renders (`inStock={true}`):**
+**`<StockCell id="DBS0235764" label="axeA2" inStock={true} />` generates:**
 
-```html
-<div><span>In stock</span></div>
+```tsx
+<div>
+  <span>In stock</span>
+</div>
 ```
 
-**Renders (`inStock={false}`):**
+**`<StockCell id="DBS0235764" label="axeA2" inStock={false} />` generates:**
 
-```html
-<div></div>
+```tsx
+<div>
+  <></>
+</div>
 ```
 
 **Result:** `wrapView` comes after `guardView`, so the `<div>` stays when the predicate is false.
@@ -898,10 +943,15 @@ const CartRow: View<CartLine> = pipe(
 export { CartRow }
 ```
 
-**Renders (`strain.id="DBS0235764"`, `strain.label="axeA2"`):**
+**`<CartRow strain={{ id: "DBS0235764", label: "axeA2", inStock: true }} quantity={1} />` generates:**
 
-```html
-<li><code>DBS0235764</code><strong>axeA2</strong></li>
+```tsx
+<li>
+  <>
+    <code>DBS0235764</code>
+    <strong>axeA2</strong>
+  </>
+</li>
 ```
 
 **Result:** `contramapView` uses `Reader.local` and `wrapView` uses `Reader.map`. If you change the order of the two steps, the result does not change.
@@ -945,18 +995,22 @@ const CartRow: View<CartLine> = pipe(
 export { CartRow }
 ```
 
-**Renders (`strain.inStock={true}`, `strain.id="DBS0235764"`):**
+**`<CartRow strain={{ id: "DBS0235764", label: "axeA2", inStock: true }} quantity={1} />` generates:**
 
-```html
+```tsx
 <li>
-  <aside class="badge"><span>In stock (DBS0235764)</span></aside>
+  <aside className="badge">
+    <span>In stock (DBS0235764)</span>
+  </aside>
 </li>
 ```
 
-**Renders (`strain.inStock={false}`):**
+**`<CartRow strain={{ id: "DBS0235764", label: "axeA2", inStock: false }} quantity={1} />` generates:**
 
-```html
-<li></li>
+```tsx
+<li>
+  <></>
+</li>
 ```
 
 [Quick start](#quick-start) shows a cart row that joins several views with this pattern.
@@ -972,6 +1026,10 @@ type Handler<E> = (event: E) => void
 The `handler` module joins handlers, guards them with a predicate, and adapts them to a different event type. A predicate is a function that returns `true` or `false`.
 
 The `when` examples use predicates from [Predicates, parsers and errors](#predicates-parsers-and-errors).
+
+**Built from:**
+
+![Handler functions and the parts they use](docs/diagrams/handlers.svg)
 
 #### foldHandlers
 
@@ -1017,10 +1075,12 @@ const DeleteRowButton = ({
 export { DeleteRowButton }
 ```
 
-**Renders:**
+**`<DeleteRowButton onDeleteRow={deleteRow} setIsOpen={setIsOpen} setTableCellKey={setTableCellKey} />` generates:**
 
-```html
-<button type="button">Delete row</button>
+```tsx
+<button type="button" onClick={handleClick}>
+  Delete row
+</button>
 ```
 
 **Result:** A click calls `onDeleteRow`, then `setIsOpen(false)`, then `setTableCellKey(undefined)`.
@@ -1055,10 +1115,10 @@ const SearchBox = ({ onSubmit }: SearchBoxProperties): ReactNode => {
 export { SearchBox }
 ```
 
-**Renders:**
+**`<SearchBox onSubmit={submitSearch} />` generates:**
 
-```html
-<input type="search" />
+```tsx
+<input type="search" onKeyDown={handleKeyDown} />
 ```
 
 **Result:** The `Enter` key calls `onSubmit`. Other keys do nothing.
@@ -1090,10 +1150,10 @@ const SearchInput = ({ setQuery }: SearchInputProperties): ReactNode => {
 export { SearchInput }
 ```
 
-**Renders:**
+**`<SearchInput setQuery={setQuery} />` generates:**
 
-```html
-<input type="search" />
+```tsx
+<input type="search" onChange={handleChange} />
 ```
 
 **Result:** When the user types `sadA`, React calls `handleChange` with the change event, and `setQuery` receives the string `"sadA"`.
@@ -1146,10 +1206,10 @@ const CommentBox = ({ onSubmit }: CommentBoxProperties): ReactNode => {
 export { CommentBox }
 ```
 
-**Renders:**
+**`<CommentBox onSubmit={postComment} />` generates:**
 
-```html
-<textarea></textarea>
+```tsx
+<textarea onKeyDown={handleKeyDown} />
 ```
 
 **Result:**
@@ -1170,6 +1230,10 @@ type Effect = IO<Cleanup> // () => () => void
 The `effect` module treats `Effect` and `Cleanup` as plain values so you can lift, guard, and sequence them without imperative control flow.
 
 Run an `Effect` in `useEffect` with [runIO](#runners) as the last step of a `pipe`. Do not call the `Effect` with `()`.
+
+**Built from:**
+
+![Effect functions and the parts they use](docs/diagrams/effects.svg)
 
 #### fromMount
 
@@ -1201,9 +1265,9 @@ const PageTitle = ({ title }: PageTitleProperties): ReactNode => {
 export { PageTitle }
 ```
 
-**Renders:**
+**`<PageTitle title="Strain Catalog" />` generates:**
 
-```html
+```tsx
 <h1>Strain Catalog</h1>
 ```
 
@@ -1306,10 +1370,12 @@ const DialogDemo = (): ReactNode => {
 export { DialogDemo }
 ```
 
-**Renders:**
+**`<DialogDemo />` generates:**
 
-```html
-<button type="button">Open dialog</button>
+```tsx
+<button type="button" onClick={() => setIsOpen((open) => !open)}>
+  Open dialog
+</button>
 ```
 
 **Result:** Initially `isOpen` is `false`, so `whenEffect(false)` skips `lockBodyScroll` while keeping `useEffect` unconditional. Clicking the button sets `isOpen` to `true`, which locks `document.body.style.overflow` to `"hidden"` until `isOpen` becomes `false` again or the component unmounts.
@@ -1419,6 +1485,10 @@ parsePort("12abc") // left({ type: "PARSE_ERROR", ... })
 
 `intBetween` includes the lower end and excludes the upper end. `intBetweenInclusive` includes both ends. The string length predicates count UTF-16 code units, not characters. `parseInt` rejects partial input such as `"12abc"`. `Number.parseInt` accepts this input. `parseInt` also rejects an integer outside the safe range. `parseFloat` rejects a value that overflows to `Infinity`.
 
+**Built from:**
+
+![Predicate, parser and error functions and the parts they use](docs/diagrams/predicates.svg)
+
 ### Option matching
 
 A `Case<A, B>` is one arm: `(value: A) => Option<B>`. The `match` function tries the arms in order and stops at the first `Some`. The later arms do not run.
@@ -1450,6 +1520,10 @@ const classifyPassword = match<string, string>("unknown", [
 classifyPassword("Password123") // "strong"
 ```
 
+**Built from:**
+
+![Option matching functions and the parts they use](docs/diagrams/matchopt.svg)
+
 ### String monoids
 
 A separator monoid puts a separator between two non-empty strings. An empty operand drops out together with its separator. Thus an optional part needs no branch.
@@ -1477,6 +1551,10 @@ const citationLine = concatFields<Citation>(MiddleDot)([
 citationLine({ authors: "Lee", year: "2020", doi: "" }) // "Lee · (2020)"
 ```
 
+**Built from:**
+
+![String functions and the parts they use](docs/diagrams/strings.svg)
+
 ### Runners
 
 A runner runs a lazy `IO`, `IOEither`, or `Task` one time. Use a runner as the last step of a `pipe` at the effect edge. The effect edge is an event handler or a `useEffect` body. Do not end a `pipe` with `()`.
@@ -1503,6 +1581,10 @@ void pipe(draft, saveDraft, TEmatch(toErrorNotice, toSuccessNotice), runTask)
 // useEffect: the Effect returns its Cleanup to React.
 useEffect(() => pipe(editor, blockSpacingEffect, runIO), [editor])
 ```
+
+**Built from:**
+
+![Runner functions and the parts they use](docs/diagrams/runners.svg)
 
 ## Algebraic foundations
 
@@ -1672,17 +1754,22 @@ const StrainPair = ({ id, label }: StrainPairProperties): ReactNode => (
 export { StrainPair }
 ```
 
-**Renders (`id="DBS0235764"`, `label="axeA2"`):**
+**`<StrainPair id="DBS0235764" label="axeA2" />` generates:**
 
-```html
-<div><code>DBS0235764</code><strong>axeA2</strong></div>
+```tsx
+<div>
+  <>
+    <code>DBS0235764</code>
+    <strong>axeA2</strong>
+  </>
+</div>
 ```
 
 **Result:** Joining any node with `MonoidNode.empty` renders only that node.
 
 #### intercalateNode
 
-`joinNodes` is built on `intercalateNode`. `intercalateNode(separator)` returns a `Semigroup<ReactNode>` whose `concat` places `separator` between two `ReactNode` values. It is a semigroup rather than a monoid because a separator applies only when at least two elements exist.
+`joinNodes` is built on `intercalateNode`. `intercalateNode(separator)` returns a `Semigroup<ReactNode>` whose `concat` places `separator` between two `ReactNode` values. If one value is `MonoidNode.empty`, `concat` returns the other value with no separator. This is the same rule as `separatorMonoid` for strings.
 
 **Signature:** `intercalateNode: (separator: ReactNode) => Semigroup<ReactNode>`
 
@@ -1714,19 +1801,22 @@ const CitationLinks = ({
 export { CitationLinks }
 ```
 
-**Renders (`pubmedId="19015125"`, `doi="10.1093/nar/gkn841"`):**
+**`<CitationLinks pubmedId="19015125" doi="10.1093/nar/gkn841" />` generates:**
 
-```html
+```tsx
 <p>
-  <a href="https://pubmed.gov/19015125">PMID: 19015125</a><span> · </span
-  ><a href="https://doi.org/10.1093/nar/gkn841">DOI</a>
+  <>
+    <a href="https://pubmed.gov/19015125">PMID: 19015125</a>
+    <span> · </span>
+    <a href="https://doi.org/10.1093/nar/gkn841">DOI</a>
+  </>
 </p>
 ```
 
 #### Building blocks
 
 - `foldNodes` is `MconcatAll(MonoidNode)`.
-- `intercalateNode(separator)` is `pipe(MonoidNode, Sintercalate(separator))`.
+- `intercalateNode(separator)` removes `MonoidNode.empty` operands with `ReadonlyArray.filter`, then joins the rest with `ReadonlyArray.intercalate(MonoidNode)(separator)`.
 - `joinNodes(separator)` matches a non-empty list and folds the tail onto the head with `SconcatAll(intercalateNode(separator))`, returning `MonoidNode.empty` on `[]`.
 
 ### Wrapper and endomorphism monoids
@@ -1758,11 +1848,13 @@ const CartPage = (): ReactNode => withLayout(<h1>Cart</h1>)
 export { CartPage }
 ```
 
-**Renders:**
+**`<CartPage />` generates:**
 
-```html
+```tsx
 <main>
-  <section><h1>Cart</h1></section>
+  <section>
+    <h1>Cart</h1>
+  </section>
 </main>
 ```
 
@@ -1788,11 +1880,13 @@ const CartPage = (): ReactNode => withLayout(<h1>Cart</h1>)
 export { CartPage }
 ```
 
-**Renders:**
+**`<CartPage />` generates:**
 
-```html
+```tsx
 <section>
-  <main><h1>Cart</h1></main>
+  <main>
+    <h1>Cart</h1>
+  </main>
 </section>
 ```
 
@@ -1871,10 +1965,15 @@ const CatalogRow: View<Strain> = pipe(StrainHeading, wrapView(asHeading))
 export { CatalogRow }
 ```
 
-**Renders (`id="DBS0235764"`, `label="axeA2"`):**
+**`<CatalogRow id="DBS0235764" label="axeA2" inStock={true} />` generates:**
 
-```html
-<h2><code>DBS0235764</code><strong>axeA2</strong></h2>
+```tsx
+<h2>
+  <>
+    <code>DBS0235764</code>
+    <strong>axeA2</strong>
+  </>
+</h2>
 ```
 
 **Result:** `StrainViewMonoid.empty` renders `<></>`. Joining a view with `StrainViewMonoid.empty` renders only that view.
@@ -1915,10 +2014,16 @@ const CatalogRow: View<Strain> = pipe(StrainHeading, wrapView(asHeading))
 export { CatalogRow }
 ```
 
-**Renders (`id="DBS0235764"`, `label="axeA2"`):**
+**`<CatalogRow id="DBS0235764" label="axeA2" inStock={true} />` generates:**
 
-```html
-<h2><code>DBS0235764</code> — <strong>axeA2</strong></h2>
+```tsx
+<h2>
+  <>
+    <code>DBS0235764</code>
+    {" — "}
+    <strong>axeA2</strong>
+  </>
+</h2>
 ```
 
 #### Building blocks
@@ -1981,10 +2086,12 @@ const CancelButton = ({
 export { CancelButton }
 ```
 
-**Renders:**
+**`<CancelButton setIsOpen={setIsOpen} setTableCellKey={setTableCellKey} />` generates:**
 
-```html
-<button type="button">Cancel</button>
+```tsx
+<button type="button" onClick={handleClick}>
+  Cancel
+</button>
 ```
 
 **Result:** A click calls `setIsOpen(false)`, then `setTableCellKey(undefined)`. `ClickHandlerMonoid.empty` does no work.
@@ -2124,48 +2231,73 @@ These four pipelines combine primitives across modules with `pipe` to build comp
 
 ### Metadata row from optional fields
 
-Optional citation fields map into `Option<ReactNode>`, `RA.compact` drops missing entries, `joinNodes` intercalates `" · "` only between present nodes, and `wrapView` frames the composed `View<Citation>`:
+A citation line has two required parts and two optional parts. The required parts are plain nodes. `fromOptionNode` turns each optional part into a node, or into `MonoidNode.empty` when the field is missing. `joinNodes` skips the empty nodes together with their separators. The `asCitationRow` function adds the outer `<p>` element.
 
 ```tsx
 import type { ReactNode } from "react"
 import { pipe } from "fp-ts/function"
 import { fromNullable as OfromNullable, map as Omap } from "fp-ts/Option"
-import { compact as RAcompact } from "fp-ts/ReadonlyArray"
-import { joinNodes, type View, wrapView } from "@dictybase/fp-ts-loom"
+import { fromOptionNode, joinNodes } from "@dictybase/fp-ts-loom/node"
+import type { Wrapper } from "@dictybase/fp-ts-loom/endomorphism"
 
-type Citation = {
-  readonly authors: string
-  readonly year: string
-  readonly pubmedId?: string
-  readonly doi?: string
-}
+type Citation = Readonly<{
+  authors: string
+  year: string
+  pubmedId?: string
+  doi?: string
+}>
 
-const CitationLine: View<Citation> = pipe(
-  (citation: Citation) =>
-    pipe(
-      [
-        OfromNullable(citation.authors),
-        pipe(
-          OfromNullable(citation.year),
-          Omap((year) => `(${year})`),
-        ),
-        pipe(
-          OfromNullable(citation.pubmedId),
-          Omap((id) => (
-            <a href={`https://pubmed.ncbi.nlm.nih.gov/${id}`}>PMID: {id}</a>
-          )),
-        ),
-        pipe(
-          OfromNullable(citation.doi),
-          Omap((doi) => <a href={`https://doi.org/${doi}`}>DOI</a>),
-        ),
-      ],
-      RAcompact<ReactNode>,
-      joinNodes(<span> · </span>),
-    ),
-  wrapView((node) => <p className="citation-row">{node}</p>),
+const toPubmedLink = (id: string): ReactNode => (
+  <a href={`https://pubmed.ncbi.nlm.nih.gov/${id}`}>PMID: {id}</a>
 )
-// Missing pubmedId or doi drops out cleanly together with its " · " separator.
+const toDoiLink = (doi: string): ReactNode => (
+  <a href={`https://doi.org/${doi}`}>DOI</a>
+)
+const asCitationRow: Wrapper = (node) => <p className="citation-row">{node}</p>
+
+const CitationLine = ({ authors, year, pubmedId, doi }: Citation): ReactNode =>
+  pipe(
+    [
+      <span key="authors">{authors}</span>,
+      <span key="year">({year})</span>,
+      pipe(pubmedId, OfromNullable, Omap(toPubmedLink), fromOptionNode),
+      pipe(doi, OfromNullable, Omap(toDoiLink), fromOptionNode),
+    ],
+    joinNodes(<span> · </span>),
+    asCitationRow,
+  )
+
+export { CitationLine }
+```
+
+**`<CitationLine authors="Lee" year="2020" pubmedId="19015125" doi="10.1093/nar/gkn841" />` generates:**
+
+```tsx
+<p className="citation-row">
+  <>
+    <span>Lee</span>
+    <span> · </span>
+    <span>(2020)</span>
+    <span> · </span>
+    <a href="https://pubmed.ncbi.nlm.nih.gov/19015125">PMID: 19015125</a>
+    <span> · </span>
+    <a href="https://doi.org/10.1093/nar/gkn841">DOI</a>
+  </>
+</p>
+```
+
+**`<CitationLine authors="Lee" year="2020" pubmedId="19015125" />` generates:**
+
+```tsx
+<p className="citation-row">
+  <>
+    <span>Lee</span>
+    <span> · </span>
+    <span>(2020)</span>
+    <span> · </span>
+    <a href="https://pubmed.ncbi.nlm.nih.gov/19015125">PMID: 19015125</a>
+  </>
+</p>
 ```
 
 ### Predicate-guarded form submission
@@ -2285,6 +2417,21 @@ const AddStrainButton = ({ strainId }: { readonly strainId: string }) => {
 }
 
 export { AddStrainButton }
+```
+
+**`<AddStrainButton strainId="DBS0235764" />` generates:**
+
+```tsx
+<main>
+  <section className="cart-panel">
+    <button
+      type="button"
+      disabled={false}
+      onClick={() => setCart(addStrainTransition("DBS0235764"))}>
+      Add (0/12)
+    </button>
+  </section>
+</main>
 ```
 
 ### Declarative useEffect lifecycle
