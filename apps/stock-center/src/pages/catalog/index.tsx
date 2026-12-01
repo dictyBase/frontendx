@@ -8,6 +8,7 @@ import {
   type ChangeEventHandler,
 } from "react"
 import {
+  Container,
   Box,
   TextField,
   InputAdornment,
@@ -764,9 +765,9 @@ const CatalogSearch = ({ entity = ENTITY_ALL }: CatalogSearchProperties) => {
   )
 
   return (
-    <Box
+    <Container
+      maxWidth="lg"
       sx={{
-        maxWidth: "75%",
         margin: "0 auto",
         padding: "24px",
         pt: 0,
@@ -777,7 +778,7 @@ const CatalogSearch = ({ entity = ENTITY_ALL }: CatalogSearchProperties) => {
           },
       }}>
       {/* Return to Home navigation link */}
-      <Box sx={{ display: "flex", justifyContent: "flex-start", mb: "6px" }}>
+      <Box sx={{ display: "flex", justifyContent: "flex-start", mb: 2 }}>
         <MuiLink
           component={Link}
           to="/"
@@ -955,7 +956,7 @@ const CatalogSearch = ({ entity = ENTITY_ALL }: CatalogSearchProperties) => {
       </Box>
 
       <ScrollToTop />
-    </Box>
+    </Container>
   )
 }
 
