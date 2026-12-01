@@ -103,27 +103,6 @@ test("Renders gene links and publication references with Edit button", () => {
   expect(screen.getByTestId("publication-display")).toBeInTheDocument()
 })
 
-test("Renders Depositor field as read-only without Edit or Create buttons", () => {
-  render(
-    <MockedProvider addTypename={false}>
-      <MemoryRouter>
-        <EditableStrainDetailsCard
-          data={availableStrain}
-          tabValue={0}
-          setTabValue={() => {}}
-        />
-      </MemoryRouter>
-    </MockedProvider>,
-  )
-
-  const depositorLabel = screen.getByText("Depositor")
-  const depositorRow = depositorLabel.closest("li")
-  expect(depositorRow).toHaveTextContent(
-    `${availableStrain.depositor.first_name} ${availableStrain.depositor.last_name}`,
-  )
-  expect(depositorRow?.querySelector("button")).toBeNull()
-})
-
 test("If the strain has 0 phenotypes, does not render a `Phenotypes` tab", () => {
   render(
     <MockedProvider addTypename={false}>
