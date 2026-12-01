@@ -32,7 +32,6 @@ type StrainTextEditableField =
   | "plasmid"
   | "genotypes"
   | "species"
-  | "depositor"
 
 /**
  * Builds the `UpdateStrainInput` payload for a single-value strain field.
