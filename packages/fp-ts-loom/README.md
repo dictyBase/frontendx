@@ -120,11 +120,9 @@ export { CartRow }
 
 ```tsx
 <li>
-  <>
-    <code>DBS0235764</code>
-    <strong>axeA2</strong>
-    <em>In stock</em>
-  </>
+  <code>DBS0235764</code>
+  <strong>axeA2</strong>
+  <em>In stock</em>
 </li>
 ```
 
@@ -187,18 +185,13 @@ const cartLines: ReadonlyArray<CartLine> = [
 ```tsx
 <ul>
   <li key="DBS0235764" data-in-stock={true}>
-    <>
-      <code>DBS0235764</code>
-      <strong>axeA2</strong>
-      <em>In stock</em>
-    </>
+    <code>DBS0235764</code>
+    <strong>axeA2</strong>
+    <em>In stock</em>
   </li>
   <li key="DBS0350966" data-in-stock={false}>
-    <>
-      <code>DBS0350966</code>
-      <strong>sadA-</strong>
-      <></>
-    </>
+    <code>DBS0350966</code>
+    <strong>sadA-</strong>
   </li>
 </ul>
 ```
@@ -211,17 +204,40 @@ The [Usage](#usage) sections show each function. They show the modules in depend
 
 The React sections come first, in dependency order: nodes, wrappers, views, handlers, and effects. The view examples use the wrappers from the section before them. The utility sections come after the React sections. Some handler and effect examples use a predicate or a runner. The introductions of these two sections refer to the applicable utility section.
 
-Each snippet shows the module import and a representative call. In the React sections, each example shows how you use the component and the JSX that it generates. When a function joins nodes, React gets fragments inside fragments. The examples show them as one fragment `<>…</>`, with the children in order. In the utility sections, inline comments show the output.
+Each snippet shows the module import and a representative call. In the React sections, each example shows how you use the component and the JSX that it generates. When a function joins nodes, React flattens the nested fragments during render. The examples show the flattened children directly, or one fragment `<>…</>` when there is no outer element. In the utility sections, inline comments show the output.
 
 The monoids and semigroups under the fold functions are in [Algebraic foundations](#algebraic-foundations).
 
 Each section has a **Built from:** diagram. The top row shows the functions of the section. The lower rows show the `fp-ts-loom` base values and the `fp-ts` functions that they use. An arrow points from a function to a part that it uses. The badge on a box shows how many functions use that part.
 
+Use this table to select the module that matches your problem:
+
+| Problem in your code | Module |
+| :--- | :--- |
+| JSX mixes `x && <Tag />`, `null` ternaries, or manual list separators | [Nodes](#nodes) |
+| Deeply nested providers, repeated JSX wrappers, or multi-step `setState` updaters | [Endomorphisms & wrappers](#endomorphisms--wrappers-vertical--state-composition) |
+| Several components read the same props and need one composed `View<P>` | [Views](#views-horizontal-composition) |
+| One event prop runs several callbacks or guards work with `if (event.key === ...)` | [Event handlers & predicate guards](#event-handlers--predicate-guards) |
+| A `useEffect` hook mixes conditions, several subscriptions, and manual cleanup calls | [Effects and cleanups](#effects-and-cleanups) |
+| Validation pipes repeat range checks, length checks, `Number.parseInt`, or error factories | [Predicates, parsers and errors](#predicates-parsers-and-errors) |
+| An `if / else if` chain tests one value against ordered predicates | [Option matching](#option-matching) |
+| Text assembly joins optional fields with `.filter(Boolean).join(...)` | [String monoids](#string-monoids) |
+| An effect `pipe` ends with `()` at an event handler or `useEffect` edge | [Runners](#runners) |
+
 ### Nodes
 
-The `node` module treats React elements (`ReactNode`) as algebraic values. You can render optional elements, guard elements with a condition, join lists of elements, or place separators between elements without `null`, `&&`, or ternaries. Every empty branch renders an empty React fragment `<></>`.
+The `node` module treats React elements (`ReactNode`) as algebraic values. Every empty branch renders an empty React fragment `<></>` instead of `null`.
 
-To reuse a group of nodes as a component with props, use the functions in [Views](#views-horizontal-composition).
+> [!TIP]
+> **Use when**
+> - JSX contains `value && <Tag />`, ternaries that return `null`, or `O.match(() => null, ...)`.
+> - A component renders a static list of nodes or puts a separator between optional items without an index check.
+> - You want one `ReactNode` directly inside a component body, not a new reusable component.
+>
+> **Use something else when**
+> - Several parts share the same props and you want one reusable `View<P>`: use [Views](#views-horizontal-composition).
+> - You render a dynamic list whose items need React `key` props: use `ReadonlyArray.map` directly. `foldNodes` puts items inside nested fragments and hides keys.
+> - A single static JSX element has no optional branch or list: write plain JSX.
 
 Each example has the same three steps. A prop is the seed. A function makes the `ReactNode`. The node function runs, and the component returns its result. The examples are different only in the seed and in the empty case:
 
@@ -238,7 +254,7 @@ Each example has the same three steps. A prop is the seed. A function makes the 
 
 #### fromOptionNode
 
-`fromOptionNode` unwraps an `Option<ReactNode>`. On `Some(node)`, it renders `node`. On `None`, it renders an empty fragment `<></>` so `null` never enters the JSX tree.
+`fromOptionNode` unwraps an `Option<ReactNode>`. On `Some(node)`, it renders `node`. On `None`, it renders an empty fragment `<></>` so `null` never enters the JSX tree. When the missing branch needs custom fallback UI instead of `<></>`, use `Option.getOrElse`. When you have a boolean condition instead of an `Option`, use [`whenNode`](#whennode).
 
 **Signature:** `fromOptionNode: (node: Option<ReactNode>) => ReactNode`
 
@@ -278,7 +294,7 @@ export { DoiLink }
 
 #### whenNode
 
-`whenNode` takes a boolean condition and a `() => ReactNode` function. When the condition is `true`, it calls the function and renders its result. When the condition is `false`, it skips the function and returns `<></>`.
+`whenNode` takes a boolean condition and a `() => ReactNode` function. When the condition is `true`, it calls the function and renders its result. When the condition is `false`, it skips the function and returns `<></>`. When the condition comes from a nullable value, use [`fromOptionNode`](#fromoptionnode). When you guard a reusable `View<P>` with a predicate on props, use [`guardView`](#guardview).
 
 **Signature:** `whenNode: (condition: boolean) => (render: () => ReactNode) => ReactNode`
 
@@ -317,7 +333,7 @@ export { StrainStatus }
 
 #### foldNodes
 
-`foldNodes` joins a list of `ReactNode` elements in sequence inside React fragments. When the list is empty, it returns `<></>`.
+`foldNodes` joins a list of `ReactNode` elements in sequence inside React fragments. When the list is empty, it returns `<></>`. When a dynamic list needs React `key` props, return `ReadonlyArray.map(...)` directly instead of `foldNodes`, because nested fragments hide keys.
 
 **Signature:** `foldNodes: (nodes: ReadonlyArray<ReactNode>) => ReactNode`
 
@@ -358,7 +374,7 @@ export { GeneList }
 
 #### joinNodes
 
-`joinNodes` places a `ReactNode` separator between adjacent elements in a list. It adds no separator when the list has zero or one element. It also skips an empty node, for example the result of `fromOptionNode` for a missing value, together with its separator.
+`joinNodes` places a `ReactNode` separator between adjacent elements in a list. It adds no separator when the list has zero or one element. It also skips an empty node, for example the result of `fromOptionNode` for a missing value, together with its separator. When the items are `View<P>` components that share props, use [`intercalateViews`](#intercalateviews). When you join plain strings, use [String monoids](#string-monoids) instead.
 
 **Signature:** `joinNodes: (separator: ReactNode) => (nodes: ReadonlyArray<ReactNode>) => ReactNode`
 
@@ -416,7 +432,18 @@ export { AuthorList }
 
 ### Endomorphisms & wrappers (vertical & state composition)
 
-An endomorphism is a function that takes a value and returns a value of the same type. The `endomorphism` module uses it for two jobs:
+An endomorphism is a function that takes a value and returns a value of the same type. The `endomorphism` module composes JSX wrappers vertically and chains state updates into one updater.
+
+> [!TIP]
+> **Use when**
+> - A component nests three or more Context providers or layout elements in a pyramid of JSX tags.
+> - A `setState(prev => ...)` call applies several conditional updates or lens transforms to one state object.
+> - You build a record from a base value and a list of pure update steps (`buildFrom`).
+>
+> **Use something else when**
+> - The outer wrapper must read component props such as `key` or `aria-label`: use [`wrapViewWith`](#wrapviewwith) in [Views](#views-horizontal-composition).
+> - Only one provider or one plain element wraps a child: write plain JSX.
+> - A state update sets a constant value and does not read the previous state: call `setState(nextValue)` directly.
 
 ```ts
 type Endomorphism<A> = (value: A) => A
@@ -432,7 +459,7 @@ type Wrapper = Endomorphism<ReactNode> // (node: ReactNode) => ReactNode
 
 #### nestWrappers
 
-`nestWrappers` joins a list of wrappers into one wrapper. Write the list in the same order as the JSX tree: the first wrapper is the outermost element. Use it to replace a stack of nested providers.
+`nestWrappers` joins a list of wrappers into one wrapper. Write the list in the same order as the JSX tree: the first wrapper is the outermost element. Use it to replace a stack of nested providers. When you want the first wrapper to sit innermost and each step to wrap the result before it, use [`foldWrappers`](#foldwrappers) instead.
 
 **Signature:** `nestWrappers: (wrappers: ReadonlyArray<Wrapper>) => Wrapper`
 
@@ -486,30 +513,29 @@ export { AppShell }
 
 #### foldWrappers
 
-`foldWrappers` also joins a list of wrappers into one wrapper, but in the opposite order. It applies the first wrapper first, so the first wrapper is the innermost element. Use it when each step decorates the result of the step before it.
+`foldWrappers` also joins a list of wrappers into one wrapper, but in the opposite order. It applies the first wrapper first, so the first wrapper is the innermost element. Use it when each step decorates the result of the step before it. When you want the list order to match the outer-to-inner JSX tree, use [`nestWrappers`](#nestwrappers) instead.
 
 **Signature:** `foldWrappers: (wrappers: ReadonlyArray<Wrapper>) => Wrapper`
 
-**Call:** `foldWrappers([asCode, asLink(href)])`
+**Call:** `foldWrappers([asCode, asLink(href), asTableCell])`
 
 ```tsx
 import type { ReactNode } from "react"
+import { pipe } from "fp-ts/function"
 import { foldWrappers, type Wrapper } from "@dictybase/fp-ts-loom/endomorphism"
 
 type StockIdProperties = Readonly<{ id: string }>
 
 const asCode: Wrapper = (node) => <code>{node}</code>
+const asTableCell: Wrapper = (node) => <td>{node}</td>
 
 const asLink = (href: string): Wrapper => {
   const wrapInLink: Wrapper = (node) => <a href={href}>{node}</a>
   return wrapInLink
 }
 
-const StockId = ({ id }: StockIdProperties): ReactNode => {
-  const decorate = foldWrappers([asCode, asLink(`/strains/${id}`)])
-
-  return <td>{decorate(id)}</td>
-}
+const StockId = ({ id }: StockIdProperties): ReactNode =>
+  pipe(id, foldWrappers([asCode, asLink(`/strains/${id}`), asTableCell]))
 
 export { StockId }
 ```
@@ -526,112 +552,160 @@ export { StockId }
 
 #### foldEndomorphisms
 
-`foldEndomorphisms` joins a list of state updaters into one updater. The new updater applies each updater in list order. Give the result to `setState`.
+`foldEndomorphisms` joins a list of same-type updaters (`A => A`) into one updater. The new updater applies each step in list order and returns the value unchanged for an empty list `[]`.
+
+Use `foldEndomorphisms` instead of `flow` or `pipe` in two cases:
+
+- You pass a flat list of `monocle-ts` lens updates to `setState`, without `prev => pipe(prev, ...)` or object spread.
+- You assemble a dynamic list of transforms at runtime, where the count of steps can be zero or can change.
+
+When steps change types (`A -> B -> C`), use `flow` or `pipe` instead.
 
 **Signature:** `foldEndomorphisms: <A>(endomorphisms: ReadonlyArray<Endomorphism<A>>) => Endomorphism<A>`
 
-**Call:** `foldEndomorphisms([decrement, atLeast(NO_SELECTION)])`
-
-```tsx
-import { useState, type ReactNode } from "react"
-import type { Endomorphism } from "fp-ts/Endomorphism"
-import { foldEndomorphisms } from "@dictybase/fp-ts-loom/endomorphism"
-
-const NO_SELECTION = -1
-
-const decrement: Endomorphism<number> = (index) => index - 1
-
-const atLeast = (minimum: number): Endomorphism<number> => {
-  const clampIndex: Endomorphism<number> = (index) => Math.max(index, minimum)
-  return clampIndex
-}
-
-const moveUp = foldEndomorphisms([decrement, atLeast(NO_SELECTION)])
-
-const ResultCursor = (): ReactNode => {
-  const [activeIndex, setActiveIndex] = useState(2)
-
-  return (
-    <button
-      type="button"
-      onClick={() => {
-        setActiveIndex(moveUp)
-      }}>
-      Active result: {activeIndex}
-    </button>
-  )
-}
-
-export { ResultCursor }
-```
-
-**`<ResultCursor />` generates:**
-
-```tsx
-<button type="button" onClick={() => setActiveIndex(moveUp)}>
-  Active result: 2
-</button>
-```
-
-**Result:** Each click moves the active result up by one: `2`, `1`, `0`, `-1`. Then `moveUp(-1)` returns `-1`, because `atLeast(NO_SELECTION)` stops the index at `-1`. For an empty list, `foldEndomorphisms([])` returns the value unchanged.
-
-#### whenEndomorphism
-
-`whenEndomorphism` applies a state updater only when a predicate on the current value is true. When the predicate is false, the value stays the same.
-
-**Signature:** `whenEndomorphism: <A>(predicate: Predicate<A>) => Endomorphism<Endomorphism<A>>`
-
-**Call:** `pipe(increment, whenEndomorphism(isBefore(lastIndex)))`
+**Call:** `foldEndomorphisms([termLens.set(nextTerm), pageLens.set(0), selectedIdLens.set(Onone)])`
 
 ```tsx
 import { useState, type ReactNode } from "react"
 import type { Endomorphism } from "fp-ts/Endomorphism"
 import { pipe } from "fp-ts/function"
-import type { Predicate } from "fp-ts/Predicate"
-import { whenEndomorphism } from "@dictybase/fp-ts-loom/endomorphism"
+import { none as Onone, some as Osome, type Option } from "fp-ts/Option"
+import { id as Lid, prop as Lprop } from "monocle-ts/Lens"
+import { foldEndomorphisms } from "@dictybase/fp-ts-loom/endomorphism"
 
-type ResultCursorProperties = Readonly<{ lastIndex: number }>
+type SearchState = Readonly<{
+  term: string
+  page: number
+  selectedId: Option<string>
+}>
 
-const increment: Endomorphism<number> = (index) => index + 1
-
-const isBefore = (lastIndex: number): Predicate<number> => {
-  const isBeforeLast: Predicate<number> = (index) => index < lastIndex
-  return isBeforeLast
+const INITIAL_SEARCH: SearchState = {
+  term: "axeA2",
+  page: 3,
+  selectedId: Osome("DBS0235764"),
 }
 
-const moveDown = (lastIndex: number): Endomorphism<number> =>
-  pipe(increment, whenEndomorphism(isBefore(lastIndex)))
+const termLens = pipe(Lid<SearchState>(), Lprop("term"))
+const pageLens = pipe(Lid<SearchState>(), Lprop("page"))
+const selectedIdLens = pipe(Lid<SearchState>(), Lprop("selectedId"))
 
-const ResultCursor = ({ lastIndex }: ResultCursorProperties): ReactNode => {
-  const [activeIndex, setActiveIndex] = useState(0)
+const applySearchTerm = (nextTerm: string): Endomorphism<SearchState> =>
+  foldEndomorphisms([
+    termLens.set(nextTerm),
+    pageLens.set(0),
+    selectedIdLens.set(Onone),
+  ])
+
+const CatalogSearch = (): ReactNode => {
+  const [search, setSearch] = useState<SearchState>(INITIAL_SEARCH)
 
   return (
     <button
       type="button"
       onClick={() => {
-        setActiveIndex(moveDown(lastIndex))
+        setSearch(applySearchTerm("sadA"))
       }}>
-      Active result: {activeIndex}
+      Term: {search.term} (page {search.page})
     </button>
   )
 }
 
-export { ResultCursor }
+export { CatalogSearch }
 ```
 
-**`<ResultCursor lastIndex={2} />` generates:**
+**`<CatalogSearch />` generates:**
 
 ```tsx
-<button type="button" onClick={() => setActiveIndex(moveDown(2))}>
-  Active result: 0
+<button type="button" onClick={() => setSearch(applySearchTerm("sadA"))}>
+  Term: axeA2 (page 3)
 </button>
 ```
 
-**Result:** Each click moves the active result down: `0`, `1`, `2`. At `2`, `isBefore(2)` is false, so further clicks keep `2`.
+**Result:** A click runs all three lens updates on the previous `SearchState` in one `setSearch` call. `term` becomes `"sadA"`, `page` resets to `0`, and `selectedId` resets to `None`. For an empty list, `foldEndomorphisms([])` returns the state unchanged.
+
+#### whenEndomorphism
+
+`whenEndomorphism` applies a state updater only when a predicate on the current value is true. When the predicate is false, the value stays the same. When you guard an event handler (`E => void`), use [`when`](#when). When you guard a `useEffect` hook, use [`whenEffect`](#wheneffect) instead.
+
+**Signature:** `whenEndomorphism: <A>(predicate: Predicate<A>) => Endomorphism<Endomorphism<A>>`
+
+**Call:** `pipe(stepBack, whenEndomorphism(hasPreviousPage))`
+
+```tsx
+import { useState, type ReactNode } from "react"
+import type { Endomorphism } from "fp-ts/Endomorphism"
+import { pipe } from "fp-ts/function"
+import { none as Onone, type Option } from "fp-ts/Option"
+import { contramap as Pcontramap, type Predicate } from "fp-ts/Predicate"
+import { id as Lid, modify as Lmodify, prop as Lprop } from "monocle-ts/Lens"
+import {
+  foldEndomorphisms,
+  whenEndomorphism,
+} from "@dictybase/fp-ts-loom/endomorphism"
+
+type SearchState = Readonly<{
+  term: string
+  page: number
+  selectedId: Option<string>
+}>
+
+const INITIAL_SEARCH: SearchState = {
+  term: "axeA2",
+  page: 2,
+  selectedId: Onone,
+}
+
+const pageLens = pipe(Lid<SearchState>(), Lprop("page"))
+const selectedIdLens = pipe(Lid<SearchState>(), Lprop("selectedId"))
+
+const isPositive = (value: number): boolean => value > 0
+const decrement = (value: number): number => value - 1
+
+const hasPreviousPage: Predicate<SearchState> = pipe(
+  isPositive,
+  Pcontramap(pageLens.get),
+)
+
+const stepBack: Endomorphism<SearchState> = foldEndomorphisms([
+  pipe(pageLens, Lmodify(decrement)),
+  selectedIdLens.set(Onone),
+])
+
+const previousPage: Endomorphism<SearchState> = pipe(
+  stepBack,
+  whenEndomorphism(hasPreviousPage),
+)
+
+const PreviousPageButton = (): ReactNode => {
+  const [search, setSearch] = useState<SearchState>(INITIAL_SEARCH)
+
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        setSearch(previousPage)
+      }}>
+      Page {search.page}
+    </button>
+  )
+}
+
+export { PreviousPageButton }
+```
+
+**`<PreviousPageButton />` generates:**
+
+```tsx
+<button type="button" onClick={() => setSearch(previousPage)}>
+  Page 2
+</button>
+```
+
+**Result:** Each click moves `page` down (`2`, `1`, `0`) and clears `selectedId`. At `page` `0`, `hasPreviousPage` is false, so further clicks keep the state unchanged.
 
 #### buildFrom
 
-`buildFrom` makes a value from one input. You give a start value and a list of recipes. Each recipe reads the input and returns an updater for the value. `buildFrom` applies the updaters in list order to the start value.
+`buildFrom` makes a value from one input. You give a start value and a list of recipes. Each recipe reads the input and returns an updater for the value. `buildFrom` applies the updaters in list order to the start value. When input and output have the same type `A`, use [`foldEndomorphisms`](#foldendomorphisms). When a later step must read the result of an earlier step, use `pipe` instead.
 
 **Signature:** `buildFrom: <Input, Target>(initial: Target, recipes: ReadonlyArray<(input: Input) => Endomorphism<Target>>) => (input: Input) => Target`
 
@@ -670,6 +744,17 @@ export { toCatalogFilter }
 
 A `View<P>` is a function that takes properties `P` and returns a `ReactNode`. Every React component that takes props is already a `View`. The `view` module joins, separates, guards, wraps, and adapts views that share the same props, without new intermediate components.
 
+> [!TIP]
+> **Use when**
+> - Two or more small components read the same props `P` and appear side by side in one row, card, or header.
+> - A component only forwards props to child components or adapts parent props to child props (`contramapView`).
+> - A view needs a conditional guard (`guardView`) or a prop-aware outer element (`wrapViewWith`) without a new wrapper component.
+>
+> **Use something else when**
+> - You already have `ReactNode` values inside one component and do not need a reusable component: use [Nodes](#nodes).
+> - A component owns local React state, hooks, or effects: write a normal React component and compose pure child views inside it.
+> - Only one simple component renders a prop with no composition: call that component directly.
+
 ```ts
 type View<P> = (properties: P) => ReactNode
 ```
@@ -686,7 +771,7 @@ type Strain = Readonly<{ id: string; label: string; inStock: boolean }>
 
 #### wrapView
 
-`wrapView` puts the output of a view inside an outer element. The argument is a `Wrapper` from the [endomorphism module](#endomorphisms--wrappers-vertical--state-composition). The `Wrapper` reads only the child `ReactNode`, not the view props.
+`wrapView` puts the output of a view inside an outer element. The argument is a `Wrapper` from the [endomorphism module](#endomorphisms--wrappers-vertical--state-composition). The `Wrapper` reads only the child `ReactNode`, not the view props. When the outer element must read props `P` such as `key` or `aria-label`, use [`wrapViewWith`](#wrapviewwith) instead.
 
 **Signature:** `wrapView: <P>(wrapper: Wrapper) => Endomorphism<View<P>>`
 
@@ -722,7 +807,7 @@ export { BoxedStockBadge }
 
 #### foldViews
 
-`foldViews` joins a list of views into one view. The new view gives the same props to each view and renders the results in list order. For an empty list, it renders `<></>`.
+`foldViews` joins a list of views into one view. The new view gives the same props to each view and renders the results in list order. For an empty list, it renders `<></>`. When you already have `ReactNode` values inside one component and do not need a reusable `View<P>`, use [`foldNodes`](#foldnodes) instead.
 
 **Signature:** `foldViews: <P>(views: ReadonlyArray<View<P>>) => View<P>`
 
@@ -755,10 +840,8 @@ export { StrainHeading }
 
 ```tsx
 <h2>
-  <>
-    <code>DBS0235764</code>
-    <strong>axeA2</strong>
-  </>
+  <code>DBS0235764</code>
+  <strong>axeA2</strong>
 </h2>
 ```
 
@@ -803,16 +886,14 @@ export { StrainSection }
 
 ```tsx
 <section aria-label="axeA2">
-  <>
-    <code>DBS0235764</code>
-    <strong>axeA2</strong>
-  </>
+  <code>DBS0235764</code>
+  <strong>axeA2</strong>
 </section>
 ```
 
 #### intercalateViews
 
-`intercalateViews` joins a list of views and puts a separator between each two views. It adds no separator for a list with zero or one view.
+`intercalateViews` joins a list of views and puts a separator between each two views. It adds no separator for a list with zero or one view. When you already have plain `ReactNode` values instead of `View<P>` components, use [`joinNodes`](#joinnodes) instead.
 
 **Signature:** `intercalateViews: (separator: ReactNode) => <P>(views: ReadonlyArray<View<P>>) => View<P>`
 
@@ -849,17 +930,15 @@ export { StrainHeading }
 
 ```tsx
 <h2>
-  <>
-    <code>DBS0235764</code>
-    {" — "}
-    <strong>axeA2</strong>
-  </>
+  <code>DBS0235764</code>
+  {" — "}
+  <strong>axeA2</strong>
 </h2>
 ```
 
 #### guardView
 
-`guardView` renders a view only when a predicate on the props is true. When the predicate is false, it renders `<></>`.
+`guardView` renders a view only when a predicate on the props is true. When the predicate is false, it renders `<></>`. When you guard one inline `ReactNode` with a boolean value instead of a `Predicate<P>`, use [`whenNode`](#whennode) instead.
 
 **Signature:** `guardView: <P>(predicate: Predicate<P>) => Endomorphism<View<P>>`
 
@@ -906,7 +985,7 @@ export { StockCell }
 
 #### contramapView
 
-`contramapView` lets a view read a different props type. You give a function that takes the new props and returns the props that the view uses.
+`contramapView` lets a view read a different props type. You give a function that takes the new props and returns the props that the view uses. `contramapView` transforms the input props before the view runs. When you want to wrap the output `ReactNode` instead, use [`wrapView`](#wrapview) or [`wrapViewWith`](#wrapviewwith).
 
 **Signature:** `contramapView: <Source, Target>(adapt: (source: Source) => Target) => (view: View<Target>) => View<Source>`
 
@@ -947,10 +1026,8 @@ export { CartRow }
 
 ```tsx
 <li>
-  <>
-    <code>DBS0235764</code>
-    <strong>axeA2</strong>
-  </>
+  <code>DBS0235764</code>
+  <strong>axeA2</strong>
 </li>
 ```
 
@@ -1019,6 +1096,16 @@ export { CartRow }
 
 A `Handler<E>` is a function that takes an event and returns nothing. React props such as `onClick`, `onChange` and `onKeyDown` take this type.
 
+> [!TIP]
+> **Use when**
+> - One event prop such as `onClick` runs several independent callbacks in sequence (`foldHandlers`).
+> - An event handler starts with `if (event.key !== "Enter") return` or a similar guard (`when`).
+> - A callback expects an extracted field such as `event.target.value` instead of the full DOM event (`contramapHandler`).
+>
+> **Use something else when**
+> - A handler runs an async mutation or returns a `TaskEither`: compose the async flow with `TaskEither` and start it with [`runTask`](#runners).
+> - An event prop calls one callback with no guard and no transform: pass that callback directly.
+
 ```ts
 type Handler<E> = (event: E) => void
 ```
@@ -1033,7 +1120,7 @@ The `when` examples use predicates from [Predicates, parsers and errors](#predic
 
 #### foldHandlers
 
-`foldHandlers` joins a list of handlers into one handler. The new handler gives the same event to each handler in list order. For an empty list, it does no work.
+`foldHandlers` joins a list of handlers into one handler. The new handler gives the same event to each handler in list order. For an empty list, it does no work. `foldHandlers` runs synchronous `void` callbacks only. When an action is asynchronous or can fail, compose a `TaskEither` and start it with [`runTask`](#runners) instead.
 
 **Signature:** `foldHandlers: <E>(handlers: ReadonlyArray<Handler<E>>) => Handler<E>`
 
@@ -1087,7 +1174,7 @@ export { DeleteRowButton }
 
 #### when
 
-`when` calls a handler only when a predicate on the event is true. When the predicate is false, the handler does no work.
+`when` calls a handler only when a predicate on the event is true. When the predicate is false, the handler does no work. When you guard a pure `setState` updater (`S => S`) instead of a `Handler<E>`, use [`whenEndomorphism`](#whenendomorphism).
 
 **Signature:** `when: <E>(predicate: Predicate<E>) => Endomorphism<Handler<E>>`
 
@@ -1125,7 +1212,7 @@ export { SearchBox }
 
 #### contramapHandler
 
-`contramapHandler` lets a handler accept a different event type. You give a function that takes the new event and returns the value that the handler needs. Use it to keep a handler free of DOM event types.
+`contramapHandler` lets a handler accept a different event type. You give a function that takes the new event and returns the value that the handler needs. Use it to keep a handler free of DOM event types. When the handler still needs the full DOM event for calls such as `event.preventDefault()`, keep `Handler<Event>` directly instead of `contramapHandler`.
 
 **Signature:** `contramapHandler: <Source, Target>(extract: (source: Source) => Target) => (handler: Handler<Target>) => Handler<Source>`
 
@@ -1220,6 +1307,18 @@ export { CommentBox }
 
 ### Effects and cleanups
 
+The `effect` module represents React `useEffect` setup and cleanup logic as composable `IO` values.
+
+> [!TIP]
+> **Use when**
+> - One `useEffect` hook attaches two or more listeners, timers, or subscriptions that must all run cleanup on unmount (`foldEffects`).
+> - An effect runs only when a condition is true, which replaces an early `if (!enabled) return` inside `useEffect` (`whenEffect`).
+> - You want to test mount and cleanup logic as plain `IO` values outside a React component.
+>
+> **Use something else when**
+> - A `useEffect` hook runs one unconditional action with a trivial cleanup or no cleanup: write a plain `useEffect` or call `fromMount` only if you compose it later.
+> - You compute a derived value from props or state: compute it during render with a pure `pipe`, not in `useEffect`.
+
 React `useEffect` takes a function that runs mount work and returns a cleanup function:
 
 ```ts
@@ -1237,7 +1336,7 @@ Run an `Effect` in `useEffect` with [runIO](#runners) as the last step of a `pip
 
 #### fromMount
 
-`fromMount` turns a one-shot action `() => void` into an `Effect` by returning an empty `Cleanup` (`() => undefined`). Use it when a mount action sets a value once and leaves no active listener to remove.
+`fromMount` turns a one-shot action `() => void` into an `Effect` by returning an empty `Cleanup` (`() => undefined`). Use it when a mount action sets a value once and leaves no active listener to remove. When the mount action registers a listener, timer, or subscription, return the `Cleanup` function directly instead of `fromMount`.
 
 **Signature:** `fromMount: (mount: IO<void>) => Effect`
 
@@ -1275,7 +1374,7 @@ export { PageTitle }
 
 #### foldEffects
 
-`foldEffects` runs a list of `Effect` values in sequence from first to last, and returns one `Cleanup` that runs every effect's cleanup in that same sequence. One-shot `fromMount` effects and listener `Effect` values have the same `Effect` type, so you can mix both styles in the same list.
+`foldEffects` runs a list of `Effect` values in sequence from first to last, and returns one `Cleanup` that runs every effect's cleanup in that same sequence. One-shot `fromMount` effects and listener `Effect` values have the same `Effect` type, so you can mix both styles in the same list. When you already have teardown functions (`IO<void>`) inside one effect rather than full `Effect` values, use [`foldCleanups`](#foldcleanups) instead.
 
 **Signature:** `foldEffects: (effects: ReadonlyArray<Effect>) => Effect`
 
@@ -1324,7 +1423,7 @@ export { useOrderedSteps }
 
 #### whenEffect
 
-`whenEffect` wraps an `Effect` with a boolean condition. When the condition is `true`, the effect runs normally. When the condition is `false`, `whenEffect` returns `MonoidEffect.empty`, so nothing runs on mount or cleanup.
+`whenEffect` wraps an `Effect` with a boolean condition. When the condition is `true`, the effect runs normally. When the condition is `false`, `whenEffect` returns `MonoidEffect.empty`, so nothing runs on mount or cleanup. Call `useEffect` unconditionally and put the condition in `whenEffect`, rather than an `if` around `useEffect`, so React hook order never changes.
 
 **Signature:** `whenEffect: (condition: boolean) => Endomorphism<Effect>`
 
@@ -1382,7 +1481,7 @@ export { DialogDemo }
 
 #### foldCleanups
 
-When one `Effect` sets up two listeners together, `foldCleanups` joins their teardown functions into the single `Cleanup` that the `Effect` returns.
+When one `Effect` sets up two listeners together, `foldCleanups` joins their teardown functions into the single `Cleanup` that the `Effect` returns. When each listener has its own mount and teardown pair, compose them as `Effect` values with [`foldEffects`](#foldeffects) instead.
 
 **Signature:** `foldCleanups: (cleanups: ReadonlyArray<Cleanup>) => Cleanup`
 
@@ -1439,6 +1538,17 @@ export { useDragListeners }
 
 The predicate modules supply ready-made `Predicate` values. Compose them with `Predicate.and`, `Predicate.or` and `Predicate.not`. Use `constError` to make an error factory for `Either.fromPredicate`. The factory returns the same frozen error object on every call.
 
+> [!TIP]
+> **Use when**
+> - An `Either.fromPredicate` or `ReadonlyArray.filter` pipe needs integer range checks, string length checks, or regex checks.
+> - You parse user input strings into strict integers or floats and must reject partial strings such as `"12abc"` or `Infinity`.
+> - A validation step needs a stable, frozen error object that tests can compare by reference (`constError`).
+>
+> **Use something else when**
+> - You need a non-empty array check or `Option` compaction: use `ReadonlyArray.isNonEmpty` or `ReadonlyArray.compact` from `fp-ts`.
+> - You check a decimal range rather than an integer range: use `Ord.between(number.Ord)` from `fp-ts`.
+> - An error must include dynamic runtime details from the input value: write a plain error constructor function instead of `constError`.
+
 ```ts
 import {
   flatMap as EflatMap,
@@ -1493,6 +1603,15 @@ parsePort("12abc") // left({ type: "PARSE_ERROR", ... })
 
 A `Case<A, B>` is one arm: `(value: A) => Option<B>`. The `match` function tries the arms in order and stops at the first `Some`. The later arms do not run.
 
+> [!TIP]
+> **Use when**
+> - You classify one value with ordered predicate rules such as password strength, score bands, or priority tiers.
+> - You want to replace an `if / else if / else` chain with a composable, point-free rule table that stops at the first match.
+>
+> **Use something else when**
+> - You branch on a closed discriminated union or a GraphQL query state: use `ts-pattern` with `.exhaustive()` so TypeScript checks every case.
+> - You have only one boolean check with two outcomes: use `boolean.match` from `fp-ts/boolean`.
+
 ```ts
 import { pipe } from "fp-ts/function"
 import { and as Pand } from "fp-ts/Predicate"
@@ -1528,6 +1647,15 @@ classifyPassword("Password123") // "strong"
 
 A separator monoid puts a separator between two non-empty strings. An empty operand drops out together with its separator. Thus an optional part needs no branch.
 
+> [!TIP]
+> **Use when**
+> - You assemble citations, labels, or metadata lines from optional fields where empty strings must not leave stray commas or dots.
+> - You replace `.filter(Boolean).join(", ")` or conditional template strings with one reusable formatter (`concatFields`, `joinComma`).
+>
+> **Use something else when**
+> - Every part is always present and non-empty: a plain template literal is shorter and clearer.
+> - You join React elements instead of plain text: use [`joinNodes`](#joinnodes) or [`intercalateViews`](#intercalateviews).
+
 ```ts
 import { pipe } from "fp-ts/function"
 import {
@@ -1558,6 +1686,15 @@ citationLine({ authors: "Lee", year: "2020", doi: "" }) // "Lee · (2020)"
 ### Runners
 
 A runner runs a lazy `IO`, `IOEither`, or `Task` one time. Use a runner as the last step of a `pipe` at the effect edge. The effect edge is an event handler or a `useEffect` body. Do not end a `pipe` with `()`.
+
+> [!TIP]
+> **Use when**
+> - A `pipe` builds a lazy `IO`, `IOEither`, or `Task` and must execute it at an event handler, `useEffect` callback, or test boundary.
+> - You want the execution step to stay explicit and point-free instead of a bare `pipe(...)()` call.
+>
+> **Use something else when**
+> - You are still inside pure composition or inside a React render body: keep the effect lazy and pass it to the boundary.
+> - The code does not use `IO`, `IOEither`, or `Task`: call the plain function directly.
 
 - `runIO(io)` runs an `IO` and returns its value.
 - `toEither(ioe)` runs an `IOEither` and returns its `Either`. This function has the same purpose as fp-go `ioeutils.ToEither`.
@@ -1758,10 +1895,8 @@ export { StrainPair }
 
 ```tsx
 <div>
-  <>
-    <code>DBS0235764</code>
-    <strong>axeA2</strong>
-  </>
+  <code>DBS0235764</code>
+  <strong>axeA2</strong>
 </div>
 ```
 
@@ -1805,11 +1940,9 @@ export { CitationLinks }
 
 ```tsx
 <p>
-  <>
-    <a href="https://pubmed.gov/19015125">PMID: 19015125</a>
-    <span> · </span>
-    <a href="https://doi.org/10.1093/nar/gkn841">DOI</a>
-  </>
+  <a href="https://pubmed.gov/19015125">PMID: 19015125</a>
+  <span> · </span>
+  <a href="https://doi.org/10.1093/nar/gkn841">DOI</a>
 </p>
 ```
 
@@ -1969,10 +2102,8 @@ export { CatalogRow }
 
 ```tsx
 <h2>
-  <>
-    <code>DBS0235764</code>
-    <strong>axeA2</strong>
-  </>
+  <code>DBS0235764</code>
+  <strong>axeA2</strong>
 </h2>
 ```
 
@@ -2018,11 +2149,9 @@ export { CatalogRow }
 
 ```tsx
 <h2>
-  <>
-    <code>DBS0235764</code>
-    {" — "}
-    <strong>axeA2</strong>
-  </>
+  <code>DBS0235764</code>
+  {" — "}
+  <strong>axeA2</strong>
 </h2>
 ```
 
@@ -2274,15 +2403,13 @@ export { CitationLine }
 
 ```tsx
 <p className="citation-row">
-  <>
-    <span>Lee</span>
-    <span> · </span>
-    <span>(2020)</span>
-    <span> · </span>
-    <a href="https://pubmed.ncbi.nlm.nih.gov/19015125">PMID: 19015125</a>
-    <span> · </span>
-    <a href="https://doi.org/10.1093/nar/gkn841">DOI</a>
-  </>
+  <span>Lee</span>
+  <span> · </span>
+  <span>(2020)</span>
+  <span> · </span>
+  <a href="https://pubmed.ncbi.nlm.nih.gov/19015125">PMID: 19015125</a>
+  <span> · </span>
+  <a href="https://doi.org/10.1093/nar/gkn841">DOI</a>
 </p>
 ```
 
@@ -2290,13 +2417,11 @@ export { CitationLine }
 
 ```tsx
 <p className="citation-row">
-  <>
-    <span>Lee</span>
-    <span> · </span>
-    <span>(2020)</span>
-    <span> · </span>
-    <a href="https://pubmed.ncbi.nlm.nih.gov/19015125">PMID: 19015125</a>
-  </>
+  <span>Lee</span>
+  <span> · </span>
+  <span>(2020)</span>
+  <span> · </span>
+  <a href="https://pubmed.ncbi.nlm.nih.gov/19015125">PMID: 19015125</a>
 </p>
 ```
 
