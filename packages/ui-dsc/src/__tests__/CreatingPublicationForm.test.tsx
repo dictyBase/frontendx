@@ -69,7 +69,7 @@ beforeEach(() => {
   mockUpdate.mockClear()
 })
 
-test("renders Edit References heading, PhenotypeReferencePanel, and disabled Add button", () => {
+test("renders Edit References heading, PublicationReferencePanel, and disabled Add button", () => {
   mockUpdate.mockReturnValue(TEright({}))
   const mockSetOpen = vi.fn()
 
