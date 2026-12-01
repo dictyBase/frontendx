@@ -1725,7 +1725,13 @@ useEffect(() => pipe(editor, blockSpacingEffect, runIO), [editor])
 
 ## Algebraic foundations
 
-Each fold function in [Usage](#usage) uses a monoid or a semigroup. A semigroup joins two values into one value. A monoid is a semigroup that also has an `empty` value. Use these values to join only two values, or to make a new fold function.
+> [!NOTE]
+> Start with the high-level functions in [Usage](#usage). Reach for these monoid and semigroup values only when the exposed API does not address your problem, for example:
+> - You pass a `Monoid` or `Semigroup` instance to an `fp-ts` combinator such as `Monoid.struct`, `ReadonlyArray.foldMap`, or `Option.getMonoid`.
+> - You join two values directly with `.concat` without an intermediate array.
+> - You derive a custom fold or separator helper that the package does not export.
+
+Each fold function in [Usage](#usage) uses a monoid or a semigroup. A semigroup joins two values into one value. A monoid is a semigroup that also has an `empty` value.
 
 The [Void monoid](#void-monoid) comes first, because the handler and effect monoids use it. The other sections have the same order as [Usage](#usage).
 
