@@ -322,11 +322,7 @@ const strainRowsGenerator = (
   {
     id: 12,
     title: "Depositor",
-    content: renderEditableTextRow(
-      data.id,
-      "depositor",
-      getDepositorName(data.depositor),
-    ),
+    content: getDepositorName(data.depositor),
   },
   {
     id: 13,
