@@ -3,6 +3,7 @@ import { Link } from "react-router-dom"
 import { pipe } from "fp-ts/function"
 import { isEmpty as SisEmpty } from "fp-ts/string"
 import { match as Bmatch } from "fp-ts/boolean"
+import Box from "@mui/material/Box"
 import Stack from "@mui/material/Stack"
 import Button from "@mui/material/Button"
 import Dialog from "@mui/material/Dialog"
@@ -56,13 +57,17 @@ const EditableParentalStrain = ({
 
   return (
     <>
-      <Stack direction="column" spacing={1}>
-        <div>{displayElement}</div>
-        <Stack direction="row" spacing={1} justifyContent="flex-end">
-          <Button variant="contained" color="primary" onClick={handleOpen}>
-            Edit
-          </Button>
+      <Stack
+        direction="row"
+        spacing={1}
+        justifyContent="space-between"
+        alignContent="center">
+        <Stack justifyContent="center" alignItems="center">
+          {displayElement}
         </Stack>
+        <Button variant="contained" color="primary" onClick={handleOpen}>
+          Edit
+        </Button>
       </Stack>
       <Dialog open={isOpen} onClose={handleClose} fullWidth maxWidth="sm">
         <ParentalStrainForm

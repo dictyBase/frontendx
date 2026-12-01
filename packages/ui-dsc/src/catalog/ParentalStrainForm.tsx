@@ -184,9 +184,7 @@ const ParentalStrainForm = ({
         }}>
         <Stack direction="row" spacing={1} alignItems="center">
           <SearchIcon />
-          <Typography variant="body2">
-            Search for a strain by descriptor, name, or ID
-          </Typography>
+          <Typography variant="body2">Search for a strain</Typography>
         </Stack>
       </Container>
     ))
@@ -200,7 +198,11 @@ const ParentalStrainForm = ({
           fontWeight: 600,
         }}>
         <Stack direction="row" spacing={1} alignItems="center">
-          <CircularProgress thickness={5.4} size={20} />
+          <CircularProgress
+            sx={{ color: "secondary.dark" }}
+            thickness={5.4}
+            size={20}
+          />
           <Typography variant="body2">Searching Strains...</Typography>
         </Stack>
       </Container>
@@ -326,7 +328,10 @@ const ParentalStrainForm = ({
               Bmatch(
                 () => <></>,
                 () => (
-                  <CircularProgress size={20} sx={{ color: "primary.main" }} />
+                  <CircularProgress
+                    size={20}
+                    sx={{ color: "secondary.dark" }}
+                  />
                 ),
               ),
             )}
