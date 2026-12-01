@@ -25,7 +25,7 @@ const AvailabilityIndicator = ({
     inStock,
     Bmatch(
       () => grey[600],
-      () => "success.main",
+      () => "#2e7d32",
     ),
   )
   const label = pipe(
@@ -37,7 +37,7 @@ const AvailabilityIndicator = ({
   )
 
   return (
-    <Stack direction="row" alignItems="center" gap={0.75}>
+    <Stack direction="row" alignItems="center" gap="3px">
       <Box
         component="span"
         aria-hidden
@@ -50,7 +50,7 @@ const AvailabilityIndicator = ({
       />
       <Typography
         component="span"
-        sx={{ color, fontSize: "0.8rem", fontWeight: 600 }}>
+        sx={{ color, fontSize: "0.8rem", fontWeight: 600, lineHeight: 1.6 }}>
         {label}
       </Typography>
     </Stack>

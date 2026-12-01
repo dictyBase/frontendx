@@ -9,7 +9,6 @@ import {
 } from "react"
 import {
   Box,
-  ThemeProvider,
   TextField,
   InputAdornment,
   Typography,
@@ -78,7 +77,20 @@ import {
   type EntityCounts,
 } from "../../features/NewHome/StatsBanner"
 import { useInitialSearchResults } from "../../hooks/useInitialSearchResults"
-import { catalogTheme } from "../../themes"
+
+const CATALOG_FONT_FAMILY = [
+  "-apple-system",
+  "BlinkMacSystemFont",
+  '"Segoe UI"',
+  '"Roboto"',
+  '"Oxygen"',
+  '"Ubuntu"',
+  '"Cantarell"',
+  '"Fira Sans"',
+  '"Droid Sans"',
+  '"Helvetica Neue"',
+  "sans-serif",
+].join(",")
 
 /** URL search parameter key for the full-text query string. */
 const QUERY_PARAM = "q"
@@ -126,6 +138,8 @@ const ENTITY_ROUTE: Record<Entity, string> = {
 
 /** Page heading shown across all catalog routes. */
 const PAGE_HEADING = "Catalog Search"
+
+const TEXT_MUTED_COLOR = "#a0aec0"
 
 type InitialCountState =
   | { _tag: "loading" }
@@ -425,11 +439,35 @@ const CatalogSearchBox = memo(
           InputProps={{
             startAdornment: (
               <InputAdornment position="start">
-                <SearchIcon sx={{ color: "#a0aec0" }} />
+                <SearchIcon sx={{ color: TEXT_MUTED_COLOR }} />
               </InputAdornment>
             ),
           }}
-          sx={{ "& .MuiOutlinedInput-root": { borderRadius: "8px" } }}
+          sx={{
+            "& .MuiOutlinedInput-root": {
+              fontFamily: CATALOG_FONT_FAMILY,
+              backgroundColor: "transparent",
+              borderRadius: "8px",
+              fontSize: "15px",
+              color: "#1a202c",
+              "&:hover .MuiOutlinedInput-notchedOutline": {
+                borderColor: "#cbd5e0",
+              },
+              "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+                borderColor: "#3182ce",
+                borderWidth: 2,
+              },
+            },
+            "& .MuiOutlinedInput-notchedOutline": {
+              borderColor: "#e2e8f0",
+            },
+            "& .MuiInputBase-input": {
+              "&::placeholder": {
+                color: TEXT_MUTED_COLOR,
+                opacity: 1,
+              },
+            },
+          }}
         />
       </Box>
     )
@@ -726,190 +764,198 @@ const CatalogSearch = ({ entity = ENTITY_ALL }: CatalogSearchProperties) => {
   )
 
   return (
-    <ThemeProvider theme={catalogTheme}>
+    <Box
+      sx={{
+        maxWidth: "75%",
+        margin: "0 auto",
+        padding: "24px",
+        pt: 0,
+        minHeight: "100vh",
+        "& .MuiTypography-root:not(.MuiLink-root), & .MuiToggleButton-root, & .MuiChip-root, & .MuiTableCell-root, & .MuiButton-root":
+          {
+            fontFamily: CATALOG_FONT_FAMILY,
+          },
+      }}>
+      {/* Return to Home navigation link */}
+      <Box sx={{ display: "flex", justifyContent: "flex-start", mb: "6px" }}>
+        <MuiLink
+          component={Link}
+          to="/"
+          sx={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "3px",
+            color: "#3182ce",
+            fontWeight: 600,
+            fontSize: "0.95rem",
+            textDecoration: "none",
+            "&:hover": {
+              textDecoration: "underline",
+            },
+          }}>
+          <ArrowBackIcon fontSize="small" />
+          Return to Home
+        </MuiLink>
+      </Box>
+
+      {/* Page header */}
       <Box
         sx={{
-          maxWidth: "75%",
-          margin: "0 auto",
-          padding: "24px",
-          pt: 0,
-          minHeight: "100vh",
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: "24px",
         }}>
-        {/* Return to Home navigation link */}
-        <Box sx={{ display: "flex", justifyContent: "flex-start", mb: 1.5 }}>
-          <MuiLink
-            component={Link}
-            to="/"
-            sx={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 0.75,
-              color: "primary.main",
-              fontWeight: 600,
-              fontSize: "0.95rem",
-              textDecoration: "none",
-              "&:hover": {
-                textDecoration: "underline",
-              },
-            }}>
-            <ArrowBackIcon fontSize="small" />
-            Return to Home
-          </MuiLink>
-        </Box>
-
-        {/* Page header */}
         <Box
+          component="h1"
           sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            marginBottom: "24px",
+            fontSize: "32px",
+            color: "#1a202c",
+            fontWeight: 700,
+            margin: 0,
           }}>
-          <Box
-            component="h1"
-            sx={{
-              fontSize: "32px",
-              color: "#1a202c",
-              fontWeight: 700,
-              margin: 0,
-            }}>
-            {PAGE_HEADING}
-          </Box>
-          <CatalogViewSwitcher view={view} onChange={setView} />
+          {PAGE_HEADING}
         </Box>
+        <CatalogViewSwitcher view={view} onChange={setView} />
+      </Box>
 
-        {/* Main content */}
-        <Box sx={{ minWidth: 0 }}>
-          {/* Search input */}
-          <CatalogSearchBox
-            placeholder={SEARCH_PLACEHOLDER[entity]}
-            searchTerm={searchTerm}
-            onSearchTermChange={onSearchTermChange}
-          />
+      {/* Main content */}
+      <Box sx={{ minWidth: 0 }}>
+        {/* Search input */}
+        <CatalogSearchBox
+          placeholder={SEARCH_PLACEHOLDER[entity]}
+          searchTerm={searchTerm}
+          onSearchTermChange={onSearchTermChange}
+        />
 
-          {/* Horizontal filter selector */}
-          <CatalogFilterSelector
-            options={filterOptionsWithCounts}
-            selectedEntity={entity}
-            selectedGroup={group}
-            onlyInStock={onlyInStock}
-            inStockCount={inStockCount}
-            onChangeEntity={onChangeEntity}
-            onChangeGroup={onChangeGroup}
-            onChangeOnlyInStock={onChangeOnlyInStock}
-          />
+        {/* Horizontal filter selector */}
+        <CatalogFilterSelector
+          options={filterOptionsWithCounts}
+          selectedEntity={entity}
+          selectedGroup={group}
+          onlyInStock={onlyInStock}
+          inStockCount={inStockCount}
+          onChangeEntity={onChangeEntity}
+          onChangeGroup={onChangeGroup}
+          onChangeOnlyInStock={onChangeOnlyInStock}
+        />
 
-          {/* Results area — pattern matched against query/loading/data/error */}
-          {match({
-            initialData,
-            data,
-            loading: BMonoidAny.concat(loading, loadingInitial),
-            error,
-            hasQuery,
-          })
-            .with(
-              { hasQuery: false, initialData: P.select(P.not(P.nullish)) },
-              (items) =>
-                pipe(
-                  items,
-                  Afilter(inStockFilter(onlyInStock)),
-                  Amatch(
-                    () => <EmptyCatalog message={EMPTY_CATALOG_MESSAGE} />,
-                    (filteredItems) => (
-                      <Box ref={rootReference}>
-                        {match(view)
-                          .with(VIEW_LIST, () => (
-                            <CatalogList
-                              items={pipe(filteredItems, Amap(fromCatalogItem))}
-                              actionComponent={AddToCartButtonHandler}
-                              loadMoreRef={listTargetReference}
-                              nextCursor={nextCursor}
-                            />
-                          ))
-                          .with(VIEW_TABLE, () => (
-                            <CatalogResultsTable
-                              items={filteredItems}
-                              actionComponent={AddToCartButtonHandler}
-                              loadMoreRef={tableTargetReference}
-                              nextCursor={nextCursor}
-                            />
-                          ))
-                          .exhaustive()}
-                      </Box>
-                    ),
-                  ),
-                ),
-            )
-            .with({ loading: true }, () => <CatalogListLoader />)
-            .with({ hasQuery: false }, () => (
-              <Paper
-                elevation={0}
-                sx={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 1.5,
-                  py: 10,
-                  borderRadius: "12px",
-                  border: "2px dashed #e2e8f0",
-                  backgroundColor: "#f8fafc",
-                }}>
-                <SearchIcon sx={{ fontSize: 48, color: "#cbd5e0" }} />
-                <Typography
-                  sx={{
-                    fontWeight: 600,
-                    color: "#4a5568",
-                    fontSize: "1rem",
-                  }}>
-                  Search the Catalog
-                </Typography>
-                <Typography sx={{ color: "#a0aec0", fontSize: "0.875rem" }}>
-                  Enter at least 3 characters to get started
-                </Typography>
-              </Paper>
-            ))
-            .with(
-              { data: { searchStocks: { results: P.select() } } },
-              (results) =>
-                pipe(
-                  group,
-                  Omatch(
-                    () => results,
-                    (g) => pipe(results, Afilter(stockGroupFilter(g))),
-                  ),
-                  Afilter(inStockFilter(onlyInStock)),
-                  Amatch(
-                    () => <EmptyCatalog message={EMPTY_CATALOG_MESSAGE} />,
-                    (r) =>
-                      match(view)
+        {/* Results area — pattern matched against query/loading/data/error */}
+        {match({
+          initialData,
+          data,
+          loading: BMonoidAny.concat(loading, loadingInitial),
+          error,
+          hasQuery,
+        })
+          .with(
+            { hasQuery: false, initialData: P.select(P.not(P.nullish)) },
+            (items) =>
+              pipe(
+                items,
+                Afilter(inStockFilter(onlyInStock)),
+                Amatch(
+                  () => <EmptyCatalog message={EMPTY_CATALOG_MESSAGE} />,
+                  (filteredItems) => (
+                    <Box ref={rootReference}>
+                      {match(view)
                         .with(VIEW_LIST, () => (
                           <CatalogList
-                            items={pipe(r, Amap(fromStockSearchResult))}
+                            items={pipe(filteredItems, Amap(fromCatalogItem))}
                             actionComponent={AddToCartButtonHandler}
+                            loadMoreRef={listTargetReference}
+                            nextCursor={nextCursor}
                           />
                         ))
                         .with(VIEW_TABLE, () => (
-                          <SearchResultsTable
-                            results={r}
+                          <CatalogResultsTable
+                            items={filteredItems}
                             actionComponent={AddToCartButtonHandler}
+                            loadMoreRef={tableTargetReference}
+                            nextCursor={nextCursor}
                           />
                         ))
-                        .exhaustive(),
+                        .exhaustive()}
+                    </Box>
                   ),
                 ),
-            )
-            .with({ error: P.select(P.not(P.nullish)) }, (error_) => (
-              <ErrorDisplay error={error_} refetch={refetch} />
-            ))
-            .otherwise(() => (
-              <></>
-            ))}
-        </Box>
-
-        <ScrollToTop />
+              ),
+          )
+          .with({ loading: true }, () => <CatalogListLoader />)
+          .with({ hasQuery: false }, () => (
+            <Paper
+              elevation={0}
+              sx={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: "6px",
+                py: "40px",
+                borderRadius: "12px",
+                border: "2px dashed #e2e8f0",
+                backgroundColor: "#f8fafc",
+              }}>
+              <SearchIcon sx={{ fontSize: 48, color: "#cbd5e0" }} />
+              <Typography
+                sx={{
+                  fontWeight: 600,
+                  color: "#4a5568",
+                  fontSize: "1rem",
+                  lineHeight: 1.6,
+                }}>
+                Search the Catalog
+              </Typography>
+              <Typography
+                sx={{
+                  color: TEXT_MUTED_COLOR,
+                  fontSize: "0.875rem",
+                  lineHeight: 1.6,
+                }}>
+                Enter at least 3 characters to get started
+              </Typography>
+            </Paper>
+          ))
+          .with(
+            { data: { searchStocks: { results: P.select() } } },
+            (results) =>
+              pipe(
+                group,
+                Omatch(
+                  () => results,
+                  (g) => pipe(results, Afilter(stockGroupFilter(g))),
+                ),
+                Afilter(inStockFilter(onlyInStock)),
+                Amatch(
+                  () => <EmptyCatalog message={EMPTY_CATALOG_MESSAGE} />,
+                  (r) =>
+                    match(view)
+                      .with(VIEW_LIST, () => (
+                        <CatalogList
+                          items={pipe(r, Amap(fromStockSearchResult))}
+                          actionComponent={AddToCartButtonHandler}
+                        />
+                      ))
+                      .with(VIEW_TABLE, () => (
+                        <SearchResultsTable
+                          results={r}
+                          actionComponent={AddToCartButtonHandler}
+                        />
+                      ))
+                      .exhaustive(),
+                ),
+              ),
+          )
+          .with({ error: P.select(P.not(P.nullish)) }, (error_) => (
+            <ErrorDisplay error={error_} refetch={refetch} />
+          ))
+          .otherwise(() => (
+            <></>
+          ))}
       </Box>
-    </ThemeProvider>
+
+      <ScrollToTop />
+    </Box>
   )
 }
 

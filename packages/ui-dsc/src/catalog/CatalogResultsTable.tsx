@@ -39,6 +39,39 @@ import {
 
 const SUMMARY_MAX_LENGTH = 120
 
+const TABLE_HEAD_ROW_SX = {
+  transition: "all 0.15s",
+  "&:hover": {
+    backgroundColor: "#f7fafc",
+  },
+} as const
+
+const TABLE_BODY_ROW_SX = {
+  transition: "all 0.15s",
+  "&.MuiTableRow-hover:hover": {
+    backgroundColor: "#f7fafc",
+  },
+} as const
+
+const TABLE_HEAD_CELL_SX = {
+  backgroundColor: "#f5f7fa",
+  padding: "16px 20px",
+  fontSize: "13px",
+  fontWeight: 500,
+  color: "#4a5568",
+  textTransform: "uppercase",
+  letterSpacing: "0.5px",
+  borderBottomColor: "#e2e8f0",
+  borderBottomWidth: "2px",
+} as const
+
+const TABLE_BODY_CELL_SX = {
+  padding: "20px",
+  fontSize: "14px",
+  color: "#4a5568",
+  borderBottomColor: "#f1f3f5",
+} as const
+
 type EntityBadgeProperties = {
   /** Type name of the catalog item (Strain or Plasmid). */
   typename: "Strain" | "Plasmid"
@@ -134,9 +167,9 @@ const renderItemRow =
       .otherwise(() => "Strain" as const)
 
     return (
-      <TableRow key={`catalog-item-${id}`} hover>
-        <TableCell>
-          <Stack direction="row" gap={5} alignItems="center">
+      <TableRow key={`catalog-item-${id}`} hover sx={TABLE_BODY_ROW_SX}>
+        <TableCell sx={TABLE_BODY_CELL_SX}>
+          <Stack direction="row" gap="20px" alignItems="center">
             <Box>
               <EntityBadge typename={typename} />
             </Box>
@@ -161,13 +194,18 @@ const renderItemRow =
                 {formatFormattedString(primaryText)}
               </MuiLink>
               <Typography
-                sx={{ fontSize: "0.75rem", color: "#718096", mt: 0.25 }}>
+                sx={{
+                  fontSize: "0.75rem",
+                  color: "#718096",
+                  mt: "1px",
+                  lineHeight: 1.6,
+                }}>
                 {id}
               </Typography>
             </Box>
           </Stack>
         </TableCell>
-        <TableCell sx={{ lineHeight: 1.6 }}>
+        <TableCell sx={{ ...TABLE_BODY_CELL_SX, lineHeight: 1.6 }}>
           {pipe(
             OfromNullable(summary),
             Omap(abbreviateStringToLength(SUMMARY_MAX_LENGTH)),
@@ -178,7 +216,7 @@ const renderItemRow =
             OgetOrElse((): ReactNode => ""),
           )}
         </TableCell>
-        <TableCell sx={{ textAlign: "center" }}>
+        <TableCell sx={{ ...TABLE_BODY_CELL_SX, textAlign: "center" }}>
           <ActionComponent item={item} />
         </TableCell>
       </TableRow>
@@ -232,11 +270,23 @@ const CatalogResultsTable = ({
         boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
       }}>
       <Table stickyHeader sx={{ tableLayout: "fixed" }}>
-        <TableHead>
-          <TableRow>
-            <TableCell sx={{ width: "30%" }}>Stock</TableCell>
-            <TableCell sx={{ width: "60%" }}>Summary</TableCell>
-            <TableCell sx={{ width: "10%", textAlign: "center" }} />
+        <TableHead
+          sx={{
+            backgroundColor: "#e3f3ff",
+            position: "sticky",
+            top: 0,
+            zIndex: 2,
+          }}>
+          <TableRow sx={TABLE_HEAD_ROW_SX}>
+            <TableCell sx={{ ...TABLE_HEAD_CELL_SX, width: "30%" }}>
+              Stock
+            </TableCell>
+            <TableCell sx={{ ...TABLE_HEAD_CELL_SX, width: "60%" }}>
+              Summary
+            </TableCell>
+            <TableCell
+              sx={{ ...TABLE_HEAD_CELL_SX, width: "10%", textAlign: "center" }}
+            />
           </TableRow>
         </TableHead>
         <TableBody>
@@ -245,9 +295,19 @@ const CatalogResultsTable = ({
             NEq.equals(nextCursor, 0),
             Bmatch(
               () => (
-                <TableRow key="linear-progress" ref={loadMoreRef}>
-                  <TableCell colSpan={3}>
-                    <LinearProgress />
+                <TableRow
+                  key="linear-progress"
+                  ref={loadMoreRef}
+                  sx={TABLE_HEAD_ROW_SX}>
+                  <TableCell colSpan={3} sx={TABLE_BODY_CELL_SX}>
+                    <LinearProgress
+                      sx={{
+                        backgroundColor: "rgb(174, 210, 240)",
+                        "& .MuiLinearProgress-bar": {
+                          backgroundColor: "#3182ce",
+                        },
+                      }}
+                    />
                   </TableCell>
                 </TableRow>
               ),

@@ -39,7 +39,7 @@ const CatalogList = ({
   nextCursor = 0,
 }: CatalogListComponentProperties) => (
   <Box sx={{ maxHeight: "700px", overflowY: "auto" }}>
-    <Stack gap={2}>
+    <Stack gap="8px">
       {pipe(
         items,
         Amap((data) => (
@@ -54,8 +54,15 @@ const CatalogList = ({
         NEq.equals(nextCursor, 0),
         Bmatch(
           () => (
-            <Box ref={loadMoreRef} sx={{ py: 1 }}>
-              <LinearProgress />
+            <Box ref={loadMoreRef} sx={{ py: "4px" }}>
+              <LinearProgress
+                sx={{
+                  backgroundColor: "rgb(174, 210, 240)",
+                  "& .MuiLinearProgress-bar": {
+                    backgroundColor: "#3182ce",
+                  },
+                }}
+              />
             </Box>
           ),
           () => <></>,

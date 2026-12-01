@@ -11,6 +11,8 @@ import {
 } from "./catalogListItemData"
 import { formatFormattedString } from "../utils/formatFormattedString"
 
+const TEXT_SECONDARY_COLOR = "#4a5568"
+
 type CatalogListItemMatchFooterProperties = {
   /** The search match this footer describes. */
   match: CatalogListItemMatch
@@ -33,20 +35,24 @@ const CatalogListItemMatchFooter = ({
     <Box
       sx={{
         borderTop: 1,
-        borderColor: "divider",
-        // mt: 1.5,
-        px: 2,
-        pt: 1.25,
-        pb: 1.5,
+        borderColor: "#e2e8f0",
+        px: "8px",
+        pt: "5px",
+        pb: "6px",
       }}>
-      <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap">
+      <Stack direction="row" alignItems="center" gap="4px" flexWrap="wrap">
         <MatchFieldIcon
           field={field}
-          sx={{ fontSize: "1rem", color: "text.secondary" }}
+          sx={{ fontSize: "1rem", color: TEXT_SECONDARY_COLOR }}
         />
         <Typography
           component="span"
-          sx={{ fontWeight: 700, fontSize: "0.8rem" }}>
+          sx={{
+            fontWeight: 700,
+            fontSize: "0.8rem",
+            color: TEXT_SECONDARY_COLOR,
+            lineHeight: 1.6,
+          }}>
           Matches {matchFieldLabel(field)}
         </Typography>
         {pipe(
@@ -57,8 +63,9 @@ const CatalogListItemMatchFooter = ({
                 component="span"
                 sx={{
                   fontStyle: "italic",
-                  color: "text.secondary",
+                  color: TEXT_SECONDARY_COLOR,
                   fontSize: "0.8rem",
+                  lineHeight: 1.6,
                 }}>
                 “{formatFormattedString(displayText)}”
               </Typography>
