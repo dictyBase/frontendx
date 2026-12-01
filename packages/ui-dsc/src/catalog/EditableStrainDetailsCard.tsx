@@ -42,6 +42,8 @@ import { AuthorizedEmptyPublicationList } from "./AuthorizedEmptyPublicationList
 import { EditablePublicationList } from "./EditablePublicationList"
 import { AuthorizedEmptyParentalStrain } from "./AuthorizedEmptyParentalStrain"
 import { EditableParentalStrain } from "./EditableParentalStrain"
+import { AuthorizedEmptyDepositor } from "./AuthorizedEmptyDepositor"
+import { EditableDepositor } from "./EditableDepositor"
 import { StrainTextEditableField } from "./EditingStrainText"
 import { getDepositorName } from "../utils/getDepositorName"
 import { hasUsableName } from "../utils/hasUsableName"
@@ -209,6 +211,29 @@ const renderEditableGenotypeRow = (
   )
 
 /**
+ * Renders the Depositor row with full name display in read mode and a dialog
+ * search tool for selecting a depositor by email.
+ *
+ * @param strainId - Strain ID.
+ * @param depositor - Depositor user object from the query.
+ * @returns The rendered Depositor control.
+ */
+const renderEditableDepositorRow = (
+  strainId: string,
+  depositor: NonNullable<StrainQuery["strain"]>["depositor"],
+) =>
+  pipe(
+    getDepositorName(depositor),
+    OfromPredicate(not(SisEmpty)),
+    Omatch(
+      () => <AuthorizedEmptyDepositor id={strainId} />,
+      (depositorName) => (
+        <EditableDepositor id={strainId} depositorName={depositorName} />
+      ),
+    ),
+  )
+
+/**
  * Renders the Reference(s) row with publication details, per-item delete chips, and an add control.
  *
  * @param strainId - Strain ID.
@@ -322,7 +347,7 @@ const strainRowsGenerator = (
   {
     id: 12,
     title: "Depositor",
-    content: getDepositorName(data.depositor),
+    content: renderEditableDepositorRow(data.id, data.depositor),
   },
   {
     id: 13,
