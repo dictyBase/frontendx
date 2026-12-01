@@ -18,6 +18,7 @@ import {
 import { of as IOof } from "fp-ts/IO"
 import { Option, none, some, match as Omatch } from "fp-ts/Option"
 import { useForm, FormProvider } from "react-hook-form"
+import Box from "@mui/material/Box"
 import Container from "@mui/material/Container"
 import Stack from "@mui/material/Stack"
 import Divider from "@mui/material/Divider"
@@ -31,7 +32,7 @@ import {
   UpdateStrainError,
 } from "./useAuthorizedUpdateStrain"
 import { PublicationDisplay } from "./PublicationDisplay"
-import { PhenotypeReferencePanel } from "./PhenotypeReferencePanel"
+import { PublicationReferencePanel } from "./PublicationReferencePanel"
 import { StrainEditErrorAlert } from "./StrainEditErrorAlert"
 
 type PublicationItem = Pick<
@@ -62,7 +63,7 @@ type CreatingPublicationFormProperties = {
 /**
  * Reference editor dialog content that allows deleting existing publications
  * (switching the dialog content to a delete confirmation view) and searching/adding
- * new publications via `PhenotypeReferencePanel`.
+ * new publications via `PublicationReferencePanel`.
  *
  * @param properties - Strain ID, existing publications, and dialog open state setter.
  * @returns The rendered CreatingPublicationForm component.
@@ -215,11 +216,13 @@ const CreatingPublicationForm = ({
                     ),
                   ),
                 )}
-                <PhenotypeReferencePanel />
+                <Box>
+                  <PublicationReferencePanel />
+                </Box>
                 <Stack
                   direction="row"
                   spacing={1}
-                  justifyContent="flex-end"
+                  // justifyContent="flex-end"
                   alignItems="center">
                   {loadingIndicator}
                   <Button
