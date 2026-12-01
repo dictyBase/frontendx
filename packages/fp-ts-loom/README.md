@@ -203,6 +203,15 @@ To reuse a group of nodes as a component with props, use the functions in [Views
 
 The last step of each `pipe` in the examples is a small function of type `(node: ReactNode) => ReactNode`, for example `asParagraph`. This function puts the result inside an outer element. The [Endomorphisms & wrappers](#endomorphisms--wrappers-vertical--state-composition) section names this function type `Wrapper`.
 
+Each example has the same four steps. A prop is the seed. A function makes the `ReactNode`. The node function runs. An `as…` function adds the outer element. The examples are different only in the seed and in the empty case:
+
+| Function         | Seed                          | Function that makes the node                   | Empty case                                           |
+| :--------------- | :---------------------------- | :--------------------------------------------- | :--------------------------------------------------- |
+| `fromOptionNode` | One value that can be missing | `OfromNullable`, then `Omap(toX)`              | Renders `<></>`                                      |
+| `whenNode`       | A function with no input      | `whenNode` calls it when the condition is true | Renders `<></>`                                      |
+| `foldNodes`      | A list                        | `RAmap(toX)`                                   | Renders `<></>` for `[]`                             |
+| `joinNodes`      | A list                        | `RAmap(toX)`                                   | Renders `<></>` for `[]`. No separator for one item. |
+
 #### fromOptionNode
 
 `fromOptionNode` unwraps an `Option<ReactNode>`. On `Some(node)`, it renders `node`. On `None`, it renders an empty fragment `<></>` so `null` never enters the JSX tree.
@@ -235,7 +244,9 @@ export { DoiLink }
 **Renders (`doi="10.1093/nar/gkn841"`):**
 
 ```html
-<nav><a href="https://doi.org/10.1093/nar/gkn841">Full Text</a></nav>
+<nav>
+  <a href="https://doi.org/10.1093/nar/gkn841">Full Text</a>
+</nav>
 ```
 
 **Renders (`doi={null}`):**
@@ -250,7 +261,7 @@ export { DoiLink }
 
 **Signature:** `whenNode: (condition: boolean) => (render: () => ReactNode) => ReactNode`
 
-**Call:** `pipe(unavailableNotice, whenNode(!inStock))`
+**Call:** `pipe(toUnavailableNotice, whenNode(!inStock))`
 
 ```tsx
 import type { ReactNode } from "react"
@@ -261,13 +272,13 @@ type StrainStatusProperties = Readonly<{
   inStock: boolean
 }>
 
-const unavailableNotice = (): ReactNode => (
+const toUnavailableNotice = (): ReactNode => (
   <span>Currently unavailable at the DSC</span>
 )
 const asDiv = (node: ReactNode): ReactNode => <div>{node}</div>
 
 const StrainStatus = ({ inStock }: StrainStatusProperties): ReactNode =>
-  pipe(unavailableNotice, whenNode(!inStock), asDiv)
+  pipe(toUnavailableNotice, whenNode(!inStock), asDiv)
 
 export { StrainStatus }
 ```
@@ -275,7 +286,9 @@ export { StrainStatus }
 **Renders (`inStock={false}`):**
 
 ```html
-<div><span>Currently unavailable at the DSC</span></div>
+<div>
+  <span>Currently unavailable at the DSC</span>
+</div>
 ```
 
 **Renders (`inStock={true}`):**
@@ -290,37 +303,41 @@ export { StrainStatus }
 
 **Signature:** `foldNodes: (nodes: ReadonlyArray<ReactNode>) => ReactNode`
 
-**Call:** `pipe([<code>{id}</code>, <strong>{label}</strong>], foldNodes)`
+**Call:** `pipe(genes, RAmap(toGeneCode), foldNodes)`
 
 ```tsx
 import type { ReactNode } from "react"
 import { pipe } from "fp-ts/function"
+import { map as RAmap } from "fp-ts/ReadonlyArray"
 import { foldNodes } from "@dictybase/fp-ts-loom/node"
 
-type CatalogTitleProperties = Readonly<{
-  id: string
-  label: string
+type GeneListProperties = Readonly<{
+  genes: ReadonlyArray<string>
 }>
 
-const asHeader = (node: ReactNode): ReactNode => <header>{node}</header>
+const toGeneCode = (gene: string): ReactNode => <code>{gene}</code>
+const asParagraph = (node: ReactNode): ReactNode => <p>{node}</p>
 
-const CatalogTitle = ({ id, label }: CatalogTitleProperties): ReactNode =>
-  pipe(
-    [<code key="id">{id}</code>, " ", <strong key="label">{label}</strong>],
-    foldNodes,
-    asHeader,
-  )
+const GeneList = ({ genes }: GeneListProperties): ReactNode =>
+  pipe(genes, RAmap(toGeneCode), foldNodes, asParagraph)
 
-export { CatalogTitle }
+export { GeneList }
 ```
 
-**Renders (`id="DBS0235764"`, `label="axeA2"`):**
+**Renders (`genes={["sadA", "axeA2"]}`):**
 
 ```html
-<header><code>DBS0235764</code> <strong>axeA2</strong></header>
+<p>
+  <code>sadA</code>
+  <code>axeA2</code>
+</p>
 ```
 
-**Result:** Passing `[]` to `foldNodes([])` renders `<></>`.
+**Renders (`genes={[]}`):**
+
+```html
+<p></p>
+```
 
 #### joinNodes
 
@@ -340,7 +357,7 @@ type AuthorListProperties = Readonly<{
   authors: ReadonlyArray<string>
 }>
 
-const toAuthorSpan = (name: string): ReactNode => <span key={name}>{name}</span>
+const toAuthorSpan = (name: string): ReactNode => <span>{name}</span>
 const asParagraph = (node: ReactNode): ReactNode => <p>{node}</p>
 
 const AuthorList = ({ authors }: AuthorListProperties): ReactNode =>
@@ -352,13 +369,19 @@ export { AuthorList }
 **Renders (`authors={["R. Chisholm", "G. Shaulsky"]}`):**
 
 ```html
-<p><span>R. Chisholm</span><span>, </span><span>G. Shaulsky</span></p>
+<p>
+  <span>R. Chisholm</span>
+  <span>, </span>
+  <span>G. Shaulsky</span>
+</p>
 ```
 
 **Renders (`authors={["R. Chisholm"]}`):**
 
 ```html
-<p><span>R. Chisholm</span></p>
+<p>
+  <span>R. Chisholm</span>
+</p>
 ```
 
 **Renders (`authors={[]}`):**
