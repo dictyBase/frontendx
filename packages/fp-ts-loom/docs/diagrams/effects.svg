@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1000 496" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="effects-title effects-desc" id="effects-root">
+      <title id="effects-title">Effect functions: built from</title>
+      <desc id="effects-desc">foldEffects and whenEffect use MonoidEffect. foldCleanups and fromMount use MonoidCleanup. Both monoids lift MonoidVoid through IO.</desc>
+      <defs>
+      <style>#effects-root { font-family: 'Geist',system-ui,sans-serif; color: #2d3142; }</style>
+        <marker id="effects-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+      </defs>
+      <rect width="100%" height="100%" fill="#f5f5f5"/>
+      <path d="M 173,128 V 136 Q 173,144 181,144 H 221 a 6,6 0 0,1 12,0 H 265 Q 273,144 273,152 V 232" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#effects-arrow)"/>
+<path d="M 227,128 V 148 Q 227,156 219,156 H 208 Q 200,156 200,164 V 320 Q 200,328 208,328 H 392 Q 400,328 400,336 V 368" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#effects-arrow)"/>
+<path d="M 400,128 V 160 Q 400,168 392,168 H 335 Q 327,168 327,176 V 232" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#effects-arrow)"/>
+<path d="M 600,128 V 172 Q 600,180 592,180 H 481 Q 473,180 473,188 V 232" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#effects-arrow)"/>
+<path d="M 773,128 V 184 Q 773,192 765,192 H 535 Q 527,192 527,200 V 232" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#effects-arrow)"/>
+<path d="M 827,128 V 196 Q 827,204 819,204 H 808 Q 800,204 800,212 V 308 Q 800,316 792,316 H 648 Q 640,316 640,324 V 368" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#effects-arrow)"/>
+<path d="M 300,288 V 296 Q 300,304 308,304 H 494 a 6,6 0 0,1 12,0 H 552 Q 560,304 560,312 V 368" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#effects-arrow)"/>
+<path d="M 500,288 V 332 Q 500,340 508,340 H 554 a 6,6 0 0,1 12,0 H 592 Q 600,340 600,348 V 368" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#effects-arrow)"/>
+<line x1="380" y1="260.0" x2="420" y2="260.0" stroke="#4f5d75" stroke-width="1" marker-end="url(#effects-arrow)"/>
+<line x1="580" y1="260.0" x2="620" y2="260.0" stroke="#4f5d75" stroke-width="1" marker-end="url(#effects-arrow)"/>
+<rect x="120" y="72" width="160" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="120" y="72" width="160" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="128" y="78" width="23" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="139.5" y="87" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+<text x="200.0" y="110" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">whenEffect</text>
+<rect x="320" y="72" width="160" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="320" y="72" width="160" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="328" y="78" width="23" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="339.5" y="87" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+<text x="400.0" y="110" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">foldEffects</text>
+<rect x="520" y="72" width="160" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="520" y="72" width="160" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="528" y="78" width="23" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="539.5" y="87" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+<text x="600.0" y="110" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">foldCleanups</text>
+<rect x="720" y="72" width="160" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="720" y="72" width="160" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="728" y="78" width="23" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="739.5" y="87" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+<text x="800.0" y="110" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">fromMount</text>
+<rect x="220" y="232" width="160" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="220" y="232" width="160" height="56" rx="6" fill="#2d3142" stroke="#4f5d75" stroke-width="0.8" fill-opacity="0.05"/>
+<rect x="228" y="238" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="242.0" y="247" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">BASE</text>
+<rect x="344" y="238" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="358" y="247" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">2 IN</text>
+<text x="300.0" y="270" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">MonoidEffect</text>
+<rect x="420" y="232" width="160" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="420" y="232" width="160" height="56" rx="6" fill="#2d3142" stroke="#4f5d75" stroke-width="0.8" fill-opacity="0.05"/>
+<rect x="428" y="238" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="442.0" y="247" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">BASE</text>
+<rect x="544" y="238" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="558" y="247" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">3 IN</text>
+<text x="500.0" y="270" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">MonoidCleanup</text>
+<rect x="620" y="232" width="160" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="620" y="232" width="160" height="56" rx="6" fill="#2d3142" stroke="#4f5d75" stroke-width="0.8" fill-opacity="0.05"/>
+<rect x="628" y="238" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="642.0" y="247" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">BASE</text>
+<rect x="744" y="238" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="758" y="247" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">1 IN</text>
+<text x="700.0" y="270" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">MonoidVoid</text>
+<rect x="320" y="368" width="160" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="320" y="368" width="160" height="56" rx="6" fill="#2d3142" stroke="#2d3142" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"/>
+<rect x="328" y="374" width="33" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="344.5" y="383" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">FP-TS</text>
+<rect x="444" y="374" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="458" y="383" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">1 IN</text>
+<text x="400.0" y="402" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">boolean</text>
+<text x="400.0" y="417" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">match</text>
+<rect x="520" y="368" width="160" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="520" y="368" width="160" height="56" rx="6" fill="#2d3142" stroke="#2d3142" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"/>
+<rect x="528" y="374" width="33" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="544.5" y="383" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">FP-TS</text>
+<rect x="644" y="374" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="658" y="383" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">3 IN</text>
+<text x="600.0" y="402" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">IO</text>
+<text x="600.0" y="417" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">getMonoid · map</text>
+<line x1="40" y1="452" x2="960" y2="452" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.10"/>
+<rect x="40" y="468" width="16" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="64" y="477" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Function in this section</text>
+<rect x="240" y="468" width="16" height="12" rx="2" fill="#2d3142" stroke="#4f5d75" stroke-width="0.8" fill-opacity="0.05"/>
+<text x="264" y="477" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">fp-ts-loom base value</text>
+<rect x="440" y="468" width="16" height="12" rx="2" fill="#2d3142" stroke="#2d3142" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"/>
+<text x="464" y="477" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">fp-ts function</text>
+<text x="640" y="477" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif" font-style="italic">An arrow points from a function to a part that it uses. Badges count users.</text>
+    </svg>

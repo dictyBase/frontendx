@@ -1,14 +1,16 @@
 import type { ReactNode } from "react"
 import { match as Bmatch } from "fp-ts/boolean"
+import { eqStrict } from "fp-ts/Eq"
 import { pipe } from "fp-ts/function"
 import { concatAll as MconcatAll, type Monoid } from "fp-ts/Monoid"
 import { getOrElse as OgetOrElse, type Option } from "fp-ts/Option"
-import { matchLeft as RAmatchLeft } from "fp-ts/ReadonlyArray"
+import { not as Pnot, type Predicate } from "fp-ts/Predicate"
 import {
-  concatAll as SconcatAll,
-  intercalate as Sintercalate,
-  type Semigroup,
-} from "fp-ts/Semigroup"
+  filter as RAfilter,
+  intercalate as RAintercalate,
+  matchLeft as RAmatchLeft,
+} from "fp-ts/ReadonlyArray"
+import { concatAll as SconcatAll, type Semigroup } from "fp-ts/Semigroup"
 
 /**
  * `Monoid` instance for `ReactNode` that concatenates nodes inside a React fragment
@@ -25,11 +27,29 @@ const MonoidNode: Monoid<ReactNode> = {
 }
 
 /**
- * Creates a `Semigroup<ReactNode>` that inserts `separator` between every two nodes
- * via `Semigroup.intercalate`.
+ * Holds for the shared empty node `MonoidNode.empty`, which `fromOptionNode`
+ * and `whenNode` return for a missing or hidden node.
  */
-const intercalateNode = (separator: ReactNode): Semigroup<ReactNode> =>
-  pipe(MonoidNode, Sintercalate(separator))
+const isEmptyNode: Predicate<ReactNode> = (node) =>
+  eqStrict.equals(node, MonoidNode.empty)
+
+/**
+ * Creates a `Semigroup<ReactNode>` that inserts `separator` between two present nodes.
+ * An empty operand (`MonoidNode.empty`) drops out together with its separator, the
+ * same rule as `separatorMonoid` for strings. Joining two empty nodes gives
+ * `MonoidNode.empty`.
+ */
+const intercalateNode = (separator: ReactNode): Semigroup<ReactNode> => {
+  const semigroup: Semigroup<ReactNode> = {
+    concat: (first, second) =>
+      pipe(
+        [first, second],
+        RAfilter(Pnot(isEmptyNode)),
+        RAintercalate(MonoidNode)(separator),
+      ),
+  }
+  return semigroup
+}
 
 /**
  * Folds a `ReadonlyArray<ReactNode>` into a single `ReactNode` using `MonoidNode`.
