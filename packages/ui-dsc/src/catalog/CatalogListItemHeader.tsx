@@ -36,20 +36,20 @@ const CatalogListItemHeader = ({
   action,
 }: CatalogListItemHeaderProperties) => (
   <Box
-    sx={(t) => ({
+    sx={{
       display: "flex",
       alignItems: "center",
       justifyContent: "space-between",
-      gap: 2,
-      px: 4,
-      backgroundColor: t.palette.background.default,
+      gap: "8px",
+      px: "16px",
+      backgroundColor: "#f5f7fa",
       borderBottom: 1,
-      borderColor: t.palette.secondary.main,
+      borderColor: "#e5e9f0",
       borderTopLeftRadius: "inherit",
       borderTopRightRadius: "inherit",
-    })}>
+    }}>
     <CatalogEntityLabel title={title} entity={entity} id={id} />
-    <Stack direction="row" alignItems="center" gap={1.25}>
+    <Stack direction="row" alignItems="center" gap="5px">
       <AvailabilityIndicator inStock={inStock} />
       {action}
     </Stack>

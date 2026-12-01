@@ -49,21 +49,35 @@ const CatalogViewSwitcher = ({
       aria-label="catalog view mode"
       onChange={handleChange}
       sx={{
-        backgroundColor: "background.paper",
+        backgroundColor: "#ffffff",
         borderRadius: "8px",
         boxShadow: "0 1px 3px rgba(0, 0, 0, 0.08)",
+        "& .MuiToggleButtonGroup-grouped": {
+          borderRadius: "8px",
+          "&:not(:first-of-type)": {
+            borderTopLeftRadius: 0,
+            borderBottomLeftRadius: 0,
+          },
+          "&:not(:last-of-type)": {
+            borderTopRightRadius: 0,
+            borderBottomRightRadius: 0,
+          },
+        },
         "& .MuiToggleButton-root": {
-          gap: 1,
-          px: 2.5,
-          py: 1,
+          gap: "4px",
+          px: "10px",
+          py: "4px",
           fontSize: "14px",
           fontWeight: 600,
           textTransform: "none",
-          color: "text.secondary",
-          borderColor: "divider",
+          color: "#4a5568",
+          borderColor: "#e2e8f0",
+          "&:hover": {
+            backgroundColor: "rgba(26, 32, 44, 0.04)",
+          },
           "&.Mui-selected": {
             backgroundColor: "#ebf8ff",
-            color: "primary.main",
+            color: "#3182ce",
             "&:hover": {
               backgroundColor: "#dbeafe",
             },

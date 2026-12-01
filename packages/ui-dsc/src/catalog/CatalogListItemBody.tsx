@@ -13,13 +13,15 @@ type CatalogListItemBodyProperties = {
  * @param summary - The stock summary/description.
  */
 const CatalogListItemBody = ({ summary }: CatalogListItemBodyProperties) => (
-  <Box sx={{ py: 3, px: 5 }}>
+  <Box sx={{ py: "12px", px: "20px" }}>
     <Typography
       variant="body1"
       sx={{
-        color: "text.secondary",
-        my: 1.75,
-        mb: 0.75,
+        fontSize: "14px",
+        color: "#4a5568",
+        lineHeight: 1.6,
+        my: "7px",
+        mb: "3px",
       }}>
       {formatFormattedString(summary)}
     </Typography>

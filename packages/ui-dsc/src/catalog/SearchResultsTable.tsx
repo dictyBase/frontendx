@@ -48,6 +48,39 @@ import {
 
 const SUMMARY_MAX_LENGTH = 120
 
+const TABLE_HEAD_ROW_SX = {
+  transition: "all 0.15s",
+  "&:hover": {
+    backgroundColor: "#f7fafc",
+  },
+} as const
+
+const TABLE_BODY_ROW_SX = {
+  transition: "all 0.15s",
+  "&.MuiTableRow-hover:hover": {
+    backgroundColor: "#f7fafc",
+  },
+} as const
+
+const TABLE_HEAD_CELL_SX = {
+  backgroundColor: "#f5f7fa",
+  padding: "16px 20px",
+  fontSize: "13px",
+  fontWeight: 500,
+  color: "#4a5568",
+  textTransform: "uppercase",
+  letterSpacing: "0.5px",
+  borderBottomColor: "#e2e8f0",
+  borderBottomWidth: "2px",
+} as const
+
+const TABLE_BODY_CELL_SX = {
+  padding: "20px",
+  fontSize: "14px",
+  color: "#4a5568",
+  borderBottomColor: "#f1f3f5",
+} as const
+
 const normalizeMatchField = flow(
   Sreplace("_", " "),
   StoLowerCase,
@@ -190,9 +223,9 @@ const renderResultRow =
     const catalogItem = toStockCatalogItem(result)
 
     return (
-      <TableRow key={`search-result-${id}`} hover>
-        <TableCell>
-          <Stack direction="row" gap={5} alignItems="center">
+      <TableRow key={`search-result-${id}`} hover sx={TABLE_BODY_ROW_SX}>
+        <TableCell sx={TABLE_BODY_CELL_SX}>
+          <Stack direction="row" gap="20px" alignItems="center">
             <Box>
               <EntityBadge entity={entity} />
             </Box>
@@ -217,26 +250,40 @@ const renderResultRow =
                 {formatFormattedString(stock_label)}
               </MuiLink>
               <Typography
-                sx={{ fontSize: "0.75rem", color: "#718096", mt: 0.25 }}>
+                sx={{
+                  fontSize: "0.75rem",
+                  color: "#718096",
+                  mt: "1px",
+                  lineHeight: 1.6,
+                }}>
                 {id}
               </Typography>
             </Box>
           </Stack>
         </TableCell>
-        <TableCell sx={{ lineHeight: 1.6, wordBreak: "break-word" }}>
-          <Typography variant="caption">{`${normalizeMatchField(
-            field,
-          )}`}</Typography>
+        <TableCell
+          sx={{
+            ...TABLE_BODY_CELL_SX,
+            lineHeight: 1.6,
+            wordBreak: "break-word",
+          }}>
+          <Typography
+            variant="caption"
+            sx={{
+              fontSize: "12px",
+              color: "#718096",
+              fontWeight: 600,
+            }}>{`${normalizeMatchField(field)}`}</Typography>
           {formatFormattedString(getMatchingFieldValue(field, display_text))}
         </TableCell>
-        <TableCell sx={{ lineHeight: 1.6 }}>
+        <TableCell sx={{ ...TABLE_BODY_CELL_SX, lineHeight: 1.6 }}>
           {pipe(
             summary,
             abbreviateStringToLength(SUMMARY_MAX_LENGTH),
             formatFormattedString,
           )}
         </TableCell>
-        <TableCell sx={{ textAlign: "center" }}>
+        <TableCell sx={{ ...TABLE_BODY_CELL_SX, textAlign: "center" }}>
           <ActionComponent item={catalogItem} />
         </TableCell>
       </TableRow>
@@ -280,12 +327,22 @@ const SearchResultsTable = ({
         boxShadow: "0 2px 8px rgba(0, 0, 0, 0.1)",
       }}>
       <Table stickyHeader sx={{ tableLayout: "fixed" }}>
-        <TableHead>
-          <TableRow>
-            <TableCell>Stock</TableCell>
-            <TableCell>Matching Field</TableCell>
-            <TableCell sx={{ width: "40%" }}>Summary</TableCell>
-            <TableCell sx={{ width: "10%", textAlign: "center" }} />
+        <TableHead
+          sx={{
+            backgroundColor: "#e3f3ff",
+            position: "sticky",
+            top: 0,
+            zIndex: 2,
+          }}>
+          <TableRow sx={TABLE_HEAD_ROW_SX}>
+            <TableCell sx={TABLE_HEAD_CELL_SX}>Stock</TableCell>
+            <TableCell sx={TABLE_HEAD_CELL_SX}>Matching Field</TableCell>
+            <TableCell sx={{ ...TABLE_HEAD_CELL_SX, width: "40%" }}>
+              Summary
+            </TableCell>
+            <TableCell
+              sx={{ ...TABLE_HEAD_CELL_SX, width: "10%", textAlign: "center" }}
+            />
           </TableRow>
         </TableHead>
         <TableBody>

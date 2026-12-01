@@ -50,6 +50,9 @@ const CatalogListItem = ({
       variant="outlined"
       sx={{
         overflow: "hidden",
+        backgroundColor: "#ffffff",
+        borderRadius: "8px",
+        borderColor: "#e2e8f0",
         "&:hover": {
           cursor: "pointer",
           borderColor: itemBorder,

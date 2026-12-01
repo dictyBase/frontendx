@@ -43,8 +43,11 @@ const ScrollToTop = ({
         position: "fixed",
         bottom: 32,
         right: 32,
+        backgroundColor: "#3182ce",
+        color: "#ffffff",
         transition: "all 0.3s",
         "&:hover": {
+          backgroundColor: "#2c5282",
           transform: "translateY(-4px)",
         },
       }}>

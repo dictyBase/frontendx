@@ -185,6 +185,10 @@ const getPillSx = (pillStyle: FilterPillStyle) => ({
   borderColor: pillStyle.borderColor,
   transition: "all 0.2s",
   cursor: "pointer",
+  "& .MuiFormControlLabel-label": {
+    fontSize: ENTITY_FONT_SIZE,
+    lineHeight: 1.6,
+  },
   "&:hover": {
     backgroundColor: pillStyle.hoverBackgroundColor,
   },
@@ -306,7 +310,24 @@ const ToggleFilterSlider = ({
   pillStyle,
 }: ToggleFilterSliderProperties) => (
   <FormControlLabel
-    control={<Switch size="small" checked={checked} onChange={onChange} />}
+    control={
+      <Switch
+        size="small"
+        checked={checked}
+        onChange={onChange}
+        sx={{
+          "& .MuiSwitch-switchBase.Mui-checked": {
+            color: PRIMARY_BLUE,
+            "&:hover": {
+              backgroundColor: "rgba(49, 130, 206, 0.04)",
+            },
+          },
+          "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": {
+            backgroundColor: PRIMARY_BLUE,
+          },
+        }}
+      />
+    }
     label={
       <FilterPillLabel
         label={label}
@@ -323,6 +344,10 @@ const ToggleFilterSlider = ({
       gap: GAP_SMALL,
       cursor: "pointer",
       userSelect: "none",
+      "& .MuiFormControlLabel-label": {
+        fontSize: ENTITY_FONT_SIZE,
+        lineHeight: 1.6,
+      },
     }}
   />
 )

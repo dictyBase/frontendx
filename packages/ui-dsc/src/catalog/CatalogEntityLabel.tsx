@@ -31,7 +31,7 @@ const CatalogEntityLabel = ({
   const { color, bg, Icon, label, border } = getEntityPresentation(entity)
 
   return (
-    <Stack direction="row" alignItems="center" gap={2}>
+    <Stack direction="row" alignItems="center" gap="8px">
       <Chip
         icon={<Icon aria-hidden />}
         label={label}
@@ -52,14 +52,18 @@ const CatalogEntityLabel = ({
       />
       <Typography
         variant="subtitle1"
-        color="text.primary"
-        sx={{ fontWeight: 600 }}>
+        sx={{
+          color: "#1a202c",
+          fontSize: "1rem",
+          fontWeight: 600,
+          lineHeight: 1.75,
+        }}>
         {title}
       </Typography>
       <Box
         component="span"
         sx={{
-          color: "text.secondary",
+          color: "#4a5568",
           fontSize: "0.8rem",
         }}>
         {id}

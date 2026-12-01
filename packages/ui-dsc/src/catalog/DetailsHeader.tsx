@@ -58,7 +58,7 @@ const DetailsHeader = ({ name, id }: DetailsHeaderProperties) => {
             display: "inline-flex",
             alignItems: "center",
             gap: 0.75,
-            color: "primary.main",
+            color: "#3182ce",
             fontWeight: 600,
             fontSize: "0.95rem",
             textDecoration: "none",
