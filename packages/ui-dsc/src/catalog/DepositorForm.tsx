@@ -86,9 +86,9 @@ const DepositorForm = ({ id, setOpen }: DepositorFormProperties) => {
       matchedUser,
       Omatch(
         () => {},
-        (user) => {
+        () => {
           pipe(
-            user.email,
+            trimmedEmail,
             TEof,
             tapIO(() => IOof(setSaving(true))),
             TEflatMap((depositorEmail) =>
@@ -196,7 +196,7 @@ const DepositorForm = ({ id, setOpen }: DepositorFormProperties) => {
         <Stack direction="row" spacing={1} alignItems="center">
           <CheckCircleOutlineIcon />
           <Typography variant="body2">
-            {`${user.first_name} ${user.last_name} (${user.email})`}
+            {`Found user: ${trimmedEmail} (ID: ${user.id})`}
           </Typography>
         </Stack>
       </Container>
