@@ -3,7 +3,6 @@ import Box from "@mui/material/Box"
 import Grid from "@mui/material/Grid"
 import Card from "@mui/material/Card"
 import List from "@mui/material/List"
-import ListItem from "@mui/material/ListItem"
 import { pipe } from "fp-ts/function"
 import { not } from "fp-ts/Predicate"
 import { isEmpty as SisEmpty, Ord as SOrd } from "fp-ts/string"
@@ -24,9 +23,8 @@ import {
   match as Omatch,
 } from "fp-ts/Option"
 import { StrainQuery, Phenotype } from "dicty-graphql-schema"
-import { match, P } from "ts-pattern"
 import { fees } from "../fees"
-import { StrainDetailsCardHeader } from "./StrainDetailsCardHeader"
+import { EditableStrainDetailsCardHeader } from "./EditableStrainDetailsCardHeader"
 import { DetailsListItem } from "./DetailsListItem"
 import { EditableStrainPhenotypeList } from "./EditableStrainPhenotypeList"
 import { TabPanel } from "./TabPanel"
@@ -403,7 +401,7 @@ const EditableStrainDetailsCard = ({
   const numberPhenotypes = phenotypes.length
 
   const header = (
-    <StrainDetailsCardHeader
+    <EditableStrainDetailsCardHeader
       value={tabValue}
       handleChange={handleChange}
       phenotypeLength={numberPhenotypes}
@@ -413,31 +411,10 @@ const EditableStrainDetailsCard = ({
 
   return (
     <Box textAlign="center" mb={3}>
-      {match(numberPhenotypes)
-        .with(
-          P.when((c) => c > 0),
-          () => header,
-        )
-        .otherwise(() => (
-          <></>
-        ))}
+      {header}
       <Card raised>
         <Grid container>
           <List sx={{ width: "100%", padding: "0px !important" }}>
-            {match(numberPhenotypes)
-              .with(
-                P.when((c) => c < 1),
-                () => (
-                  <ListItem
-                    divider
-                    sx={{ color: "#002f5e", paddingRight: "8px" }}>
-                    {header}
-                  </ListItem>
-                ),
-              )
-              .otherwise(() => (
-                <></>
-              ))}
             <TabPanel value={tabValue} index={0}>
               {pipe(
                 rows,
