@@ -103,7 +103,7 @@ test("Renders gene links and publication references with Edit button", () => {
   expect(screen.getByTestId("publication-display")).toBeInTheDocument()
 })
 
-test("If the strain has 0 phenotypes, does not render a `Phenotypes` tab", () => {
+test("If the strain has 0 phenotypes, still renders the `Phenotypes` tab and prominent Add Phenotype option", () => {
   render(
     <MockedProvider addTypename={false}>
       <MemoryRouter>
@@ -116,7 +116,13 @@ test("If the strain has 0 phenotypes, does not render a `Phenotypes` tab", () =>
     </MockedProvider>,
   )
 
-  expect(screen.queryByText(/Phenotypes/)).toBeNull()
+  expect(screen.getByRole("tab", { name: /phenotypes/i })).toBeInTheDocument()
+  expect(
+    screen.getByText(/no phenotypes have been added to this strain yet\./i),
+  ).toBeInTheDocument()
+  expect(
+    screen.getByRole("button", { name: /add phenotype/i }),
+  ).toBeInTheDocument()
 })
 
 test("If the strain has 1 or more phenotypes, render a `Phenotypes` tab", () => {
