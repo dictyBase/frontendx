@@ -8,9 +8,8 @@ import { DepositorForm } from "../catalog/DepositorForm"
 import { StrainUpdateErrorType } from "../catalog/useAuthorizedUpdateStrain"
 
 const TEST_ID = "DBS0236123"
+const DEPOSITOR_ID = "878898"
 const DEPOSITOR_EMAIL = "adrian@harwood.org"
-const DEPOSITOR_FIRST_NAME = "Adrian"
-const DEPOSITOR_LAST_NAME = "Harwood"
 const mockUpdate = vi.fn()
 
 vi.mock("../catalog/useAuthorizedUpdateStrain", async () => {
@@ -34,10 +33,7 @@ const userMocks = [
     result: {
       data: {
         userByEmail: {
-          id: "878898",
-          first_name: DEPOSITOR_FIRST_NAME,
-          last_name: DEPOSITOR_LAST_NAME,
-          email: DEPOSITOR_EMAIL,
+          id: DEPOSITOR_ID,
         },
       },
     },
@@ -99,7 +95,7 @@ test("searches user by email via useUserByEmailLazyQuery and saves depositor ema
 
   expect(
     await screen.findByText(
-      `${DEPOSITOR_FIRST_NAME} ${DEPOSITOR_LAST_NAME} (${DEPOSITOR_EMAIL})`,
+      `Found user: ${DEPOSITOR_EMAIL} (ID: ${DEPOSITOR_ID})`,
     ),
   ).toBeInTheDocument()
 
@@ -160,7 +156,7 @@ test("shows error alert when save fails", async () => {
   )
 
   await screen.findByText(
-    `${DEPOSITOR_FIRST_NAME} ${DEPOSITOR_LAST_NAME} (${DEPOSITOR_EMAIL})`,
+    `Found user: ${DEPOSITOR_EMAIL} (ID: ${DEPOSITOR_ID})`,
   )
 
   await user.click(screen.getByRole("button", { name: /^save$/i }))
