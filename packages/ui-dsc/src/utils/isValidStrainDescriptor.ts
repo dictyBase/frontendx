@@ -1,5 +1,5 @@
 import { constant, pipe } from "fp-ts/function"
-import { and as Pand, not as Pnot, or as Por } from "fp-ts/Predicate"
+import { and, not, or } from "fp-ts/Predicate"
 import { trim as Strim } from "fp-ts/string"
 import { every as Aevery, reduce as Areduce } from "fp-ts/Array"
 import { MonoidAll as BMonoidAll, match as Bmatch } from "fp-ts/boolean"
@@ -94,7 +94,7 @@ type SplitState = {
  * @returns Normalized string with `<sup>` tags converted, or `""` if malformed HTML tags exist.
  */
 const normalizeSuperscriptTags = MOmatch<string, string>("", [
-  matchCase(Pnot(hasAngleBracket), (input) => input),
+  matchCase(not(hasAngleBracket), (input) => input),
   matchCase(hasAngleBracket, (input) => {
     const stripped = input.replaceAll(/<sup>(-|[\dA-Za-z]+)<\/sup>/g, "$1")
     return pipe(
@@ -157,7 +157,7 @@ const stepDelimiterState = (
  */
 const hasBalancedDelimiters = MOmatch<string, boolean>(false, [
   matchConst(hasEmptyDelimiterPair, false),
-  matchCase(Pnot(hasEmptyDelimiterPair), (input) => {
+  matchCase(not(hasEmptyDelimiterPair), (input) => {
     const finalState = pipe(
       [...input],
       Areduce(
@@ -225,7 +225,7 @@ const splitTopLevel =
  */
 const isValidBracketContent = pipe(
   (content: string) => SPECIAL_BRACKET_ANNOTATIONS.has(content),
-  Por(isPromoterIdentifier),
+  or(isPromoterIdentifier),
 )
 
 /**
@@ -291,11 +291,11 @@ const isValidFusionSegment = (
 ): boolean =>
   pipe(
     segment,
-    OfromPredicate(Pand(hasValidBracketsInSegment)(isNonEmpty)),
+    OfromPredicate(and(hasValidBracketsInSegment)(isNonEmpty)),
     Omap(
       MOmatch<string, boolean>(false, [
         matchConst(isPureBracketSegment, isFusionPart),
-        matchCase(Pnot(isPureBracketSegment), (validSegment) =>
+        matchCase(not(isPureBracketSegment), (validSegment) =>
           pipe(
             SEGMENT_PATTERN.exec(validSegment),
             OfromNullable,
@@ -333,7 +333,7 @@ const isValidCompoundComponent = (component: string): boolean =>
   )
 
 const isTrimmedAndNonEmpty = (descriptor: string): boolean =>
-  pipe(descriptor, Strim, Pand(stringEq(descriptor))(isNonEmpty))
+  pipe(descriptor, Strim, and(stringEq(descriptor))(isNonEmpty))
 
 /**
  * Checks whether a strain descriptor string conforms to the dictyBase
@@ -348,9 +348,9 @@ const isValidStrainDescriptor = (descriptor: string): boolean =>
     OfromPredicate(isTrimmedAndNonEmpty),
     Omap(normalizeSuperscriptTags),
     Omap(
-      Pand((normalized: string) =>
+      and((normalized: string) =>
         pipe(normalized, splitTopLevel("/"), Aevery(isValidCompoundComponent)),
-      )(Pand(hasBalancedDelimiters)(isNonEmpty)),
+      )(and(hasBalancedDelimiters)(isNonEmpty)),
     ),
     OgetOrElse(constant(false)),
   )

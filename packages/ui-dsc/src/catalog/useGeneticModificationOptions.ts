@@ -1,5 +1,10 @@
 import { identity, pipe } from "fp-ts/function"
-import { not as Pnot } from "fp-ts/Predicate"
+import {
+  and,
+  contramap as Pcontramap,
+  not,
+  type Predicate,
+} from "fp-ts/Predicate"
 import { isEmpty as SisEmpty, Ord as SOrd } from "fp-ts/string"
 import {
   filter as Afilter,
@@ -26,13 +31,14 @@ import {
   map as TEmap,
 } from "fp-ts/TaskEither"
 import { match as Ematch } from "fp-ts/Either"
-import { notEqualString } from "@dictybase/fp-ts-loom/predicate/ord"
+import { notEqualString, stringEq } from "@dictybase/fp-ts-loom/predicate/ord"
 import { runTask } from "@dictybase/fp-ts-loom/run"
 
 const GENETIC_MODIFICATION_JSON_URL =
   "https://raw.githubusercontent.com/dictyBase/migration-data/master/obograph-json/dicty_genetic_modification.json"
 
 const ROOT_GENETIC_MODIFICATION_LABEL = "genetic modification"
+const CLASS_NODE_TYPE = "CLASS"
 
 type OboGraphNode = {
   id?: string
@@ -53,17 +59,43 @@ type TrackedPromise<T> = Promise<T> & {
   value?: T
 }
 
-const isNotRootLabel = notEqualString(ROOT_GENETIC_MODIFICATION_LABEL)
-const isNonEmptyLabel = Pnot(SisEmpty)
+const isNotRootLabel: Predicate<string> = notEqualString(
+  ROOT_GENETIC_MODIFICATION_LABEL,
+)
+const isNonEmptyLabel: Predicate<string> = not(SisEmpty)
+const isUsableNodeLabel: Predicate<string> = pipe(
+  isNonEmptyLabel,
+  and(isNotRootLabel),
+)
 
-const isGeneticModificationClassNode = (node: OboGraphNode): boolean =>
-  node.type === "CLASS" &&
+const getNodeType = (node: OboGraphNode): string =>
+  pipe(
+    node.type,
+    OfromNullable,
+    OgetOrElse(() => ""),
+  )
+
+const getNodeLabel = (node: OboGraphNode): string =>
   pipe(
     node.lbl,
     OfromNullable,
-    Omap(isNotRootLabel),
-    OgetOrElse(() => false),
+    OgetOrElse(() => ""),
   )
+
+const isClassNode: Predicate<OboGraphNode> = pipe(
+  stringEq(CLASS_NODE_TYPE),
+  Pcontramap(getNodeType),
+)
+
+const hasUsableNodeLabel: Predicate<OboGraphNode> = pipe(
+  isUsableNodeLabel,
+  Pcontramap(getNodeLabel),
+)
+
+const isGeneticModificationClassNode: Predicate<OboGraphNode> = pipe(
+  isClassNode,
+  and(hasUsableNodeLabel),
+)
 
 /**
  * Extracts and alphabetically sorts the genetic modification class labels
@@ -86,7 +118,7 @@ const extractGeneticModificationOptions = (
         pipe(
           node.lbl,
           OfromNullable,
-          OflatMap(OfromPredicate(isNonEmptyLabel)),
+          OflatMap(OfromPredicate(isUsableNodeLabel)),
         ),
       ),
     ),

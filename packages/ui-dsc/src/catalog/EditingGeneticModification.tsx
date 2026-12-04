@@ -8,8 +8,13 @@ import {
   type SyntheticEvent,
   type ReactNode,
 } from "react"
-import { pipe } from "fp-ts/function"
-import { and as Pand } from "fp-ts/Predicate"
+import { identity, pipe } from "fp-ts/function"
+import {
+  and,
+  contramap as Pcontramap,
+  not,
+  type Predicate,
+} from "fp-ts/Predicate"
 import { isEmpty as SisEmpty, trim as Strim } from "fp-ts/string"
 import { match as Bmatch } from "fp-ts/boolean"
 import { match as TEmatch } from "fp-ts/TaskEither"
@@ -40,6 +45,28 @@ import {
 } from "./useAuthorizedUpdateStrain"
 import { preloadGeneticModificationOptions } from "./useGeneticModificationOptions"
 import { StrainEditErrorAlert } from "./StrainEditErrorAlert"
+
+type SaveEligibilityState = {
+  selection: string
+  pending: boolean
+}
+
+const isFalse: Predicate<boolean> = not(identity)
+
+const isNotPending: Predicate<SaveEligibilityState> = pipe(
+  isFalse,
+  Pcontramap(({ pending }: SaveEligibilityState) => pending),
+)
+
+const buildCanSavePredicate = (
+  initialValue: string,
+): Predicate<SaveEligibilityState> =>
+  pipe(
+    minStringLength(1),
+    and(notEqualString(initialValue)),
+    Pcontramap(({ selection }: SaveEligibilityState) => selection),
+    and(isNotPending),
+  )
 
 type EditingGeneticModificationProperties = {
   /** Strain ID */
@@ -89,10 +116,12 @@ const EditingGeneticModification = ({
   )
 
   const trimmedSelection = pipe(selectedValue, Strim)
-  const isChangedAndNonEmpty = pipe(
-    minStringLength(1),
-    Pand(notEqualString(initialValue)),
-  )
+  const canSave = buildCanSavePredicate(initialValue)
+  const isSaveDisabled = pipe(canSave, not)
+  const saveState: SaveEligibilityState = {
+    selection: trimmedSelection,
+    pending: isPending,
+  }
 
   const handleAutocompleteChange = (
     _: SyntheticEvent,
@@ -115,7 +144,7 @@ const EditingGeneticModification = ({
         submitAction(trimmedSelection)
       })
     },
-    when(() => isChangedAndNonEmpty(trimmedSelection) && !isPending),
+    when(() => canSave(saveState)),
   )
 
   const handleCancel = () => {
@@ -134,8 +163,6 @@ const EditingGeneticModification = ({
     ),
     OorElse((): Option<UpdateStrainError> => none),
   )
-
-  const isSaveDisabled = !isChangedAndNonEmpty(trimmedSelection) || isPending
 
   return (
     <>
@@ -174,7 +201,7 @@ const EditingGeneticModification = ({
             variant="contained"
             color="primary"
             onClick={handleSave}
-            disabled={isSaveDisabled}>
+            disabled={isSaveDisabled(saveState)}>
             Save
           </Button>
           <Button variant="contained" color="inherit" onClick={handleCancel}>
