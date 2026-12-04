@@ -133,7 +133,7 @@ import {
 } from "fp-ts/string"
 
 // Predicate
-import { not as Pnot, and as Pand, or as Por, contramap as Pcontramap, type Predicate } from "fp-ts/Predicate"
+import { not, and, or, contramap as Pcontramap, type Predicate } from "fp-ts/Predicate"
 ```
 
 ### `@dictybase/fp-ts-loom` Imports
@@ -588,7 +588,7 @@ const formatPubSummary = concatFields<Publication>(Space)([
 
 ```ts
 import { pipe } from "fp-ts/function"
-import { and as Pand } from "fp-ts/Predicate"
+import { and } from "fp-ts/Predicate"
 import {
   intBetween,
   intBetweenInclusive,
@@ -615,7 +615,7 @@ const hasDigit = containsMatch(/\d/)
 // Combined string validation predicate
 const isValidSearchQuery = pipe(
   stringLengthBetween(3, 100),
-  Pand(notEqualString("all")),
+  and(notEqualString("all")),
 )
 ```
 
