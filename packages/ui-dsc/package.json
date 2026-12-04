@@ -10,6 +10,7 @@
     "@apollo/client": "3.x",
     "@dictybase/dicty-image-mui5": "*",
     "@dictybase/editor": "*",
+    "@dictybase/fp-ts-loom": "*",
     "@dictybase/ui-common": "*",
     "@dictybase/ui-frontpage": "*",
     "@emotion/react": "^11.11.1",
