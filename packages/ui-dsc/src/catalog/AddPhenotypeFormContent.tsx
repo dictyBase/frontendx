@@ -1,6 +1,6 @@
 import { Grid, GridSize } from "@mui/material"
 import { PhenotypeLeftPanel } from "./PhenotypeLeftPanel"
-import { PhenotypeReferencePanel } from "./PhenotypeReferencePanel"
+import { PublicationReferencePanel } from "./PublicationReferencePanel"
 
 const gridItemSizingLeft: { [key: string]: GridSize } = {
   xs: 5,
@@ -24,7 +24,7 @@ const AddPhenotypeFormContent = () => (
       <PhenotypeLeftPanel />
     </Grid>
     <Grid sx={{ width: "20rem" }} {...gridItemSizingRight} item>
-      <PhenotypeReferencePanel />
+      <PublicationReferencePanel />
     </Grid>
   </Grid>
 )

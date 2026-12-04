@@ -2,7 +2,13 @@ import { Grid } from "@mui/material"
 import { PhenotypeReferenceField } from "./PhenotypeReferenceField"
 import { PhenotypeReferenceDetails } from "./PhenotypeReferenceDetails"
 
-const PhenotypeReferencePanel = () => (
+/**
+ * PublicationReferencePanel renders the publication ID input field and live
+ * publication search details preview.
+ *
+ * @returns The rendered PublicationReferencePanel component.
+ */
+const PublicationReferencePanel = () => (
   <Grid container direction="column" spacing={2}>
     <Grid item>
       <PhenotypeReferenceField />
@@ -13,4 +19,4 @@ const PhenotypeReferencePanel = () => (
   </Grid>
 )
 
-export { PhenotypeReferencePanel }
+export { PublicationReferencePanel }
