@@ -42,6 +42,8 @@ import { AuthorizedEmptyParentalStrain } from "./AuthorizedEmptyParentalStrain"
 import { EditableParentalStrain } from "./EditableParentalStrain"
 import { AuthorizedEmptyDepositor } from "./AuthorizedEmptyDepositor"
 import { EditableDepositor } from "./EditableDepositor"
+import { AuthorizedGeneticModification } from "./AuthorizedGeneticModification"
+import { AuthorizedEmptyGeneticModification } from "./AuthorizedEmptyGeneticModification"
 import { StrainTextEditableField } from "./EditingStrainText"
 import { getDepositorName } from "../utils/getDepositorName"
 import { hasUsableName } from "../utils/hasUsableName"
@@ -120,6 +122,30 @@ const renderEditableListRow = (
           getItemHref={getItemHref}
         />
       ),
+    ),
+  )
+
+/**
+ * Renders the Genetic Modification row with read-mode text and a constrained
+ * selector populated by preloaded OBO Graph options.
+ *
+ * @param strainId - Strain ID.
+ * @param geneticModification - Current genetic modification value.
+ * @returns The rendered Genetic Modification control.
+ */
+const renderEditableGeneticModificationRow = (
+  strainId: string,
+  geneticModification: NonNullable<
+    StrainQuery["strain"]
+  >["genetic_modification"],
+) =>
+  pipe(
+    geneticModification,
+    OfromNullable,
+    OflatMap(OfromPredicate(not(SisEmpty))),
+    Omatch(
+      () => <AuthorizedEmptyGeneticModification id={strainId} />,
+      (value) => <AuthorizedGeneticModification id={strainId} value={value} />,
     ),
   )
 
@@ -302,9 +328,8 @@ const strainRowsGenerator = (
   {
     id: 5,
     title: "Genetic Modification",
-    content: renderEditableTextRow(
+    content: renderEditableGeneticModificationRow(
       data.id,
-      "genetic_modification",
       data.genetic_modification,
     ),
   },
