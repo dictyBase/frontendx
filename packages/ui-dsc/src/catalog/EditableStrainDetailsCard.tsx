@@ -42,8 +42,12 @@ import { AuthorizedEmptyParentalStrain } from "./AuthorizedEmptyParentalStrain"
 import { EditableParentalStrain } from "./EditableParentalStrain"
 import { AuthorizedEmptyDepositor } from "./AuthorizedEmptyDepositor"
 import { EditableDepositor } from "./EditableDepositor"
-import { AuthorizedGeneticModification } from "./AuthorizedGeneticModification"
-import { AuthorizedEmptyGeneticModification } from "./AuthorizedEmptyGeneticModification"
+import { AuthorizedOntologyField } from "./AuthorizedOntologyField"
+import { AuthorizedEmptyOntologyField } from "./AuthorizedEmptyOntologyField"
+import { EditableStrainCharacteristics } from "./EditableStrainCharacteristics"
+import { AuthorizedEmptyStrainCharacteristics } from "./AuthorizedEmptyStrainCharacteristics"
+import { type StrainOntologyScalarField } from "./EditingOntologyField"
+import { OntologyFile } from "./useOntologyOptions"
 import { StrainTextEditableField } from "./EditingStrainText"
 import { getDepositorName } from "../utils/getDepositorName"
 import { hasUsableName } from "../utils/hasUsableName"
@@ -126,26 +130,75 @@ const renderEditableListRow = (
   )
 
 /**
- * Renders the Genetic Modification row with read-mode text and a constrained
- * selector populated by preloaded OBO Graph options.
+ * Renders the Strain Characteristics row with sorted deletable chips and a
+ * constrained Autocomplete selector populated by preloaded OBO Graph options.
  *
  * @param strainId - Strain ID.
- * @param geneticModification - Current genetic modification value.
- * @returns The rendered Genetic Modification control.
+ * @param characteristics - Current characteristics array.
+ * @returns The rendered Strain Characteristics control.
  */
-const renderEditableGeneticModificationRow = (
+const renderEditableCharacteristicsRow = (
   strainId: string,
-  geneticModification: NonNullable<
-    StrainQuery["strain"]
-  >["genetic_modification"],
+  characteristics: NonNullable<StrainQuery["strain"]>["characteristics"],
 ) =>
   pipe(
-    geneticModification,
+    characteristics,
+    OfromNullable,
+    Omap(Afilter(not(SisEmpty))),
+    Omap(Asort(SOrd)),
+    OgetOrElse((): Array<string> => []),
+    Amatch(
+      () => <AuthorizedEmptyStrainCharacteristics id={strainId} />,
+      (sortedCharacteristics) => (
+        <EditableStrainCharacteristics
+          id={strainId}
+          characteristics={sortedCharacteristics}
+        />
+      ),
+    ),
+  )
+
+/**
+ * Renders a scalar ontology row (`genetic_modification` or `mutagenesis_method`)
+ * with read-mode text and a constrained Autocomplete selector populated by
+ * preloaded OBO Graph options.
+ *
+ * @param strainId - Strain ID.
+ * @param field - Scalar ontology field key.
+ * @param label - Display label for the Autocomplete input.
+ * @param ontologyFile - OBO Graph JSON filename.
+ * @param currentValue - Current string value of the field.
+ * @returns The rendered ontology field control.
+ */
+const renderEditableOntologyRow = (
+  strainId: string,
+  field: StrainOntologyScalarField,
+  label: string,
+  ontologyFile: OntologyFile,
+  currentValue: string | null | undefined,
+) =>
+  pipe(
+    currentValue,
     OfromNullable,
     OflatMap(OfromPredicate(not(SisEmpty))),
     Omatch(
-      () => <AuthorizedEmptyGeneticModification id={strainId} />,
-      (value) => <AuthorizedGeneticModification id={strainId} value={value} />,
+      () => (
+        <AuthorizedEmptyOntologyField
+          id={strainId}
+          field={field}
+          label={label}
+          ontologyFile={ontologyFile}
+        />
+      ),
+      (value) => (
+        <AuthorizedOntologyField
+          id={strainId}
+          field={field}
+          label={label}
+          ontologyFile={ontologyFile}
+          value={value}
+        />
+      ),
     ),
   )
 
@@ -318,27 +371,27 @@ const strainRowsGenerator = (
   {
     id: 4,
     title: "Strain Characteristics",
-    content: renderEditableListRow(
-      data.id,
-      "characteristics",
-      data.characteristics,
-      true,
-    ),
+    content: renderEditableCharacteristicsRow(data.id, data.characteristics),
   },
   {
     id: 5,
     title: "Genetic Modification",
-    content: renderEditableGeneticModificationRow(
+    content: renderEditableOntologyRow(
       data.id,
+      "genetic_modification",
+      "Genetic Modification",
+      OntologyFile.GENETIC_MODIFICATION,
       data.genetic_modification,
     ),
   },
   {
     id: 6,
     title: "Mutagenesis Method",
-    content: renderEditableTextRow(
+    content: renderEditableOntologyRow(
       data.id,
       "mutagenesis_method",
+      "Mutagenesis Method",
+      OntologyFile.MUTAGENESIS_METHOD,
       data.mutagenesis_method,
     ),
   },

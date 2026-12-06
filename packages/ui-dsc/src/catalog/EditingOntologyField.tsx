@@ -43,8 +43,9 @@ import {
   useAuthorizedUpdateStrain,
   type UpdateStrainError,
 } from "./useAuthorizedUpdateStrain"
-import { preloadGeneticModificationOptions } from "./useGeneticModificationOptions"
 import { StrainEditErrorAlert } from "./StrainEditErrorAlert"
+
+type StrainOntologyScalarField = "genetic_modification" | "mutagenesis_method"
 
 type SaveEligibilityState = {
   selection: string
@@ -68,31 +69,37 @@ const buildCanSavePredicate = (
     and(isNotPending),
   )
 
-type EditingGeneticModificationProperties = {
+type EditingOntologyFieldProperties = {
   /** Strain ID */
   id: string
-  /** Initial genetic modification value */
+  /** Strain scalar ontology field to update */
+  field: StrainOntologyScalarField
+  /** Display label for the Autocomplete input */
+  label: string
+  /** Initial field value */
   initialValue: string
-  /** Cached Promise of genetic modification options read via React 19 `use()` */
-  optionsPromise?: Promise<Array<string>>
+  /** Cached Promise of ontology options read via React 19 `use()` */
+  optionsPromise: Promise<Array<string>>
   /** State setter to exit editing/creating mode */
   setIsEditing: Dispatch<SetStateAction<boolean>>
 }
 
 /**
- * Inline selector for the Genetic Modification field that reads preloaded
- * options with React 19's `use(promise)` and manages save actions with
- * `useActionState` and `useTransition`.
+ * Generalized inline Autocomplete selector for a single-value ontology strain field
+ * (`genetic_modification` or `mutagenesis_method`) that reads preloaded options
+ * with React 19's `use(promise)` and manages save actions with `useActionState`.
  *
- * @param properties - Strain ID, initial value, options promise, and state setter.
- * @returns The rendered EditingGeneticModification component.
+ * @param properties - Strain ID, field key, input label, initial value, options promise, and state setter.
+ * @returns The rendered EditingOntologyField component.
  */
-const EditingGeneticModification = ({
+const EditingOntologyField = ({
   id,
+  field,
+  label,
   initialValue,
-  optionsPromise = preloadGeneticModificationOptions(),
+  optionsPromise,
   setIsEditing,
-}: EditingGeneticModificationProperties) => {
+}: EditingOntologyFieldProperties) => {
   const options = use(optionsPromise)
   const [selectedValue, setSelectedValue] = useState(initialValue)
   const [dismissedError, setDismissedError] = useState(false)
@@ -102,7 +109,7 @@ const EditingGeneticModification = ({
   const [actionError, submitAction, isPending] = useActionState(
     async (_previousError: Option<UpdateStrainError>, value: string) =>
       pipe(
-        update(id, { genetic_modification: value }),
+        update(id, { [field]: value }),
         TEmatch(
           (errorValue): Option<UpdateStrainError> => some(errorValue),
           (): Option<UpdateStrainError> => {
@@ -184,7 +191,7 @@ const EditingGeneticModification = ({
             <TextField
               {...parameters}
               size="small"
-              label="Genetic Modification"
+              label={label}
               variant="outlined"
             />
           )}
@@ -226,4 +233,8 @@ const EditingGeneticModification = ({
   )
 }
 
-export { EditingGeneticModification, type EditingGeneticModificationProperties }
+export {
+  EditingOntologyField,
+  type EditingOntologyFieldProperties,
+  type StrainOntologyScalarField,
+}
