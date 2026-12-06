@@ -9,6 +9,7 @@ interface ImportMetaEnv {
   VITE_APP_GENE_PAGE_URL: string
   VITE_APP_DICTY_ALT_URL: string
   VITE_STOCKS_COUNTS_URL: string
+  VITE_APP_ONTOLOGY_URL: string
 }
 
 interface ImportMeta {
