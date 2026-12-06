@@ -42,7 +42,7 @@ import { useComprehensiveSearch } from "../features/NewHome/useComprehensiveSear
 import { SearchDropdown } from "../features/NewHome/SearchDropdown"
 import { MIN_CHARS } from "../features/NewHome/types"
 import { DscNavbarMenu } from "./DscNavbarMenu"
-import DictyLogo from "../assets/logo.svg"
+import DictyHolidayLogo from "../assets/dictybase-08-holly-and-lights.png"
 
 /**
  * Routes that already provide their own full-page search experience.
@@ -89,54 +89,6 @@ const createAuthNavbarItems = (
   stockCenterUrl: string,
 ) => ({
   data: [
-    // {
-    //   label: "Genomes",
-    //   sections: [
-    //     [
-    //       {
-    //         category: some("GENOMES"),
-    //         links: [
-    //           {
-    //             label: "Dictyostelium discoideum AX4",
-    //             href: "/",
-    //           },
-    //           {
-    //             label: "Dictyostelium purpureum AX1",
-    //             href: "http://genomes.dictybase.org/purpureum",
-    //           },
-    //           {
-    //             label: "Dictyostelium fasciculatum SH3",
-    //             href: "http://genomes.dictybase.org/fasciculatum",
-    //           },
-    //           {
-    //             label: "Polysphondylium pallidum PN500",
-    //             href: "http://genomes.dictybase.org/pallidum",
-    //           },
-    //         ],
-    //       },
-    //     ],
-    //   ],
-    // },
-    // {
-    //   label: "Tools",
-    //   sections: [
-    //     [
-    //       {
-    //         category: some("TOOLS"),
-    //         links: [
-    //           {
-    //             label: "Genome Browser",
-    //             href: "http://dictybase.org/tools/jbrowse/?data=data/jbrowse/discoideum&loc=6:1..50011&tracks=reference,gene,transcript",
-    //           },
-    //           {
-    //             label: "Dashboard",
-    //             href: "/dictyaccess",
-    //           },
-    //         ],
-    //       },
-    //     ],
-    //   ],
-    // },
     {
       label: "Explore",
       sections: [
@@ -524,16 +476,16 @@ const DscNavbar = () => {
             }}>
             <Box
               aria-label="logo"
-              sx={(theme) => ({
+              sx={{
                 width: 120,
                 height: 60,
-                backgroundColor: theme.palette.primary.contrastText,
-                maskImage: `url(${DictyLogo})`,
-                maskSize: "contain",
-                maskRepeat: "no-repeat",
-                maskPosition: "center",
-              })}
-            />
+              }}>
+              <img
+                alt=""
+                src={DictyHolidayLogo}
+                style={{ objectFit: "contain", height: "100%", width: "100%" }}
+              />
+            </Box>
           </Button>
 
           <Divider
