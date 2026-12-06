@@ -3,7 +3,7 @@ import { vi, test, expect, beforeEach } from "vitest"
 import { render, screen } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
 import { right as TEright, left as TEleft } from "fp-ts/TaskEither"
-import { EditingGeneticModification } from "../catalog/EditingGeneticModification"
+import { EditingOntologyField } from "../catalog/EditingOntologyField"
 import { StrainUpdateErrorType } from "../catalog/useAuthorizedUpdateStrain"
 
 const TEST_ID = "DBS0236123"
@@ -47,8 +47,10 @@ test("renders Autocomplete with initial value and disabled Save button", () => {
 
   render(
     <Suspense fallback={<div>Loading...</div>}>
-      <EditingGeneticModification
+      <EditingOntologyField
         id={TEST_ID}
+        field="genetic_modification"
+        label="Genetic Modification"
         initialValue={INITIAL_VALUE}
         optionsPromise={createResolvedOptionsPromise()}
         setIsEditing={mockSetIsEditing}
@@ -61,15 +63,17 @@ test("renders Autocomplete with initial value and disabled Save button", () => {
   expect(screen.getByRole("button", { name: /cancel/i })).toBeInTheDocument()
 })
 
-test("selects an option from preloaded options and saves genetic modification", async () => {
+test("selects an option from preloaded options and saves ontology field", async () => {
   const user = userEvent.setup()
   mockUpdate.mockReturnValue(TEright({}))
   const mockSetIsEditing = vi.fn()
 
   render(
     <Suspense fallback={<div>Loading...</div>}>
-      <EditingGeneticModification
+      <EditingOntologyField
         id={TEST_ID}
+        field="mutagenesis_method"
+        label="Mutagenesis Method"
         initialValue={INITIAL_VALUE}
         optionsPromise={createResolvedOptionsPromise()}
         setIsEditing={mockSetIsEditing}
@@ -85,7 +89,7 @@ test("selects an option from preloaded options and saves genetic modification", 
   await user.click(saveButton)
 
   expect(mockUpdate).toHaveBeenCalledWith(TEST_ID, {
-    genetic_modification: UPDATED_VALUE,
+    mutagenesis_method: UPDATED_VALUE,
   })
   expect(mockSetIsEditing).toHaveBeenCalledWith(false)
 })
@@ -103,8 +107,10 @@ test("shows error alert when save fails", async () => {
 
   render(
     <Suspense fallback={<div>Loading...</div>}>
-      <EditingGeneticModification
+      <EditingOntologyField
         id={TEST_ID}
+        field="genetic_modification"
+        label="Genetic Modification"
         initialValue=""
         optionsPromise={createResolvedOptionsPromise()}
         setIsEditing={mockSetIsEditing}
@@ -127,8 +133,10 @@ test("exits editing mode without calling update when Cancel is clicked", async (
 
   render(
     <Suspense fallback={<div>Loading...</div>}>
-      <EditingGeneticModification
+      <EditingOntologyField
         id={TEST_ID}
+        field="genetic_modification"
+        label="Genetic Modification"
         initialValue={INITIAL_VALUE}
         optionsPromise={createResolvedOptionsPromise()}
         setIsEditing={mockSetIsEditing}
