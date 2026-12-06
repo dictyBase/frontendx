@@ -2,7 +2,7 @@ import { vi, test, expect } from "vitest"
 import { render, screen } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
 import { MockedProvider } from "@apollo/client/testing"
-import { AuthorizedGeneticModification } from "../catalog/AuthorizedGeneticModification"
+import { AuthorizedOntologyField } from "../catalog/AuthorizedOntologyField"
 
 const INITIAL_VALUE = "endogenous insertion"
 
@@ -17,16 +17,28 @@ const createResolvedPromise = () => {
   return promise
 }
 
-vi.mock("../catalog/useGeneticModificationOptions", () => ({
-  preloadGeneticModificationOptions: () => createResolvedPromise(),
-}))
+vi.mock("../catalog/useOntologyOptions", async () => {
+  const actual = await vi.importActual<
+    typeof import("../catalog/useOntologyOptions")
+  >("../catalog/useOntologyOptions")
+  return {
+    ...actual,
+    preloadOntologyOptions: () => createResolvedPromise(),
+  }
+})
 
 test("renders initial value with Edit button and switches to Autocomplete on click", async () => {
   const user = userEvent.setup()
 
   render(
     <MockedProvider addTypename={false}>
-      <AuthorizedGeneticModification id="DBS0236123" value={INITIAL_VALUE} />
+      <AuthorizedOntologyField
+        id="DBS0236123"
+        field="genetic_modification"
+        label="Genetic Modification"
+        ontologyFile="dicty_genetic_modification.json"
+        value={INITIAL_VALUE}
+      />
     </MockedProvider>,
   )
 

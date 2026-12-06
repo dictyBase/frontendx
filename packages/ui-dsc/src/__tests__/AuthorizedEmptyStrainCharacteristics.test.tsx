@@ -2,10 +2,10 @@ import { vi, test, expect } from "vitest"
 import { render, screen } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
 import { MockedProvider } from "@apollo/client/testing"
-import { AuthorizedEmptyGeneticModification } from "../catalog/AuthorizedEmptyGeneticModification"
+import { AuthorizedEmptyStrainCharacteristics } from "../catalog/AuthorizedEmptyStrainCharacteristics"
 
 const createResolvedPromise = () => {
-  const options = ["endogenous insertion", "exogenous mutation"]
+  const options = ["axenic", "null mutant"]
   const promise = Promise.resolve(options) as Promise<Array<string>> & {
     status?: string
     value?: Array<string>
@@ -15,16 +15,22 @@ const createResolvedPromise = () => {
   return promise
 }
 
-vi.mock("../catalog/useGeneticModificationOptions", () => ({
-  preloadGeneticModificationOptions: () => createResolvedPromise(),
-}))
+vi.mock("../catalog/useOntologyOptions", async () => {
+  const actual = await vi.importActual<
+    typeof import("../catalog/useOntologyOptions")
+  >("../catalog/useOntologyOptions")
+  return {
+    ...actual,
+    preloadOntologyOptions: () => createResolvedPromise(),
+  }
+})
 
 test("renders Create button initially and switches to Autocomplete on click", async () => {
   const user = userEvent.setup()
 
   render(
     <MockedProvider addTypename={false}>
-      <AuthorizedEmptyGeneticModification id="DBS0236123" />
+      <AuthorizedEmptyStrainCharacteristics id="DBS0236123" />
     </MockedProvider>,
   )
 
