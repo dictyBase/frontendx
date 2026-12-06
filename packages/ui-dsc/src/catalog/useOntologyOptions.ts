@@ -28,7 +28,6 @@ import {
   match as TEmatch,
   map as TEmap,
 } from "fp-ts/TaskEither"
-import { match as Ematch } from "fp-ts/Either"
 import { stringEq } from "@dictybase/fp-ts-loom/predicate/ord"
 import { runTask } from "@dictybase/fp-ts-loom/run"
 

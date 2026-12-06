@@ -1,10 +1,4 @@
-import {
-  Suspense,
-  useEffect,
-  useState,
-  useTransition,
-  type SetStateAction,
-} from "react"
+import { useEffect, useState, type SetStateAction } from "react"
 import { pipe } from "fp-ts/function"
 import { not } from "fp-ts/Predicate"
 import { map as Amap, filter as Afilter } from "fp-ts/Array"
@@ -13,7 +7,6 @@ import { fromMount } from "@dictybase/fp-ts-loom/effect"
 import { stringEq } from "@dictybase/fp-ts-loom/predicate/ord"
 import { runIO } from "@dictybase/fp-ts-loom/run"
 import Stack from "@mui/material/Stack"
-import CircularProgress from "@mui/material/CircularProgress"
 import { useAuthorizedUpdateStrain } from "./useAuthorizedUpdateStrain"
 import { DeletableChip } from "./DeletableChip"
 import { CreatableStrainText } from "./CreatableStrainText"
@@ -33,8 +26,7 @@ type EditableStrainCharacteristicsProperties = {
 
 /**
  * Renders the strain's characteristics as deletable chips alongside a Create
- * button that transitions (via `useTransition` and `<Suspense>`) to the
- * preloaded `AddingStrainCharacteristic` Autocomplete selector.
+ * button that opens the preloaded `AddingStrainCharacteristic` Autocomplete selector.
  *
  * @param properties - Strain ID and current characteristics array.
  * @returns The rendered EditableStrainCharacteristics component.
@@ -44,7 +36,6 @@ const EditableStrainCharacteristics = ({
   characteristics,
 }: EditableStrainCharacteristicsProperties) => {
   const [isAdding, setIsAdding] = useState(false)
-  const [, startTransition] = useTransition()
   const update = useAuthorizedUpdateStrain()
   const url = getOntologyJsonUrl(OntologyFile.STRAIN_CHARACTERISTICS)
 
@@ -60,9 +51,7 @@ const EditableStrainCharacteristics = ({
   )
 
   const handleSetIsAdding = (nextValue: SetStateAction<boolean>) => {
-    startTransition(() => {
-      setIsAdding(nextValue)
-    })
+    setIsAdding(nextValue)
   }
 
   const handleDelete = (value: string) =>
@@ -98,17 +87,12 @@ const EditableStrainCharacteristics = ({
             </Stack>
           ),
           () => (
-            <Suspense
-              fallback={
-                <CircularProgress size={20} sx={{ color: "secondary.dark" }} />
-              }>
-              <AddingStrainCharacteristic
-                id={id}
-                existingCharacteristics={characteristics}
-                optionsPromise={preloadOntologyOptions(url)}
-                setIsAdding={handleSetIsAdding}
-              />
-            </Suspense>
+            <AddingStrainCharacteristic
+              id={id}
+              existingCharacteristics={characteristics}
+              optionsPromise={preloadOntologyOptions(url)}
+              setIsAdding={handleSetIsAdding}
+            />
           ),
         ),
       )}

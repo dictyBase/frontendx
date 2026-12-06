@@ -1,15 +1,8 @@
-import {
-  Suspense,
-  useEffect,
-  useState,
-  useTransition,
-  type SetStateAction,
-} from "react"
+import { useEffect, useState, type SetStateAction } from "react"
 import { pipe } from "fp-ts/function"
 import { match as Bmatch } from "fp-ts/boolean"
 import { fromMount } from "@dictybase/fp-ts-loom/effect"
 import { runIO } from "@dictybase/fp-ts-loom/run"
-import CircularProgress from "@mui/material/CircularProgress"
 import { CreatableStrainText } from "./CreatableStrainText"
 import { AddingStrainCharacteristic } from "./AddingStrainCharacteristic"
 import {
@@ -35,7 +28,6 @@ const AuthorizedEmptyStrainCharacteristics = ({
   id,
 }: AuthorizedEmptyStrainCharacteristicsProperties) => {
   const [isCreating, setIsCreating] = useState(false)
-  const [, startTransition] = useTransition()
   const url = getOntologyJsonUrl(OntologyFile.STRAIN_CHARACTERISTICS)
 
   useEffect(
@@ -50,9 +42,7 @@ const AuthorizedEmptyStrainCharacteristics = ({
   )
 
   const handleSetIsCreating = (nextValue: SetStateAction<boolean>) => {
-    startTransition(() => {
-      setIsCreating(nextValue)
-    })
+    setIsCreating(nextValue)
   }
 
   return pipe(
@@ -60,17 +50,12 @@ const AuthorizedEmptyStrainCharacteristics = ({
     Bmatch(
       () => <CreatableStrainText setIsCreating={handleSetIsCreating} />,
       () => (
-        <Suspense
-          fallback={
-            <CircularProgress size={20} sx={{ color: "secondary.dark" }} />
-          }>
-          <AddingStrainCharacteristic
-            id={id}
-            existingCharacteristics={[]}
-            optionsPromise={preloadOntologyOptions(url)}
-            setIsAdding={handleSetIsCreating}
-          />
-        </Suspense>
+        <AddingStrainCharacteristic
+          id={id}
+          existingCharacteristics={[]}
+          optionsPromise={preloadOntologyOptions(url)}
+          setIsAdding={handleSetIsCreating}
+        />
       ),
     ),
   )
