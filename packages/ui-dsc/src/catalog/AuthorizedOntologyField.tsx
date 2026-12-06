@@ -1,15 +1,8 @@
-import {
-  Suspense,
-  useEffect,
-  useState,
-  useTransition,
-  type SetStateAction,
-} from "react"
+import { useEffect, useState, type SetStateAction } from "react"
 import { pipe } from "fp-ts/function"
 import { match as Bmatch } from "fp-ts/boolean"
 import { fromMount } from "@dictybase/fp-ts-loom/effect"
 import { runIO } from "@dictybase/fp-ts-loom/run"
-import CircularProgress from "@mui/material/CircularProgress"
 import { EditableStrainText } from "./EditableStrainText"
 import {
   EditingOntologyField,
@@ -37,7 +30,7 @@ type AuthorizedOntologyFieldProperties = {
 /**
  * Toggles a populated ontology strain field (`genetic_modification` or `mutagenesis_method`)
  * between read mode and the constrained `EditingOntologyField` selector, preloading
- * the OBO Graph options non-blockingly on mount and transitioning with `useTransition` and `<Suspense>`.
+ * the OBO Graph options non-blockingly on mount.
  *
  * @param properties - Strain ID, field key, input label, ontology filename, and current value.
  * @returns The rendered AuthorizedOntologyField component.
@@ -50,7 +43,6 @@ const AuthorizedOntologyField = ({
   value,
 }: AuthorizedOntologyFieldProperties) => {
   const [isEditing, setIsEditing] = useState(false)
-  const [, startTransition] = useTransition()
   const url = getOntologyJsonUrl(ontologyFile)
 
   useEffect(
@@ -65,9 +57,7 @@ const AuthorizedOntologyField = ({
   )
 
   const handleSetIsEditing = (nextValue: SetStateAction<boolean>) => {
-    startTransition(() => {
-      setIsEditing(nextValue)
-    })
+    setIsEditing(nextValue)
   }
 
   return pipe(
@@ -77,19 +67,14 @@ const AuthorizedOntologyField = ({
         <EditableStrainText setIsEditing={handleSetIsEditing} text={value} />
       ),
       () => (
-        <Suspense
-          fallback={
-            <CircularProgress size={20} sx={{ color: "secondary.dark" }} />
-          }>
-          <EditingOntologyField
-            id={id}
-            field={field}
-            label={label}
-            initialValue={value}
-            optionsPromise={preloadOntologyOptions(url)}
-            setIsEditing={handleSetIsEditing}
-          />
-        </Suspense>
+        <EditingOntologyField
+          id={id}
+          field={field}
+          label={label}
+          initialValue={value}
+          optionsPromise={preloadOntologyOptions(url)}
+          setIsEditing={handleSetIsEditing}
+        />
       ),
     ),
   )
