@@ -2,8 +2,8 @@ import { useEffect, useState, type SetStateAction } from "react"
 import { pipe } from "fp-ts/function"
 import { not } from "fp-ts/Predicate"
 import { map as Amap, filter as Afilter } from "fp-ts/Array"
-import { match as Bmatch } from "fp-ts/boolean"
 import { fromMount } from "@dictybase/fp-ts-loom/effect"
+import { whenNode } from "@dictybase/fp-ts-loom/node"
 import { stringEq } from "@dictybase/fp-ts-loom/predicate/ord"
 import { runIO } from "@dictybase/fp-ts-loom/run"
 import Stack from "@mui/material/Stack"
@@ -25,8 +25,8 @@ type EditableStrainCharacteristicsProperties = {
 }
 
 /**
- * Renders the strain's characteristics as deletable chips alongside a Create
- * button that opens the preloaded `AddingStrainCharacteristic` Autocomplete selector.
+ * Renders the strain's characteristics as deletable chips with an inline
+ * Create button that opens the preloaded `AddingStrainCharacteristic` Autocomplete selector.
  *
  * @param properties - Strain ID and current characteristics array.
  * @returns The rendered EditableStrainCharacteristics component.
@@ -77,25 +77,18 @@ const EditableStrainCharacteristics = ({
             />
           )),
         )}
+        {whenNode(not(() => isAdding)(undefined))(() => (
+          <CreatableStrainText setIsCreating={handleSetIsAdding} />
+        ))}
       </Stack>
-      {pipe(
-        isAdding,
-        Bmatch(
-          () => (
-            <Stack direction="row" alignItems="center">
-              <CreatableStrainText setIsCreating={handleSetIsAdding} />
-            </Stack>
-          ),
-          () => (
-            <AddingStrainCharacteristic
-              id={id}
-              existingCharacteristics={characteristics}
-              optionsPromise={preloadOntologyOptions(url)}
-              setIsAdding={handleSetIsAdding}
-            />
-          ),
-        ),
-      )}
+      {whenNode(isAdding)(() => (
+        <AddingStrainCharacteristic
+          id={id}
+          existingCharacteristics={characteristics}
+          optionsPromise={preloadOntologyOptions(url)}
+          setIsAdding={handleSetIsAdding}
+        />
+      ))}
     </Stack>
   )
 }
