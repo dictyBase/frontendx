@@ -373,6 +373,19 @@ const nordicThemeOptionsV5: ThemeOptionsV5 = {
         }),
       },
     },
+    MuiListItemButton: {
+      styleOverrides: {
+        root: ({ theme }) => ({
+          "&:hover": {
+            backgroundColor: theme.palette.tertiary.light,
+          },
+          "&.Mui-selected, &.Mui-selected:hover": {
+            backgroundColor: theme.palette.primary.main,
+            color: theme.palette.primary.contrastText,
+          },
+        }),
+      },
+    },
     MuiRadio: {
       styleOverrides: {
         root: ({ theme }) => ({
