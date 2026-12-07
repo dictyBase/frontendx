@@ -1,8 +1,19 @@
-import { Dispatch, SetStateAction, ChangeEvent, useState } from "react"
-import { pipe } from "fp-ts/function"
-import { trim, isEmpty as SisEmpty } from "fp-ts/string"
+import {
+  type Dispatch,
+  type SetStateAction,
+  type ChangeEvent,
+  type ReactNode,
+  useState,
+} from "react"
+import { identity, pipe } from "fp-ts/function"
+import {
+  and,
+  contramap as Pcontramap,
+  not,
+  type Predicate,
+} from "fp-ts/Predicate"
+import { trim as Strim } from "fp-ts/string"
 import { map as Amap, match as Amatch } from "fp-ts/Array"
-import { match as Bmatch } from "fp-ts/boolean"
 import {
   flatMap as TEflatMap,
   of as TEof,
@@ -11,15 +22,22 @@ import {
 } from "fp-ts/TaskEither"
 import { of as IOof } from "fp-ts/IO"
 import {
-  Option,
+  type Option,
   none,
   some,
-  isNone,
   fromNullable as OfromNullable,
   getOrElse as OgetOrElse,
   map as Omap,
   match as Omatch,
 } from "fp-ts/Option"
+import { fromOptionNode, whenNode } from "@dictybase/fp-ts-loom/node"
+import { when } from "@dictybase/fp-ts-loom/handler"
+import {
+  minStringLength,
+  notEqualString,
+  stringEq,
+} from "@dictybase/fp-ts-loom/predicate/ord"
+import { runTask } from "@dictybase/fp-ts-loom/run"
 import { match, P } from "ts-pattern"
 import { blue, green, red, yellow } from "@mui/material/colors"
 import Container from "@mui/material/Container"
@@ -36,16 +54,15 @@ import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline"
 import SearchIcon from "@mui/icons-material/Search"
 import {
   StockEntityType,
-  StockSearchResult,
+  type StockSearchResult,
   useSearchStocksLazyQuery,
 } from "dicty-graphql-schema"
 import {
   useAuthorizedUpdateStrain,
-  UpdateStrainError,
+  type UpdateStrainError,
 } from "./useAuthorizedUpdateStrain"
 import { StrainEditErrorAlert } from "./StrainEditErrorAlert"
-
-const SEARCH_LIMIT = 10
+import { formatFormattedString } from "../utils/formatFormattedString"
 
 type ParentStrainSummary = {
   id: string
@@ -55,6 +72,35 @@ type ParentStrainSummary = {
 type SelectedStrain = {
   id: string
   label: string
+}
+
+type SaveEligibilityState = {
+  selected: Option<SelectedStrain>
+  saving: boolean
+}
+
+const isFalse: Predicate<boolean> = not(identity)
+const isNonEmptyQuery: Predicate<string> = minStringLength(1)
+const isQueryEmptyPredicate: Predicate<string> = not(isNonEmptyQuery)
+
+const isNotSaving: Predicate<SaveEligibilityState> = pipe(
+  isFalse,
+  Pcontramap(({ saving }: SaveEligibilityState) => saving),
+)
+
+const buildCanSaveParentPredicate = (
+  currentParentId: string,
+): Predicate<SaveEligibilityState> => {
+  const isDifferentFromCurrent = notEqualString(currentParentId)
+  const hasValidSelectedStrain: Predicate<SaveEligibilityState> = ({
+    selected,
+  }) =>
+    pipe(
+      selected,
+      Omap(({ id }) => isDifferentFromCurrent(id)),
+      OgetOrElse(() => false),
+    )
+  return pipe(hasValidSelectedStrain, and(isNotSaving))
 }
 
 type ParentalStrainFormProperties = {
@@ -67,8 +113,9 @@ type ParentalStrainFormProperties = {
 }
 
 /**
- * Dialog form that uses `useSearchStocksLazyQuery` to search for and select a
- * parental strain, then updates the strain record via `useAuthorizedUpdateStrain`.
+ * Dialog form that uses the `searchStocks` query (`useSearchStocksQuery`) to
+ * search for a parental strain, displays each matching strain's Strain Descriptor
+ * and ID, and updates the strain record via `useAuthorizedUpdateStrain`.
  *
  * @param properties - Strain ID, optional current parent, and dialog state setter.
  * @returns The rendered ParentalStrainForm component.
@@ -87,6 +134,9 @@ const ParentalStrainForm = ({
   const [searchStocks, searchResult] = useSearchStocksLazyQuery()
   const update = useAuthorizedUpdateStrain()
 
+  const trimmedQuery = pipe(searchQuery, Strim)
+  const isQueryEmpty = isQueryEmptyPredicate(trimmedQuery)
+
   const currentParentId = pipe(
     currentParent,
     OfromNullable,
@@ -94,20 +144,27 @@ const ParentalStrainForm = ({
     OgetOrElse(() => ""),
   )
 
+  const canSave = buildCanSaveParentPredicate(currentParentId)
+  const isSaveDisabled = pipe(canSave, not)
+  const saveState: SaveEligibilityState = {
+    selected: selectedStrain,
+    saving,
+  }
+
+  const triggerSearch = pipe((query: string) => {
+    searchStocks({
+      variables: {
+        query,
+        entity: StockEntityType.Strain,
+      },
+    })
+  }, when(isNonEmptyQuery))
+
   const handleSearchChange = ({
     currentTarget: { value },
   }: ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(value)
-    const trimmed = pipe(value, trim)
-    if (!SisEmpty(trimmed)) {
-      searchStocks({
-        variables: {
-          query: trimmed,
-          entity: StockEntityType.Strain,
-          limit: SEARCH_LIMIT,
-        },
-      })
-    }
+    triggerSearch(pipe(value, Strim))
   }
 
   const handleSelectStrain = (strain: StockSearchResult) => {
@@ -119,33 +176,36 @@ const ParentalStrainForm = ({
     )
   }
 
-  const handleSave = () => {
-    pipe(
-      selectedStrain,
-      Omatch(
-        () => {},
-        (chosen) => {
-          if (chosen.id === currentParentId) return
-          pipe(
-            chosen.id,
-            TEof,
-            tapIO(() => IOof(setSaving(true))),
-            TEflatMap((parentId) => update(id, { parent: parentId })),
-            TEmatch(
-              (errorValue) => {
-                setSaveError(some(errorValue))
-                setSaving(false)
-              },
-              () => {
-                setSaving(false)
-                setOpen(false)
-              },
-            ),
-          )()
-        },
-      ),
-    )
-  }
+  const handleSave = pipe(
+    () => {
+      pipe(
+        selectedStrain,
+        Omatch(
+          () => {},
+          (chosen) => {
+            pipe(
+              chosen.id,
+              TEof,
+              tapIO(() => IOof(setSaving(true))),
+              TEflatMap((parentId) => update(id, { parent: parentId })),
+              TEmatch(
+                (errorValue) => {
+                  setSaveError(some(errorValue))
+                  setSaving(false)
+                },
+                () => {
+                  setSaving(false)
+                  setOpen(false)
+                },
+              ),
+              runTask,
+            )
+          },
+        ),
+      )
+    },
+    when(() => canSave(saveState)),
+  )
 
   const handleCancel = () => {
     setOpen(false)
@@ -154,18 +214,6 @@ const ParentalStrainForm = ({
   const handleCloseSnackbar = () => {
     setSaveError(none)
   }
-
-  const trimmedQuery = pipe(searchQuery, trim)
-  const isQueryEmpty = SisEmpty(trimmedQuery)
-
-  const isSaveDisabled = pipe(
-    selectedStrain,
-    Omatch(
-      () => true,
-      (chosen) =>
-        chosen.id === currentParentId || saving || isNone(selectedStrain),
-    ),
-  )
 
   const searchStatusContent = match({
     isQueryEmpty,
@@ -256,10 +304,13 @@ const ParentalStrainForm = ({
                 Amap((strain) => {
                   const isSelected = pipe(
                     selectedStrain,
-                    Omatch(
-                      () => false,
-                      (chosen) => chosen.id === strain.id,
+                    Omap(
+                      pipe(
+                        stringEq(strain.id),
+                        Pcontramap((chosen: SelectedStrain) => chosen.id),
+                      ),
                     ),
+                    OgetOrElse(() => false),
                   )
                   return (
                     <ListItemButton
@@ -267,8 +318,8 @@ const ParentalStrainForm = ({
                       selected={isSelected}
                       onClick={() => handleSelectStrain(strain)}>
                       <ListItemText
-                        primary={`${strain.stock_label} (${strain.id})`}
-                        secondary={strain.summary}
+                        primary={formatFormattedString(strain.stock_label)}
+                        secondary={strain.id}
                       />
                     </ListItemButton>
                   )
@@ -298,9 +349,8 @@ const ParentalStrainForm = ({
           {searchStatusContent}
           {pipe(
             selectedStrain,
-            Omatch(
-              () => <></>,
-              (chosen) => (
+            Omap(
+              (chosen): ReactNode => (
                 <Container
                   sx={{
                     backgroundColor: green[50],
@@ -317,29 +367,21 @@ const ParentalStrainForm = ({
                 </Container>
               ),
             ),
+            fromOptionNode,
           )}
           <Stack
             direction="row"
             spacing={1}
             justifyContent="flex-end"
             alignItems="center">
-            {pipe(
-              saving,
-              Bmatch(
-                () => <></>,
-                () => (
-                  <CircularProgress
-                    size={20}
-                    sx={{ color: "secondary.dark" }}
-                  />
-                ),
-              ),
-            )}
+            {whenNode(saving)(() => (
+              <CircularProgress size={20} sx={{ color: "secondary.dark" }} />
+            ))}
             <Button
               variant="contained"
               color="primary"
               onClick={handleSave}
-              disabled={isSaveDisabled}>
+              disabled={isSaveDisabled(saveState)}>
               Save
             </Button>
             <Button variant="contained" color="inherit" onClick={handleCancel}>
@@ -350,9 +392,8 @@ const ParentalStrainForm = ({
       </Container>
       {pipe(
         saveError,
-        Omatch(
-          () => <></>,
-          ({ message }) => (
+        Omap(
+          ({ message }): ReactNode => (
             <StrainEditErrorAlert
               open
               message={message}
@@ -360,6 +401,7 @@ const ParentalStrainForm = ({
             />
           ),
         ),
+        fromOptionNode,
       )}
     </>
   )

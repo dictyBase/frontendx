@@ -34,13 +34,12 @@ const searchMocks = [
       variables: {
         query: SEARCH_QUERY,
         entity: StockEntityType.Strain,
-        limit: 10,
       },
     },
     result: {
       data: {
         searchStocks: {
-          limit: 10,
+          limit: 50,
           totalCount: 1,
           results: [
             {
@@ -79,14 +78,12 @@ test("renders Select Parental Strain heading, search input, and disabled Save bu
     screen.getByRole("heading", { name: /select parental strain/i }),
   ).toBeInTheDocument()
   expect(screen.getByLabelText(/search strains/i)).toBeInTheDocument()
-  expect(
-    screen.getByText(/search for a strain by descriptor, name, or id/i),
-  ).toBeInTheDocument()
+  expect(screen.getByText(/search for a strain/i)).toBeInTheDocument()
   expect(screen.getByRole("button", { name: /^save$/i })).toBeDisabled()
   expect(screen.getByRole("button", { name: /cancel/i })).toBeInTheDocument()
 })
 
-test("searches strains via useSearchStocksLazyQuery, selects a strain, and saves", async () => {
+test("searches strains via searchStocks, displays Strain Descriptor and ID, selects a strain, and saves", async () => {
   const user = userEvent.setup()
   mockUpdate.mockReturnValue(TEright({}))
   const mockSetOpen = vi.fn()
@@ -99,10 +96,14 @@ test("searches strains via useSearchStocksLazyQuery, selects a strain, and saves
 
   await user.type(screen.getByLabelText(/search strains/i), SEARCH_QUERY)
 
-  const option = await screen.findByText(`${PARENT_LABEL} (${PARENT_ID})`)
-  expect(option).toBeInTheDocument()
+  const descriptorElement = await screen.findByText(PARENT_LABEL)
+  expect(descriptorElement).toBeInTheDocument()
+  expect(screen.getByText(PARENT_ID)).toBeInTheDocument()
+  expect(
+    screen.queryByText("AX2 axenic wild type strain"),
+  ).not.toBeInTheDocument()
 
-  await user.click(option)
+  await user.click(descriptorElement)
 
   expect(
     screen.getByText(`Selected: ${PARENT_LABEL} (${PARENT_ID})`),
@@ -135,7 +136,7 @@ test("disables Save button when selected strain matches currentParent", async ()
 
   await user.type(screen.getByLabelText(/search strains/i), SEARCH_QUERY)
 
-  const option = await screen.findByText(`${PARENT_LABEL} (${PARENT_ID})`)
+  const option = await screen.findByText(PARENT_LABEL)
   await user.click(option)
 
   expect(screen.getByRole("button", { name: /^save$/i })).toBeDisabled()
@@ -160,7 +161,7 @@ test("shows error alert when save fails", async () => {
 
   await user.type(screen.getByLabelText(/search strains/i), SEARCH_QUERY)
 
-  const option = await screen.findByText(`${PARENT_LABEL} (${PARENT_ID})`)
+  const option = await screen.findByText(PARENT_LABEL)
   await user.click(option)
 
   await user.click(screen.getByRole("button", { name: /^save$/i }))
