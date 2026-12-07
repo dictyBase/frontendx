@@ -111,3 +111,34 @@ test("should show error alert when save fails", async () => {
   expect(await screen.findByText(errorMessage)).toBeInTheDocument()
   expect(mockSetIsCreating).not.toHaveBeenCalled()
 })
+
+test("validates strain descriptor (label) field when creating", async () => {
+  const user = userEvent.setup()
+  mockUpdate.mockReturnValue(TEright({}))
+  const mockSetIsCreating = vi.fn()
+
+  render(
+    <CreatingStrainText
+      id={TEST_ID}
+      field="label"
+      setIsCreating={mockSetIsCreating}
+    />,
+  )
+
+  const textField = screen.getByRole("textbox")
+  await user.type(textField, "regA (D212A)")
+
+  expect(
+    screen.getByText(/invalid strain descriptor format/i),
+  ).toBeInTheDocument()
+  expect(screen.getByRole("button", { name: /save/i })).toBeDisabled()
+
+  await user.clear(textField)
+  await user.type(textField, "regA(D212A)")
+
+  const saveButton = screen.getByRole("button", { name: /save/i })
+  expect(saveButton).not.toBeDisabled()
+  await user.click(saveButton)
+
+  expect(mockUpdate).toHaveBeenCalledWith(TEST_ID, { label: "regA(D212A)" })
+})
