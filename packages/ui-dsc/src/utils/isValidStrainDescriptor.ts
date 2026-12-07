@@ -240,6 +240,24 @@ const hasValidBracketsInSegment = (segment: string): boolean =>
     Aevery((matchResult) => isValidBracketContent(matchResult[1] as string)),
   )
 
+const isGenePartValid = flow(
+  OfromNullable<string | undefined>,
+  Omap(isGeneOrMarkerIdentifier),
+  OgetOrElse(constFalse),
+)
+
+const isMutationPartValid = flow(
+  OfromNullable<string | undefined>,
+  Omap(isValidMutationContent),
+  OgetOrElse(constTrue),
+)
+
+const isBracketHyphenMatch = flow(
+  OfromNullable<string | undefined>,
+  Omap(stringEq("-")),
+  OgetOrElse(constFalse),
+)
+
 /**
  * Evaluates a regex match result for a non-pure-bracket segment.
  *
@@ -256,27 +274,25 @@ const evaluateSegmentMatch = (
   const bracketOnlyHyphen = matchResult[5]
 
   return pipe(
-    stringEq("-")(bracketOnlyHyphen ?? ""),
+    isBracketHyphenMatch(bracketOnlyHyphen),
     Bmatch(
-      () => {
-        const hasValidIdentifier = pipe(
-          geneOrMarker,
-          OfromNullable,
-          Omap(isGeneOrMarkerIdentifier),
-          OgetOrElse(constFalse),
-        )
-        const hasValidMutation = pipe(
-          mutationContent,
-          OfromNullable,
-          Omap(isValidMutationContent),
-          OgetOrElse(constTrue),
-        )
-        return BMonoidAll.concat(hasValidIdentifier, hasValidMutation)
-      },
+      () =>
+        BMonoidAll.concat(
+          isGenePartValid(geneOrMarker),
+          isMutationPartValid(mutationContent),
+        ),
       () => isBracketHyphenSegment(segment),
     ),
   )
 }
+
+const matchNonPureBracketSegment = (validSegment: string): boolean =>
+  pipe(
+    SEGMENT_PATTERN.exec(validSegment),
+    OfromNullable,
+    Omap((matchResult) => evaluateSegmentMatch(validSegment, matchResult)),
+    OgetOrElse(constFalse),
+  )
 
 /**
  * Validates a single `:`-separated segment within a compound mutant component.
@@ -295,20 +311,20 @@ const isValidFusionSegment = (
     Omap(
       MOmatch<string, boolean>(false, [
         matchConst(isPureBracketSegment, isFusionPart),
-        matchCase(not(isPureBracketSegment), (validSegment) =>
-          pipe(
-            SEGMENT_PATTERN.exec(validSegment),
-            OfromNullable,
-            Omap((matchResult) =>
-              evaluateSegmentMatch(validSegment, matchResult),
-            ),
-            OgetOrElse(constFalse),
-          ),
-        ),
+        matchCase(not(isPureBracketSegment), matchNonPureBracketSegment),
       ]),
     ),
     OgetOrElse(constFalse),
   )
+
+const validateFusionSegments = (nonEmptyComponent: string): boolean => {
+  const fusionSegments = splitTopLevel(":")(nonEmptyComponent)
+  const isFusion = fusionSegments.length > 1
+  return pipe(
+    fusionSegments,
+    Aevery((segment) => isValidFusionSegment(segment, isFusion)),
+  )
+}
 
 /**
  * Validates a single `/`-separated compound mutant component
@@ -317,20 +333,11 @@ const isValidFusionSegment = (
  * @param component - A `/`-separated component of the strain descriptor.
  * @returns `true` when the component is valid.
  */
-const isValidCompoundComponent = (component: string): boolean =>
-  pipe(
-    component,
-    OfromPredicate(isNonEmpty),
-    Omap((nonEmptyComponent) => {
-      const fusionSegments = splitTopLevel(":")(nonEmptyComponent)
-      const isFusion = fusionSegments.length > 1
-      return pipe(
-        fusionSegments,
-        Aevery((segment) => isValidFusionSegment(segment, isFusion)),
-      )
-    }),
-    OgetOrElse(constFalse),
-  )
+const isValidCompoundComponent = flow(
+  OfromPredicate(isNonEmpty),
+  Omap(validateFusionSegments),
+  OgetOrElse(constFalse),
+)
 
 const isTrimmedAndNonEmpty = (descriptor: string): boolean =>
   pipe(descriptor, Strim, and(stringEq(descriptor))(isNonEmpty))
