@@ -12,12 +12,13 @@ Comprehensive guide for functional programming with `fp-ts` and `@dictybase/fp-t
 1. **Use aliased imports** for `fp-ts` modules to avoid naming conflicts (e.g., `Amap`, `Omap`, `TEmap`), except `and`, `or`, and `not` from `fp-ts/Predicate` which are imported directly without renaming
 2. **Use `@dictybase/fp-ts-loom` primitives** for React nodes, views, wrappers/endomorphisms, event handlers, `useEffect` lifecycles, predicates, Option matching, string monoids, safe number parsing, and effect runners
 3. **Use `pipe` and `flow` for composition** — all transformations flow through `pipe` or point-free `flow`
-4. **Compose predicates with `pipe`, `flow`, `and`, `or`, `not`, and `Pcontramap`** — never use raw logical operators (`!`, `&&`, `||`, `??`), nested curried `and(b)(a)` calls, or inline arrow functions inside `and(...)`
-5. **Use `constTrue`, `constFalse`, and `constVoid` from `fp-ts/function`** instead of `constant(true)`, `constant(false)`, `() => true`, `() => false`, or `() => {}`
-6. **Avoid `null`/`undefined` and ternaries** — use `Option` from `fp-ts` and `fromOptionNode` / `whenNode` / `Bmatch`
-7. **Handle errors functionally** — use `TaskEither` for async, `Either` for sync, and `LoomError` / `constError` for typed errors
-8. **Use `runIO`, `toEither`, and `runTask`** at effect boundaries instead of trailing `()()` invocation syntax
-9. **Never use `chain`** — always use `flatMap` (the modern name)
+4. **Limit nested `pipe` calls to at most two levels** — if a pipeline requires more than two levels of nested `pipe` calls, extract the inner pipelines into named helper functions or point-free `flow` compositions to reduce complexity
+5. **Compose predicates with `pipe`, `flow`, `and`, `or`, `not`, and `Pcontramap`** — never use raw logical operators (`!`, `&&`, `||`, `??`), nested curried `and(b)(a)` calls, or inline arrow functions inside `and(...)`
+6. **Use `constTrue`, `constFalse`, and `constVoid` from `fp-ts/function`** instead of `constant(true)`, `constant(false)`, `() => true`, `() => false`, or `() => {}`
+7. **Avoid `null`/`undefined` and ternaries** — use `Option` from `fp-ts` and `fromOptionNode` / `whenNode` / `Bmatch`
+8. **Handle errors functionally** — use `TaskEither` for async, `Either` for sync, and `LoomError` / `constError` for typed errors
+9. **Use `runIO`, `toEither`, and `runTask`** at effect boundaries instead of trailing `()()` invocation syntax
+10. **Never use `chain`** — always use `flatMap` (the modern name)
 
 ## Import Naming Conventions
 
@@ -855,6 +856,54 @@ const isValidCompoundStrain = flow(
 
 Omap(
   pipe(isNonEmpty, and(hasBalancedDelimiters), and(isValidCompoundStrain)),
+)
+```
+
+### ❌ Nesting `pipe` calls more than two levels deep
+
+When a functional pipeline nests `pipe` calls more than two levels deep, extract the inner `pipe` blocks into named helper functions or point-free `flow` compositions:
+
+```ts
+// Bad — 3+ levels of nested pipes
+const processData = (input: Data | null) =>
+  pipe(
+    input,
+    OfromNullable,
+    Omap((data) =>
+      pipe(
+        data.items,
+        OfromNullable,
+        Omap((items) =>
+          pipe(
+            items,
+            Afilter(isValidItem),
+            Asort(ordByLabel),
+          ),
+        ),
+        OgetOrElse((): Array<Item> => []),
+      ),
+    ),
+    OgetOrElse((): Array<Item> => []),
+  )
+
+// Good — extract inner pipelines with flow so each function stays flat
+const filterAndSortItems = flow(
+  Afilter(isValidItem),
+  Asort(ordByLabel),
+)
+
+const extractValidItems = (data: Data): Array<Item> =>
+  pipe(
+    data.items,
+    OfromNullable,
+    Omap(filterAndSortItems),
+    OgetOrElse((): Array<Item> => []),
+  )
+
+const processData = flow(
+  OfromNullable<Data | null>,
+  Omap(extractValidItems),
+  OgetOrElse((): Array<Item> => []),
 )
 ```
 
