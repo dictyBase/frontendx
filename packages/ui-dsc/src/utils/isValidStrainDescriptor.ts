@@ -1,4 +1,4 @@
-import { constant, pipe } from "fp-ts/function"
+import { constFalse, constTrue, pipe, flow } from "fp-ts/function"
 import { and, not, or } from "fp-ts/Predicate"
 import { trim as Strim } from "fp-ts/string"
 import { every as Aevery, reduce as Areduce } from "fp-ts/Array"
@@ -237,7 +237,7 @@ const isValidBracketContent = pipe(
 const hasValidBracketsInSegment = (segment: string): boolean =>
   pipe(
     [...segment.matchAll(/\[([^()[\]]+)]/g)],
-    Aevery((matchResult) => isValidBracketContent(matchResult[1])),
+    Aevery((matchResult) => isValidBracketContent(matchResult[1] as string)),
   )
 
 /**
@@ -263,13 +263,13 @@ const evaluateSegmentMatch = (
           geneOrMarker,
           OfromNullable,
           Omap(isGeneOrMarkerIdentifier),
-          OgetOrElse(constant(false)),
+          OgetOrElse(constFalse),
         )
         const hasValidMutation = pipe(
           mutationContent,
           OfromNullable,
           Omap(isValidMutationContent),
-          OgetOrElse(constant(true)),
+          OgetOrElse(constTrue),
         )
         return BMonoidAll.concat(hasValidIdentifier, hasValidMutation)
       },
@@ -302,12 +302,12 @@ const isValidFusionSegment = (
             Omap((matchResult) =>
               evaluateSegmentMatch(validSegment, matchResult),
             ),
-            OgetOrElse(constant(false)),
+            OgetOrElse(constFalse),
           ),
         ),
       ]),
     ),
-    OgetOrElse(constant(false)),
+    OgetOrElse(constFalse),
   )
 
 /**
@@ -329,12 +329,16 @@ const isValidCompoundComponent = (component: string): boolean =>
         Aevery((segment) => isValidFusionSegment(segment, isFusion)),
       )
     }),
-    OgetOrElse(constant(false)),
+    OgetOrElse(constFalse),
   )
 
 const isTrimmedAndNonEmpty = (descriptor: string): boolean =>
   pipe(descriptor, Strim, and(stringEq(descriptor))(isNonEmpty))
 
+const isValidCompoundStrain = flow(
+  splitTopLevel("/"),
+  Aevery(isValidCompoundComponent),
+)
 /**
  * Checks whether a strain descriptor string conforms to the dictyBase
  * Strain Nomenclature Guidelines (`https://dictybase.dev/research/nomenclature/show`).
@@ -348,11 +352,9 @@ const isValidStrainDescriptor = (descriptor: string): boolean =>
     OfromPredicate(isTrimmedAndNonEmpty),
     Omap(normalizeSuperscriptTags),
     Omap(
-      and((normalized: string) =>
-        pipe(normalized, splitTopLevel("/"), Aevery(isValidCompoundComponent)),
-      )(and(hasBalancedDelimiters)(isNonEmpty)),
+      pipe(isNonEmpty, and(hasBalancedDelimiters), and(isValidCompoundStrain)),
     ),
-    OgetOrElse(constant(false)),
+    OgetOrElse(constFalse),
   )
 
 export { isValidStrainDescriptor }
