@@ -9,21 +9,23 @@ Comprehensive guide for functional programming with `fp-ts` and `@dictybase/fp-t
 
 ## Core Principles
 
-1. **Use aliased imports** for `fp-ts` modules to avoid naming conflicts (e.g., `Amap`, `Omap`, `TEmap`)
+1. **Use aliased imports** for `fp-ts` modules to avoid naming conflicts (e.g., `Amap`, `Omap`, `TEmap`), except `and`, `or`, and `not` from `fp-ts/Predicate` which are imported directly without renaming
 2. **Use `@dictybase/fp-ts-loom` primitives** for React nodes, views, wrappers/endomorphisms, event handlers, `useEffect` lifecycles, predicates, Option matching, string monoids, safe number parsing, and effect runners
 3. **Use `pipe` and `flow` for composition** — all transformations flow through `pipe` or point-free `flow`
-4. **Avoid `null`/`undefined` and ternaries** — use `Option` from `fp-ts` and `fromOptionNode` / `whenNode` / `Bmatch`
-5. **Handle errors functionally** — use `TaskEither` for async, `Either` for sync, and `LoomError` / `constError` for typed errors
-6. **Use `runIO`, `toEither`, and `runTask`** at effect boundaries instead of trailing `()()` invocation syntax
-7. **Never use `chain`** — always use `flatMap` (the modern name)
+4. **Compose predicates with `pipe`, `flow`, `and`, `or`, `not`, and `Pcontramap`** — never use raw logical operators (`!`, `&&`, `||`, `??`), nested curried `and(b)(a)` calls, or inline arrow functions inside `and(...)`
+5. **Use `constTrue`, `constFalse`, and `constVoid` from `fp-ts/function`** instead of `constant(true)`, `constant(false)`, `() => true`, `() => false`, or `() => {}`
+6. **Avoid `null`/`undefined` and ternaries** — use `Option` from `fp-ts` and `fromOptionNode` / `whenNode` / `Bmatch`
+7. **Handle errors functionally** — use `TaskEither` for async, `Either` for sync, and `LoomError` / `constError` for typed errors
+8. **Use `runIO`, `toEither`, and `runTask`** at effect boundaries instead of trailing `()()` invocation syntax
+9. **Never use `chain`** — always use `flatMap` (the modern name)
 
 ## Import Naming Conventions
 
 ### `fp-ts` Imports
 
 ```ts
-// Function composition
-import { pipe, flow, constant, constVoid } from "fp-ts/function"
+// Function composition & constant thunks
+import { pipe, flow, constant, constTrue, constFalse, constVoid } from "fp-ts/function"
 
 // Option (replaces null/undefined)
 import {
@@ -619,6 +621,51 @@ const isValidSearchQuery = pipe(
 )
 ```
 
+### Point-Free Predicates with `flow`, Linear `pipe` Composition, & `constTrue` / `constFalse`
+
+When building multi-step validation pipelines (see `packages/ui-dsc/src/utils/isValidStrainDescriptor.ts`):
+1. **Define multi-step predicates point-free with `flow`** instead of writing inline arrow functions inside `and(...)`.
+2. **Chain predicates linearly inside `pipe(p1, and(p2), and(p3))`** instead of nesting curried calls `and(p3)(and(p2)(p1))`.
+3. **Use `constFalse` and `constTrue` from `fp-ts/function`** with `OgetOrElse` (or as an always-matching `Predicate<T>`) instead of `constant(false)`, `constant(true)`, `() => false`, or `() => true`.
+
+```ts
+import { constFalse, constTrue, flow, pipe } from "fp-ts/function"
+import { and, not, or } from "fp-ts/Predicate"
+import { every as Aevery } from "fp-ts/Array"
+import {
+  fromNullable as OfromNullable,
+  fromPredicate as OfromPredicate,
+  getOrElse as OgetOrElse,
+  map as Omap,
+} from "fp-ts/Option"
+
+// 1. Extract multi-step boolean checks into named point-free predicates with flow
+const isValidCompoundStrain = flow(
+  splitTopLevel("/"),
+  Aevery(isValidCompoundComponent),
+)
+
+// 2. Chain predicates left-to-right with pipe(...) and unwrap with constFalse / constTrue
+const isValidStrainDescriptor = (descriptor: string): boolean =>
+  pipe(
+    descriptor,
+    OfromPredicate(isTrimmedAndNonEmpty),
+    Omap(normalizeSuperscriptTags),
+    Omap(
+      pipe(isNonEmpty, and(hasBalancedDelimiters), and(isValidCompoundStrain)),
+    ),
+    OgetOrElse(constFalse),
+  )
+
+// 3. Use constFalse / constTrue in Option boolean fallbacks
+const hasValidMutation = pipe(
+  mutationContent,
+  OfromNullable,
+  Omap(isValidMutationContent),
+  OgetOrElse(constTrue),
+)
+```
+
 ### Typed Errors (`constError` & `LoomError`) and Number Parsing (`parseInt`, `parseFloat`, `parseWith`)
 
 Use `constError` to build stable, frozen `LoomError<T>` factories for `EfromPredicate` / `TEfromOption` / `TEtryCatch`, and `parseInt` / `parseFloat` / `parseWith` for strict numeric parsing:
@@ -773,6 +820,41 @@ const handleSave = () => {
 const handleSave = pipe(
   () => save(text),
   when(() => notEqualString(initialText)(text)),
+)
+```
+
+### ❌ Using `constant(false)` / `() => false` / `() => true` instead of `constFalse` / `constTrue`
+
+```ts
+// Bad — unnecessary wrapper or allocation
+OgetOrElse(constant(false))
+OgetOrElse(() => true)
+const alwaysValid: Predicate<string> = () => true
+
+// Good — use built-in thunks from fp-ts/function
+import { constFalse, constTrue } from "fp-ts/function"
+OgetOrElse(constFalse)
+OgetOrElse(constTrue)
+```
+
+### ❌ Nesting curried `and(...)` calls or inline arrow predicates
+
+```ts
+// Bad — nested curried calls and inline arrow pipeline
+Omap(
+  and((normalized: string) =>
+    pipe(normalized, splitTopLevel("/"), Aevery(isValidCompoundComponent)),
+  )(and(hasBalancedDelimiters)(isNonEmpty)),
+)
+
+// Good — extract named point-free predicate with flow and chain linearly in pipe
+const isValidCompoundStrain = flow(
+  splitTopLevel("/"),
+  Aevery(isValidCompoundComponent),
+)
+
+Omap(
+  pipe(isNonEmpty, and(hasBalancedDelimiters), and(isValidCompoundStrain)),
 )
 ```
 
