@@ -1,6 +1,18 @@
-import { Dispatch, SetStateAction, ChangeEventHandler, useState } from "react"
-import { pipe } from "fp-ts/function"
-import { isEmpty as SisEmpty, trim } from "fp-ts/string"
+import {
+  type Dispatch,
+  type SetStateAction,
+  type ChangeEventHandler,
+  type ReactNode,
+  useState,
+} from "react"
+import { constTrue, identity, pipe } from "fp-ts/function"
+import {
+  and,
+  contramap as Pcontramap,
+  not,
+  type Predicate,
+} from "fp-ts/Predicate"
+import { isEmpty as SisEmpty, trim as Strim } from "fp-ts/string"
 import { match as Bmatch } from "fp-ts/boolean"
 import {
   flatMap as TEflatMap,
@@ -9,7 +21,14 @@ import {
   match as TEmatch,
 } from "fp-ts/TaskEither"
 import { of as IOof } from "fp-ts/IO"
-import { Option, none, some, match as Omatch } from "fp-ts/Option"
+import { type Option, none, some, map as Omap } from "fp-ts/Option"
+import { fromOptionNode, whenNode } from "@dictybase/fp-ts-loom/node"
+import { when } from "@dictybase/fp-ts-loom/handler"
+import {
+  minStringLength,
+  notEqualString,
+} from "@dictybase/fp-ts-loom/predicate/ord"
+import { runTask } from "@dictybase/fp-ts-loom/run"
 import { match } from "ts-pattern"
 import Stack from "@mui/material/Stack"
 import TextField from "@mui/material/TextField"
@@ -21,6 +40,9 @@ import {
   UpdateStrainError,
 } from "./useAuthorizedUpdateStrain"
 import { StrainEditErrorAlert } from "./StrainEditErrorAlert"
+import { isValidStrainDescriptor } from "../utils/isValidStrainDescriptor"
+
+const STRAIN_DESCRIPTOR_ERROR_MESSAGE = "Invalid strain descriptor format"
 
 type StrainTextEditableField =
   | "label"
@@ -32,6 +54,60 @@ type StrainTextEditableField =
   | "plasmid"
   | "genotypes"
   | "species"
+
+type SaveEligibilityState = {
+  rawText: string
+  trimmedText: string
+  loading: boolean
+}
+
+const isFalse: Predicate<boolean> = not(identity)
+
+const isNotLoading: Predicate<SaveEligibilityState> = pipe(
+  isFalse,
+  Pcontramap(({ loading }: SaveEligibilityState) => loading),
+)
+
+/**
+ * Returns the validation predicate for a given strain text field.
+ * Uses `isValidStrainDescriptor` when `field === "label"`.
+ *
+ * @param field - The strain field being edited.
+ * @returns A `Predicate<string>` that validates the trimmed field value.
+ */
+const getFieldValuePredicate = (
+  field: StrainTextEditableField,
+): Predicate<string> =>
+  match(field)
+    .with("label", () => isValidStrainDescriptor)
+    .otherwise(() => constTrue)
+
+/**
+ * Builds a predicate that reports whether a non-empty trimmed input violates
+ * the field's format constraints.
+ *
+ * @param field - The strain field being edited.
+ * @returns A `Predicate<string>` that is `true` when the input is invalid.
+ */
+const isInvalidFieldValue = (
+  field: StrainTextEditableField,
+): Predicate<string> =>
+  pipe(minStringLength(1), and(not(getFieldValuePredicate(field))))
+
+const buildCanSaveEditPredicate = (
+  field: StrainTextEditableField,
+  initialText: string,
+): Predicate<SaveEligibilityState> => {
+  const isChangedRawText = pipe(
+    notEqualString(initialText),
+    Pcontramap(({ rawText }: SaveEligibilityState) => rawText),
+  )
+  const hasValidTrimmedValue = pipe(
+    getFieldValuePredicate(field),
+    Pcontramap(({ trimmedText }: SaveEligibilityState) => trimmedText),
+  )
+  return pipe(isChangedRawText, and(hasValidTrimmedValue), and(isNotLoading))
+}
 
 /**
  * Builds the `UpdateStrainInput` payload for a single-value strain field.
@@ -69,7 +145,8 @@ type EditingStrainTextProperties = {
 }
 
 /**
- * Inline text editor for a single-value strain field with Save, Cancel, loading, and error states.
+ * Inline text editor for a single-value strain field with Save, Cancel, loading,
+ * error, and strain descriptor validation states.
  *
  * @param properties - Strain ID, field key, initial text, and edit state setter.
  * @returns The rendered EditingStrainText component.
@@ -85,28 +162,40 @@ const EditingStrainText = ({
   const [error, setError] = useState<Option<UpdateStrainError>>(none)
   const update = useAuthorizedUpdateStrain()
 
-  const handleSave = () => {
-    if (text === initialText) return
-    pipe(
-      text,
-      trim,
-      TEof,
-      tapIO(() => IOof(setLoading(true))),
-      TEflatMap((trimmedText) =>
-        update(id, buildStrainTextUpdateInput(field, trimmedText)),
-      ),
-      TEmatch(
-        (errorValue) => {
-          setError(some(errorValue))
-          setLoading(false)
-        },
-        () => {
-          setLoading(false)
-          setIsEditing(false)
-        },
-      ),
-    )()
+  const trimmedText = pipe(text, Strim)
+  const hasValidationError = isInvalidFieldValue(field)(trimmedText)
+  const canSave = buildCanSaveEditPredicate(field, initialText)
+  const isSaveDisabled = pipe(canSave, not)
+  const saveState: SaveEligibilityState = {
+    rawText: text,
+    trimmedText,
+    loading,
   }
+
+  const handleSave = pipe(
+    () => {
+      pipe(
+        trimmedText,
+        TEof,
+        tapIO(() => IOof(setLoading(true))),
+        TEflatMap((value) =>
+          update(id, buildStrainTextUpdateInput(field, value)),
+        ),
+        TEmatch(
+          (errorValue) => {
+            setError(some(errorValue))
+            setLoading(false)
+          },
+          () => {
+            setLoading(false)
+            setIsEditing(false)
+          },
+        ),
+        runTask,
+      )
+    },
+    when(() => canSave(saveState)),
+  )
 
   const handleChange: ChangeEventHandler<HTMLTextAreaElement> = ({
     currentTarget: { value },
@@ -122,6 +211,14 @@ const EditingStrainText = ({
     setError(none)
   }
 
+  const helperText = pipe(
+    hasValidationError,
+    Bmatch(
+      () => "",
+      () => STRAIN_DESCRIPTOR_ERROR_MESSAGE,
+    ),
+  )
+
   return (
     <>
       <Stack direction="column" spacing={1}>
@@ -132,6 +229,8 @@ const EditingStrainText = ({
           maxRows={4}
           variant="outlined"
           value={text}
+          error={hasValidationError}
+          helperText={helperText}
           onChange={handleChange}
           InputProps={{ sx: { fontSize: ".8165rem" } }}
         />
@@ -140,20 +239,14 @@ const EditingStrainText = ({
           spacing={1}
           justifyContent="flex-end"
           alignItems="center">
-          {pipe(
-            loading,
-            Bmatch(
-              () => <></>,
-              () => (
-                <CircularProgress size={20} sx={{ color: "primary.main" }} />
-              ),
-            ),
-          )}
+          {whenNode(loading)(() => (
+            <CircularProgress size={20} sx={{ color: "primary.main" }} />
+          ))}
           <Button
             variant="contained"
             color="primary"
             onClick={handleSave}
-            disabled={text === initialText || loading}>
+            disabled={isSaveDisabled(saveState)}>
             Save
           </Button>
           <Button variant="contained" color="inherit" onClick={handleCancel}>
@@ -163,9 +256,8 @@ const EditingStrainText = ({
       </Stack>
       {pipe(
         error,
-        Omatch(
-          () => <></>,
-          ({ message }) => (
+        Omap(
+          ({ message }): ReactNode => (
             <StrainEditErrorAlert
               open
               message={message}
@@ -173,6 +265,7 @@ const EditingStrainText = ({
             />
           ),
         ),
+        fromOptionNode,
       )}
     </>
   )
@@ -181,6 +274,9 @@ const EditingStrainText = ({
 export {
   EditingStrainText,
   buildStrainTextUpdateInput,
+  getFieldValuePredicate,
+  isInvalidFieldValue,
+  STRAIN_DESCRIPTOR_ERROR_MESSAGE,
   type EditingStrainTextProperties,
   type StrainTextEditableField,
 }

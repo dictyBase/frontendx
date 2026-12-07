@@ -142,3 +142,39 @@ test("should display error alert and stay in editing mode when save fails", asyn
   expect(await screen.findByText(errorMessage)).toBeInTheDocument()
   expect(mockSetIsEditing).not.toHaveBeenCalled()
 })
+
+test("validates strain descriptor (label) field and disables Save on invalid descriptor", async () => {
+  const user = userEvent.setup()
+  mockUpdate.mockReturnValue(TEright({}))
+  const mockSetIsEditing = vi.fn()
+
+  render(
+    <EditingStrainText
+      id={TEST_ID}
+      field="label"
+      initialText="aarA-"
+      setIsEditing={mockSetIsEditing}
+    />,
+  )
+
+  const textField = screen.getByDisplayValue("aarA-")
+  await user.clear(textField)
+  await user.type(textField, "regA (D212A)")
+
+  expect(
+    screen.getByText(/invalid strain descriptor format/i),
+  ).toBeInTheDocument()
+  expect(screen.getByRole("button", { name: /save/i })).toBeDisabled()
+
+  await user.clear(textField)
+  await user.type(textField, "regA(D212A)")
+
+  expect(
+    screen.queryByText(/invalid strain descriptor format/i),
+  ).not.toBeInTheDocument()
+  const saveButton = screen.getByRole("button", { name: /save/i })
+  expect(saveButton).not.toBeDisabled()
+
+  await user.click(saveButton)
+  expect(mockUpdate).toHaveBeenCalledWith(TEST_ID, { label: "regA(D212A)" })
+})
