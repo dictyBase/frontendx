@@ -47,7 +47,6 @@ const STRAIN_DESCRIPTOR_ERROR_MESSAGE = "Invalid strain descriptor format"
 type StrainTextEditableField =
   | "label"
   | "summary"
-  | "systematic_name"
   | "genetic_modification"
   | "mutagenesis_method"
   | "parent"

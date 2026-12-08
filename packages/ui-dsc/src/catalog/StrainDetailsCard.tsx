@@ -1,6 +1,11 @@
 import React from "react"
 import { pipe } from "fp-ts/function"
-import { Ord as SOrd, Monoid as SMonoid } from "fp-ts/string"
+import { not } from "fp-ts/Predicate"
+import {
+  isEmpty as SisEmpty,
+  Ord as SOrd,
+  Monoid as SMonoid,
+} from "fp-ts/string"
 import {
   fromNullable as OfromNullable,
   fromPredicate as OfromPredicate,
@@ -36,6 +41,7 @@ import { GenotypesDisplay } from "./GenotypesDisplay"
 import { getDepositorName } from "../utils/getDepositorName"
 
 const strainRowsGenerator = ({
+  id,
   label,
   names,
   summary,
@@ -75,7 +81,12 @@ const strainRowsGenerator = ({
   {
     id: 3,
     title: "Systematic Name",
-    content: systematic_name,
+    content: pipe(
+      systematic_name,
+      OfromNullable,
+      OflatMap(OfromPredicate(not(SisEmpty))),
+      OgetOrElse(() => id),
+    ),
   },
   {
     id: 4,
@@ -105,8 +116,8 @@ const strainRowsGenerator = ({
       parent,
       OfromNullable,
       OflatMap(OfromPredicate(({ label: parentLabel }) => parentLabel !== "")),
-      Omap(({ id, label: parentLabel }) => (
-        <Link to={`/strains/${id}`}>{parentLabel}</Link>
+      Omap(({ id: parentId, label: parentLabel }) => (
+        <Link to={`/strains/${parentId}`}>{parentLabel}</Link>
       )),
       OgetOrElse(() => <></>),
     ),
