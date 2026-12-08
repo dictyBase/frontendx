@@ -41,8 +41,10 @@ import {
 } from "./useAuthorizedUpdateStrain"
 import { StrainEditErrorAlert } from "./StrainEditErrorAlert"
 import { isValidStrainDescriptor } from "../utils/isValidStrainDescriptor"
+import { isValidGenotype } from "../utils/isValidGenotype"
 
 const STRAIN_DESCRIPTOR_ERROR_MESSAGE = "Invalid strain descriptor format"
+const GENOTYPE_ERROR_MESSAGE = "Invalid genotype format"
 
 type StrainTextEditableField =
   | "label"
@@ -69,7 +71,8 @@ const isNotLoading: Predicate<SaveEligibilityState> = pipe(
 
 /**
  * Returns the validation predicate for a given strain text field.
- * Uses `isValidStrainDescriptor` when `field === "label"`.
+ * Uses `isValidStrainDescriptor` when `field === "label"` and `isValidGenotype`
+ * when `field === "genotypes"`.
  *
  * @param field - The strain field being edited.
  * @returns A `Predicate<string>` that validates the trimmed field value.
@@ -79,7 +82,20 @@ const getFieldValuePredicate = (
 ): Predicate<string> =>
   match(field)
     .with("label", () => isValidStrainDescriptor)
+    .with("genotypes", () => isValidGenotype)
     .otherwise(() => constTrue)
+
+/**
+ * Returns the validation error message for a given strain text field.
+ *
+ * @param field - The strain field being edited.
+ * @returns The validation error message string.
+ */
+const getFieldErrorMessage = (field: StrainTextEditableField): string =>
+  match(field)
+    .with("label", () => STRAIN_DESCRIPTOR_ERROR_MESSAGE)
+    .with("genotypes", () => GENOTYPE_ERROR_MESSAGE)
+    .otherwise(() => "")
 
 /**
  * Builds a predicate that reports whether a non-empty trimmed input violates
@@ -214,7 +230,7 @@ const EditingStrainText = ({
     hasValidationError,
     Bmatch(
       () => "",
-      () => STRAIN_DESCRIPTOR_ERROR_MESSAGE,
+      () => getFieldErrorMessage(field),
     ),
   )
 
@@ -274,8 +290,10 @@ export {
   EditingStrainText,
   buildStrainTextUpdateInput,
   getFieldValuePredicate,
+  getFieldErrorMessage,
   isInvalidFieldValue,
   STRAIN_DESCRIPTOR_ERROR_MESSAGE,
+  GENOTYPE_ERROR_MESSAGE,
   type EditingStrainTextProperties,
   type StrainTextEditableField,
 }
