@@ -362,10 +362,11 @@ const strainRowsGenerator = (
   {
     id: 3,
     title: "Systematic Name",
-    content: renderEditableTextRow(
-      data.id,
-      "systematic_name",
+    content: pipe(
       data.systematic_name,
+      OfromNullable,
+      OflatMap(OfromPredicate(not(SisEmpty))),
+      OgetOrElse(() => data.id),
     ),
   },
   {
