@@ -6,6 +6,8 @@ import { MemoryRouter } from "react-router-dom"
 import { EditableStrainDetailsCard } from "../catalog/EditableStrainDetailsCard"
 import { strainWithPhenotype, availableStrain } from "../mocks/mockStrain"
 
+const SYSTEMATIC_NAME_TITLE = "Systematic Name"
+
 test("Displays strain details", () => {
   render(
     <MockedProvider addTypename={false}>
@@ -22,7 +24,7 @@ test("Displays strain details", () => {
   expect(screen.getByText("Strain Descriptor")).toBeVisible()
   expect(screen.getByText("Strain Names")).toBeVisible()
   expect(screen.getByText("Strain Summary")).toBeVisible()
-  expect(screen.getByText("Systematic Name")).toBeVisible()
+  expect(screen.getByText(SYSTEMATIC_NAME_TITLE)).toBeVisible()
   expect(screen.getByText("Strain Characteristics")).toBeVisible()
   expect(screen.getByText("Genetic Modification")).toBeVisible()
   expect(screen.getByText("Mutagenesis Method")).toBeVisible()
@@ -101,6 +103,43 @@ test("Renders gene links and publication references with Edit button", () => {
 
   expect(container.querySelector('a[href="/gene/aarA"]')).not.toBeNull()
   expect(screen.getByTestId("publication-display")).toBeInTheDocument()
+})
+
+test("Renders Systematic Name field as read-only without Edit or Create buttons", () => {
+  render(
+    <MockedProvider addTypename={false}>
+      <MemoryRouter>
+        <EditableStrainDetailsCard
+          data={availableStrain}
+          tabValue={0}
+          setTabValue={() => {}}
+        />
+      </MemoryRouter>
+    </MockedProvider>,
+  )
+
+  const systematicNameLabel = screen.getByText(SYSTEMATIC_NAME_TITLE)
+  const systematicNameRow = systematicNameLabel.closest("li")
+  expect(systematicNameRow).toHaveTextContent(availableStrain.systematic_name)
+  expect(systematicNameRow?.querySelector("button")).toBeNull()
+})
+
+test("Displays strain ID in Systematic Name field when systematic_name is empty", () => {
+  render(
+    <MockedProvider addTypename={false}>
+      <MemoryRouter>
+        <EditableStrainDetailsCard
+          data={{ ...availableStrain, systematic_name: "" }}
+          tabValue={0}
+          setTabValue={() => {}}
+        />
+      </MemoryRouter>
+    </MockedProvider>,
+  )
+
+  const systematicNameLabel = screen.getByText(SYSTEMATIC_NAME_TITLE)
+  const systematicNameRow = systematicNameLabel.closest("li")
+  expect(systematicNameRow).toHaveTextContent(availableStrain.id)
 })
 
 test("If the strain has 0 phenotypes, still renders the `Phenotypes` tab and prominent Add Phenotype option", () => {
