@@ -37,8 +37,8 @@ import {
 import {
   buildStrainTextUpdateInput,
   getFieldValuePredicate,
+  getFieldErrorMessage,
   isInvalidFieldValue,
-  STRAIN_DESCRIPTOR_ERROR_MESSAGE,
   type StrainTextEditableField,
 } from "./EditingStrainText"
 import { StrainEditErrorAlert } from "./StrainEditErrorAlert"
@@ -143,7 +143,7 @@ const CreatingStrainText = ({
     hasValidationError,
     Bmatch(
       () => "",
-      () => STRAIN_DESCRIPTOR_ERROR_MESSAGE,
+      () => getFieldErrorMessage(field),
     ),
   )
 

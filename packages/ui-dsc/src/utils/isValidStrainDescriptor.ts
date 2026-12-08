@@ -1,7 +1,6 @@
 import { constFalse, constTrue, pipe, flow } from "fp-ts/function"
 import { and, not, or } from "fp-ts/Predicate"
-import { trim as Strim } from "fp-ts/string"
-import { every as Aevery, reduce as Areduce } from "fp-ts/Array"
+import { every as Aevery } from "fp-ts/Array"
 import { MonoidAll as BMonoidAll, match as Bmatch } from "fp-ts/boolean"
 import {
   fromNullable as OfromNullable,
@@ -14,9 +13,14 @@ import {
   matchCase,
   matchConst,
 } from "@dictybase/fp-ts-loom/matchopt"
-import { minStringLength, stringEq } from "@dictybase/fp-ts-loom/predicate/ord"
+import { stringEq } from "@dictybase/fp-ts-loom/predicate/ord"
 import { containsMatch } from "@dictybase/fp-ts-loom/predicate/string"
-import { match } from "ts-pattern"
+import {
+  isNonEmpty,
+  isTrimmedAndNonEmpty,
+  hasBalancedDelimiters,
+  splitTopLevel,
+} from "./nomenclatureHelpers"
 
 /**
  * Recognized special bracketed annotations from the dictyBase Strain
@@ -69,22 +73,8 @@ const SEGMENT_PATTERN =
   /^(?:\[([^()[\]]+)])*(?:([A-Za-z]\w*(?:-[\dA-Za-z]+)*)(?:\(([^()[\]]+)\))?(-)?|(-))$/
 
 const hasAngleBracket = containsMatch(/[<>]/)
-const hasEmptyDelimiterPair = containsMatch(/\[]|\(\)/)
 const isPureBracketSegment = containsMatch(/^\[([^()[\]]+)]$/)
 const isBracketHyphenSegment = containsMatch(/^\[([^()[\]]+)]-$/)
-const isNonEmpty = minStringLength(1)
-
-type DelimiterState = {
-  bracketDepth: number
-  parenDepth: number
-  valid: boolean
-}
-
-type SplitState = {
-  parts: Array<string>
-  current: string
-  depth: number
-}
 
 /**
  * Strips valid HTML `<sup>...</sup>` allele superscript tags (e.g. `<sup>-</sup>`, `<sup>ts</sup>`)
@@ -106,115 +96,6 @@ const normalizeSuperscriptTags = MOmatch<string, string>("", [
     )
   }),
 ])
-
-/**
- * Updates delimiter balance state for a single character.
- *
- * @param state - Current delimiter state.
- * @param character - Next character to evaluate.
- * @returns Updated delimiter state.
- */
-const stepDelimiterState = (
-  state: DelimiterState,
-  character: string,
-): DelimiterState =>
-  pipe(
-    state.valid,
-    Bmatch(
-      () => state,
-      () =>
-        match(character)
-          .with("[", () => ({
-            ...state,
-            bracketDepth: state.bracketDepth + 1,
-            valid: state.bracketDepth === 0 && state.parenDepth === 0,
-          }))
-          .with("]", () => ({
-            ...state,
-            bracketDepth: state.bracketDepth - 1,
-            valid: state.bracketDepth === 1 && state.parenDepth === 0,
-          }))
-          .with("(", () => ({
-            ...state,
-            parenDepth: state.parenDepth + 1,
-            valid: state.parenDepth === 0 && state.bracketDepth === 0,
-          }))
-          .with(")", () => ({
-            ...state,
-            parenDepth: state.parenDepth - 1,
-            valid: state.parenDepth === 1 && state.bracketDepth === 0,
-          }))
-          .otherwise(() => state),
-    ),
-  )
-
-/**
- * Checks that square brackets `[ ]` and parentheses `( )` are balanced, unnested,
- * and non-empty (`[]` and `()` are invalid).
- *
- * @param input - Strain descriptor string.
- * @returns `true` when all brackets and parentheses are properly balanced and non-empty.
- */
-const hasBalancedDelimiters = MOmatch<string, boolean>(false, [
-  matchConst(hasEmptyDelimiterPair, false),
-  matchCase(not(hasEmptyDelimiterPair), (input) => {
-    const finalState = pipe(
-      [...input],
-      Areduce(
-        { bracketDepth: 0, parenDepth: 0, valid: true },
-        stepDelimiterState,
-      ),
-    )
-    return (
-      finalState.valid &&
-      finalState.bracketDepth === 0 &&
-      finalState.parenDepth === 0
-    )
-  }),
-])
-
-/**
- * Splits a string by a delimiter character only when outside of `[ ]` and `( )`.
- *
- * @param delimiter - Single-character delimiter (`/` or `:`).
- * @returns Function that splits a string by `delimiter` at top level.
- */
-const splitTopLevel =
-  (delimiter: "/" | ":") =>
-  (input: string): Array<string> => {
-    const finalState = pipe(
-      [...input],
-      Areduce(
-        { parts: [] as Array<string>, current: "", depth: 0 },
-        (state: SplitState, character: string): SplitState =>
-          match(character)
-            .with("[", "(", () => ({
-              ...state,
-              current: `${state.current}${character}`,
-              depth: state.depth + 1,
-            }))
-            .with("]", ")", () => ({
-              ...state,
-              current: `${state.current}${character}`,
-              depth: state.depth - 1,
-            }))
-            .when(
-              (char) => char === delimiter && state.depth === 0,
-              () => ({
-                parts: [...state.parts, state.current],
-                current: "",
-                depth: state.depth,
-              }),
-            )
-            .otherwise(() => ({
-              ...state,
-              current: `${state.current}${character}`,
-            })),
-      ),
-    )
-
-    return [...finalState.parts, finalState.current]
-  }
 
 /**
  * Checks whether the content of a `[...]` bracket is a valid special annotation
@@ -339,13 +220,11 @@ const isValidCompoundComponent = flow(
   OgetOrElse(constFalse),
 )
 
-const isTrimmedAndNonEmpty = (descriptor: string): boolean =>
-  pipe(descriptor, Strim, and(stringEq(descriptor))(isNonEmpty))
-
 const isValidCompoundStrain = flow(
   splitTopLevel("/"),
   Aevery(isValidCompoundComponent),
 )
+
 /**
  * Checks whether a strain descriptor string conforms to the dictyBase
  * Strain Nomenclature Guidelines (`https://dictybase.dev/research/nomenclature/show`).
