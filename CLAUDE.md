@@ -193,6 +193,27 @@ const calculateTotal = (items: CartItem[]): number =>
 - Use `pipe` for function composition
 - Use `TaskEither` for async operations with error handling
 - Use fp-ts array utilities for immutable transformations
+- Enforce the use of `fp-ts/Predicate` (`Predicate`, `and`, `or`, `not`, `contramap as Pcontramap`) and `@dictybase/fp-ts-loom` predicates (`stringEq`, `notEqualString`, `minStringLength`, etc.) instead of raw logical operators (`!`, `&&`, `||`, `??`). If any logical check is needed, wrap it in a typed `Predicate` and compose it with `and`, `or`, `not`, and `Pcontramap` (and use `OfromNullable` + `OgetOrElse` instead of `??`).
+
+```ts
+import { pipe } from "fp-ts/function"
+import {
+  and,
+  not,
+  contramap as Pcontramap,
+  type Predicate,
+} from "fp-ts/Predicate"
+import { minStringLength, notEqualString } from "@dictybase/fp-ts-loom/predicate/ord"
+
+// Compliant: compose predicates instead of raw &&, ||, !
+const isChangedAndNonEmpty = (initialValue: string): Predicate<string> =>
+  pipe(
+    minStringLength(1),
+    and(notEqualString(initialValue)),
+  )
+const isInvalidSelection = (initialValue: string): Predicate<string> =>
+  pipe(initialValue, isChangedAndNonEmpty, not)
+```
 
 ```ts
 // Use Option type instead of null/undefined

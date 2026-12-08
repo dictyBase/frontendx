@@ -358,6 +358,34 @@ const nordicThemeOptionsV5: ThemeOptionsV5 = {
         root: ({ theme }) => ({ backgroundColor: theme.palette.common.white }),
       },
     },
+    MuiAutocomplete: {
+      styleOverrides: {
+        option: ({ theme }) => ({
+          "&.Mui-focused, &.Mui-focusVisible": {
+            backgroundColor: theme.palette.tertiary.light,
+            color: theme.palette.text.primary,
+          },
+          '&[aria-selected="true"], &[aria-selected="true"].Mui-focused, &[aria-selected="true"].Mui-focusVisible':
+            {
+              backgroundColor: theme.palette.primary.main,
+              color: theme.palette.primary.contrastText,
+            },
+        }),
+      },
+    },
+    MuiListItemButton: {
+      styleOverrides: {
+        root: ({ theme }) => ({
+          "&:hover": {
+            backgroundColor: theme.palette.tertiary.light,
+          },
+          "&.Mui-selected, &.Mui-selected:hover": {
+            backgroundColor: theme.palette.primary.main,
+            color: theme.palette.primary.contrastText,
+          },
+        }),
+      },
+    },
     MuiRadio: {
       styleOverrides: {
         root: ({ theme }) => ({

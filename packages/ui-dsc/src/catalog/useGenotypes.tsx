@@ -6,11 +6,15 @@
 const useGenotypes = (genotypes: string) => {
   const drugResistances = new Set([
     "neoR",
+    "neoS",
     "bsR",
+    "bsS",
     "hygR",
+    "foaR",
     "tetR",
     "phleoR",
     "bleoR",
+    "bleR",
   ])
   const splitGenotype = genotypes.split(",")
 

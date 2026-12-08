@@ -10,10 +10,10 @@ const PhenotypeLeftPanel = () => (
       <PhenotypeAutocomplete />
     </Grid>
     <Grid item>
-      <EnvironmentAutocomplete />
+      <AssayAutocomplete />
     </Grid>
     <Grid item>
-      <AssayAutocomplete />
+      <EnvironmentAutocomplete />
     </Grid>
     <Grid item>
       <PhenotypeNotesField />

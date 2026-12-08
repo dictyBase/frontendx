@@ -128,3 +128,19 @@ test("does not render a 'Reference(s)' row when publications is undefined", () =
   )
   expect(screen.queryByText("Reference(s)")).not.toBeInTheDocument()
 })
+
+test("displays strain ID as Systematic Name when systematic_name is empty", () => {
+  render(
+    <MemoryRouter>
+      <StrainDetailsCard
+        data={{ ...availableStrain, systematic_name: "" }}
+        tabValue={0}
+        setTabValue={() => {}}
+      />
+    </MemoryRouter>,
+  )
+
+  const systematicNameLabel = screen.getByText("Systematic Name")
+  const systematicNameRow = systematicNameLabel.closest("li")
+  expect(systematicNameRow).toHaveTextContent(availableStrain.id)
+})
