@@ -12,23 +12,23 @@ import {
 const PLACEHOLDER_TEXT = "add new item"
 const TEST_INPUT = "test value"
 
-test("should render plus icon button in collapsed state", () => {
+test("should render create button with add icon in collapsed state", () => {
   const mockOnAdd = vi.fn(() => TEright({}))
 
   render(<MorphingButton onAdd={mockOnAdd} />)
 
-  const addButton = screen.getByRole("button", { name: /add new tag/i })
+  const addButton = screen.getByRole("button", { name: /create/i })
   expect(addButton).toBeInTheDocument()
   expect(screen.getByTestId("AddIcon")).toBeInTheDocument()
 })
 
-test("should expand and focus input when plus button is clicked", async () => {
+test("should expand and focus input when create button is clicked", async () => {
   const user = userEvent.setup()
   const mockOnAdd = vi.fn(() => TEright({}))
 
   render(<MorphingButton onAdd={mockOnAdd} />)
 
-  const addButton = screen.getByRole("button", { name: /add new tag/i })
+  const addButton = screen.getByRole("button", { name: /create/i })
   await user.click(addButton)
 
   await waitFor(() => {
@@ -44,7 +44,7 @@ test("should call onAdd with trimmed value when Enter key is pressed", async () 
 
   render(<MorphingButton onAdd={mockOnAdd} />)
 
-  const addButton = screen.getByRole("button", { name: /add new tag/i })
+  const addButton = screen.getByRole("button", { name: /create/i })
   await user.click(addButton)
 
   const input = await screen.findByPlaceholderText(
@@ -64,7 +64,7 @@ test("should call onAdd when confirmation button is clicked", async () => {
 
   render(<MorphingButton onAdd={mockOnAdd} />)
 
-  const addButton = screen.getByRole("button", { name: /add new tag/i })
+  const addButton = screen.getByRole("button", { name: /create/i })
   await user.click(addButton)
 
   const input = await screen.findByPlaceholderText(
@@ -86,7 +86,7 @@ test("should collapse and clear input when Escape key is pressed", async () => {
 
   render(<MorphingButton onAdd={mockOnAdd} />)
 
-  const addButton = screen.getByRole("button", { name: /add new tag/i })
+  const addButton = screen.getByRole("button", { name: /create/i })
   await user.click(addButton)
 
   const input = await screen.findByPlaceholderText(
@@ -96,7 +96,7 @@ test("should collapse and clear input when Escape key is pressed", async () => {
   await user.keyboard("{Escape}")
 
   await waitFor(() => {
-    expect(screen.getByRole("button", { name: /add new tag/i })).toBeVisible()
+    expect(screen.getByRole("button", { name: /create/i })).toBeVisible()
   })
 })
 
@@ -122,7 +122,7 @@ test("should show error alert when add operation fails", async () => {
 
   render(<MorphingButton onAdd={mockOnAdd} />)
 
-  const addButton = screen.getByRole("button", { name: /add new tag/i })
+  const addButton = screen.getByRole("button", { name: /create/i })
   await user.click(addButton)
 
   const input = await screen.findByPlaceholderText(
@@ -150,7 +150,7 @@ test("should show loading state while add operation is pending", async () => {
 
   render(<MorphingButton onAdd={mockOnAdd} />)
 
-  const addButton = screen.getByRole("button", { name: /add new tag/i })
+  const addButton = screen.getByRole("button", { name: /create/i })
   await user.click(addButton)
 
   const input = await screen.findByPlaceholderText(

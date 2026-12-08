@@ -24,7 +24,7 @@ const CreatableStrainText = ({
 
   return (
     <Button
-      startIcon={<AddIcon />}
+      endIcon={<AddIcon />}
       onClick={handleOpenCreate}
       sx={{
         backgroundColor: BUTTON_COLOR,

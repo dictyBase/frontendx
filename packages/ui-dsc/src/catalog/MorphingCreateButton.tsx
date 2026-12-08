@@ -133,7 +133,7 @@ const MorphingCreateButton = ({ onAdd }: MorphingCreateButtonProperties) => {
         }}>
         <Grow in={!isExpanded} timeout={500}>
           <Button
-            startIcon={<AddIcon />}
+            endIcon={<AddIcon />}
             onClick={handleExpand}
             sx={{
               backgroundColor: BUTTON_COLOR,

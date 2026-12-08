@@ -43,7 +43,7 @@ const MorphingTextField = styled(TextField)(({ theme, error }) => {
       height: 36,
       borderRadius: 18,
       paddingRight: "40px",
-      backgroundColor: theme.palette.background.paper,
+      backgroundColor: theme.palette.common.white,
       "& fieldset": {
         borderColor: initialBorderColor,
         borderWidth: 2,

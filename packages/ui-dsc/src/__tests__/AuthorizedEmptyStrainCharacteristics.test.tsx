@@ -25,7 +25,7 @@ vi.mock("../catalog/useOntologyOptions", async () => {
   }
 })
 
-test("renders + button initially and switches to Autocomplete on click", async () => {
+test("renders Create button initially and switches to Autocomplete on click", async () => {
   const user = userEvent.setup()
 
   render(
@@ -34,12 +34,12 @@ test("renders + button initially and switches to Autocomplete on click", async (
     </MockedProvider>,
   )
 
-  await user.click(screen.getByRole("button", { name: /add new tag/i }))
+  await user.click(screen.getByRole("button", { name: /create/i }))
 
   expect(await screen.findByRole("combobox")).toBeInTheDocument()
 
   await user.click(screen.getByRole("button", { name: /cancel/i }))
   expect(
-    await screen.findByRole("button", { name: /add new tag/i }),
+    await screen.findByRole("button", { name: /create/i }),
   ).toBeInTheDocument()
 })
