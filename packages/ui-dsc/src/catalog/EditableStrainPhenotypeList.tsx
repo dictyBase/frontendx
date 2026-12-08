@@ -1,14 +1,21 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Ord as sOrd } from "fp-ts/string"
 import { pipe } from "fp-ts/function"
 import { contramap, Ord } from "fp-ts/lib/Ord"
 import { sort, map, match as Amatch } from "fp-ts/Array"
+import { fromMount } from "@dictybase/fp-ts-loom/effect"
+import { runIO } from "@dictybase/fp-ts-loom/run"
 import { Grid, Paper, Stack, Typography, Button, Dialog } from "@mui/material"
 import ControlPointIcon from "@mui/icons-material/ControlPoint"
 import { Phenotype } from "dicty-graphql-schema"
 import { StrainPhenotypeListHeader } from "./StrainPhenotypeListHeader"
 import { StrainPhenotypeListItem } from "./StrainPhenotypeListItem"
 import { AddPhenotypeForm } from "./AddPhenotypeForm"
+import {
+  OntologyFile,
+  getOntologyJsonUrl,
+  preloadOntologyOptions,
+} from "./useOntologyOptions"
 
 type EditableStrainPhenotypeListProperties = {
   /** Strain ID */
@@ -35,6 +42,20 @@ const EditableStrainPhenotypeList = ({
   phenotypes,
 }: EditableStrainPhenotypeListProperties) => {
   const [isOpen, setIsOpen] = useState(false)
+
+  useEffect(
+    () =>
+      pipe(
+        fromMount(() => {
+          preloadOntologyOptions(getOntologyJsonUrl(OntologyFile.PHENOTYPES))
+          preloadOntologyOptions(getOntologyJsonUrl(OntologyFile.ENVIRONMENT))
+          preloadOntologyOptions(getOntologyJsonUrl(OntologyFile.ASSAY))
+        }),
+        runIO,
+      ),
+    [],
+  )
+
   const handleClick = () => {
     setIsOpen(true)
   }

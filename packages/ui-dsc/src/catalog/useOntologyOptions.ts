@@ -40,12 +40,18 @@ const ROOT_ONTOLOGY_LABELS = new Set([
   "genetic modification",
   "mutagenesis method",
   "strain characteristic",
+  "Dicty Phenotypes",
+  "environmental condition",
+  "Dictyostelium Assay",
 ])
 
 enum OntologyFile {
   GENETIC_MODIFICATION = "dicty_genetic_modification.json",
   MUTAGENESIS_METHOD = "dicty_mutagenesis_method.json",
   STRAIN_CHARACTERISTICS = "dicty_strain_characteristics.json",
+  PHENOTYPES = "dicty_phenotypes.json",
+  ENVIRONMENT = "dicty_environment.json",
+  ASSAY = "dicty_assay.json",
 }
 
 type OboGraphNodeMeta = {

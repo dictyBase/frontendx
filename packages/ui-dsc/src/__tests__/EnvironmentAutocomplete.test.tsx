@@ -1,32 +1,34 @@
-import { vi, expect, test, beforeEach } from "vitest"
+import { vi, expect, test } from "vitest"
 import { render, screen } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
 import { useForm, FormProvider, type Resolver } from "react-hook-form"
-import { useListPhenotypeEnvironmentsLazyQuery } from "dicty-graphql-schema"
 import { EnvironmentAutocomplete } from "../catalog/EnvironmentAutocomplete"
-
-vi.mock("dicty-graphql-schema", () => ({
-  useListPhenotypeEnvironmentsLazyQuery: vi.fn(),
-}))
 
 type FormValues = {
   environment: string
 }
 
-const mockGetEnvironments = vi.fn()
 const CAFFEINE_ENV = "in the presence of caffeine"
 
-beforeEach(() => {
-  vi.clearAllMocks()
-  vi.mocked(useListPhenotypeEnvironmentsLazyQuery).mockReturnValue([
-    mockGetEnvironments,
-    {
-      data: {
-        listPhenotypeEnvironments: [CAFFEINE_ENV, "in darkness"],
-      },
-      loading: false,
-    } as any,
-  ])
+const createResolvedPromise = () => {
+  const options = [CAFFEINE_ENV, "in darkness"]
+  const promise = Promise.resolve(options) as Promise<Array<string>> & {
+    status?: string
+    value?: Array<string>
+  }
+  promise.status = "fulfilled"
+  promise.value = options
+  return promise
+}
+
+vi.mock("../catalog/useOntologyOptions", async () => {
+  const actual = await vi.importActual<
+    typeof import("../catalog/useOntologyOptions")
+  >("../catalog/useOntologyOptions")
+  return {
+    ...actual,
+    preloadOntologyOptions: () => createResolvedPromise(),
+  }
 })
 
 const resolver: Resolver<FormValues> = async (values) => ({
@@ -56,15 +58,15 @@ const WrappedEnvironmentAutocomplete = () => {
   )
 }
 
-test("should render Environment autocomplete field and trigger lazy query on input change", async () => {
+test("should render Environment autocomplete field with ontology options", async () => {
   render(<WrappedEnvironmentAutocomplete />)
   const input = screen.getByLabelText("Environment")
   expect(input).toBeInTheDocument()
 
-  await userEvent.type(input, "caffeine")
-  expect(mockGetEnvironments).toHaveBeenCalledWith({
-    variables: { search: "caffeine" },
-  })
+  await userEvent.click(input)
+  expect(
+    await screen.findByRole("option", { name: CAFFEINE_ENV }),
+  ).toBeInTheDocument()
 })
 
 test("should select and clear an option in EnvironmentAutocomplete", async () => {
@@ -87,13 +89,4 @@ test("should display validation error helper text when environment has an error"
   render(<WrappedEnvironmentAutocomplete />)
   await userEvent.click(screen.getByRole("button", { name: "Submit" }))
   expect(screen.getByText("Environment is required")).toBeInTheDocument()
-})
-
-test("should render loading indicator when query is loading", () => {
-  vi.mocked(useListPhenotypeEnvironmentsLazyQuery).mockReturnValue([
-    mockGetEnvironments,
-    { data: undefined, loading: true } as any,
-  ])
-  render(<WrappedEnvironmentAutocomplete />)
-  expect(screen.getByRole("progressbar")).toBeInTheDocument()
 })
