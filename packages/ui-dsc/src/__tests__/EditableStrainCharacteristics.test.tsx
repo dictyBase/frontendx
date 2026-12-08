@@ -42,7 +42,7 @@ beforeEach(() => {
   mockUpdate.mockClear()
 })
 
-test("renders existing characteristics as DeletableChips and opens Autocomplete on Create click", async () => {
+test("renders existing characteristics as DeletableChips and opens Autocomplete on + button click", async () => {
   const user = userEvent.setup()
   mockUpdate.mockReturnValue(TEright({}))
 
@@ -56,7 +56,7 @@ test("renders existing characteristics as DeletableChips and opens Autocomplete 
   )
 
   expect(screen.getByText("axenic")).toBeInTheDocument()
-  await user.click(screen.getByRole("button", { name: /create/i }))
+  await user.click(screen.getByRole("button", { name: /add new tag/i }))
 
   expect(await screen.findByRole("combobox")).toBeInTheDocument()
 })

@@ -5,7 +5,7 @@ import {
   StrainUpdateErrorType,
 } from "./useAuthorizedUpdateStrain"
 import { StrainListEditableField } from "./EditableStrainList"
-import { MorphingCreateButton } from "./MorphingCreateButton"
+import { MorphingButton } from "./MorphingButton"
 
 type AuthorizedEmptyStrainListProperties = {
   /** Strain ID */
@@ -15,7 +15,7 @@ type AuthorizedEmptyStrainListProperties = {
 }
 
 /**
- * Renders a morphing Create button for an initially empty array field on a strain.
+ * Renders a morphing `+` add button for an initially empty array field on a strain.
  *
  * @param properties - Strain ID and array field key.
  * @returns The rendered AuthorizedEmptyStrainList component.
@@ -37,7 +37,11 @@ const AuthorizedEmptyStrainList = ({
     return update(id, { [field]: [value] })
   }
 
-  return <MorphingCreateButton onAdd={handleAdd} />
+  return (
+    <div style={{ display: "inline-flex" }}>
+      <MorphingButton onAdd={handleAdd} />
+    </div>
+  )
 }
 
 export { AuthorizedEmptyStrainList, type AuthorizedEmptyStrainListProperties }
