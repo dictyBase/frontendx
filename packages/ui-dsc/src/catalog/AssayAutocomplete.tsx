@@ -1,59 +1,71 @@
 /* eslint-disable dot-notation */
-import { ChangeEvent, SyntheticEvent } from "react"
+import { use, SyntheticEvent } from "react"
+import { constVoid, pipe } from "fp-ts/function"
+import {
+  fromNullable as OfromNullable,
+  flatMap as OflatMap,
+  getOrElse as OgetOrElse,
+  isSome,
+  map as Omap,
+} from "fp-ts/Option"
 import { useController } from "react-hook-form"
 import {
   Autocomplete,
   TextField,
-  CircularProgress,
   AutocompleteChangeReason,
 } from "@mui/material"
-import { match, P } from "ts-pattern"
-import { useListPhenotypeAssaysLazyQuery } from "dicty-graphql-schema"
+import { match } from "ts-pattern"
+import {
+  OntologyFile,
+  getOntologyJsonUrl,
+  preloadOntologyOptions,
+} from "./useOntologyOptions"
 
+/**
+ * Autocomplete input for selecting a Dictyostelium Assay ontology term from
+ * `dicty_assay.json`.
+ *
+ * @returns The rendered AssayAutocomplete component.
+ */
 const AssayAutocomplete = () => {
   const {
     field: { value, onChange, onBlur },
     formState: { errors },
   } = useController({ name: "assay" })
-  const [getAssays, { data, loading }] = useListPhenotypeAssaysLazyQuery()
+
+  const options = use(
+    preloadOntologyOptions(getOntologyJsonUrl(OntologyFile.ASSAY)),
+  )
 
   const handleAutocompleteChange = (
     _: SyntheticEvent,
-    changeValue: string,
+    changeValue: string | null,
     reason: AutocompleteChangeReason,
   ) => {
     match(reason)
       .with("selectOption", () => {
-        onChange(changeValue)
+        onChange(
+          pipe(
+            changeValue,
+            OfromNullable,
+            OgetOrElse(() => ""),
+          ),
+        )
       })
       .with("clear", () => {
         onChange("")
       })
-      .otherwise(() => {})
-  }
-  const handleTextFieldChange = ({
-    target: { value: textFieldValue },
-  }: ChangeEvent<HTMLInputElement>) => {
-    getAssays({
-      variables: {
-        search: textFieldValue,
-      },
-    })
+      .otherwise(constVoid)
   }
 
-  const options = match(data)
-    .with(
-      {
-        listPhenotypeAssays: P.select(P.array(P.string)),
-      },
-      (assays) => assays,
-    )
-    .otherwise(() => [])
-
-  const endAdornment = match(loading)
-    .with(true, () => <CircularProgress size="1rem" />)
-    .with(false, () => <></>)
-    .exhaustive()
+  const fieldError = pipe(errors["assay"], OfromNullable)
+  const hasError = isSome(fieldError)
+  const helperText = pipe(
+    fieldError,
+    OflatMap(({ message }) => OfromNullable(message)),
+    Omap(String),
+    OgetOrElse(() => ""),
+  )
 
   return (
     <Autocomplete
@@ -69,18 +81,8 @@ const AssayAutocomplete = () => {
           label="Assay"
           size="small"
           variant="outlined"
-          error={!!errors["assay"]}
-          helperText={(errors["assay"]?.message as string) || ""}
-          onChange={handleTextFieldChange}
-          InputProps={{
-            ...parameters.InputProps,
-            endAdornment: (
-              <>
-                {endAdornment}
-                {parameters.InputProps.endAdornment}
-              </>
-            ),
-          }}
+          error={hasError}
+          helperText={helperText}
         />
       )}
     />

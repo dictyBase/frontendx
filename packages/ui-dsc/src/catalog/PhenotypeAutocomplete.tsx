@@ -1,58 +1,71 @@
 /* eslint-disable dot-notation */
-import { ChangeEvent, SyntheticEvent } from "react"
+import { use, SyntheticEvent } from "react"
+import { constVoid, pipe } from "fp-ts/function"
+import {
+  fromNullable as OfromNullable,
+  flatMap as OflatMap,
+  getOrElse as OgetOrElse,
+  isSome,
+  map as Omap,
+} from "fp-ts/Option"
 import { useController } from "react-hook-form"
 import {
   Autocomplete,
   TextField,
-  CircularProgress,
   AutocompleteChangeReason,
 } from "@mui/material"
-import { match, P } from "ts-pattern"
-import { useListPhenotypesLazyQuery } from "dicty-graphql-schema"
+import { match } from "ts-pattern"
+import {
+  OntologyFile,
+  getOntologyJsonUrl,
+  preloadOntologyOptions,
+} from "./useOntologyOptions"
 
+/**
+ * Autocomplete input for selecting a Dicty Phenotypes ontology term from
+ * `dicty_phenotypes.json`.
+ *
+ * @returns The rendered PhenotypeAutocomplete component.
+ */
 const PhenotypeAutocomplete = () => {
   const {
     field: { value, onChange, onBlur },
     formState: { errors },
   } = useController({ name: "phenotype" })
-  const [getPhenotypes, { data, loading }] = useListPhenotypesLazyQuery()
+
+  const options = use(
+    preloadOntologyOptions(getOntologyJsonUrl(OntologyFile.PHENOTYPES)),
+  )
+
   const handleAutocompleteChange = (
     _: SyntheticEvent,
-    changeValue: string,
+    changeValue: string | null,
     reason: AutocompleteChangeReason,
   ) => {
     match(reason)
       .with("selectOption", () => {
-        onChange(changeValue)
+        onChange(
+          pipe(
+            changeValue,
+            OfromNullable,
+            OgetOrElse(() => ""),
+          ),
+        )
       })
       .with("clear", () => {
         onChange("")
       })
-      .otherwise(() => {})
-  }
-  const handleTextFieldChange = ({
-    target: { value: textFieldValue },
-  }: ChangeEvent<HTMLInputElement>) => {
-    getPhenotypes({
-      variables: {
-        search: textFieldValue,
-      },
-    })
+      .otherwise(constVoid)
   }
 
-  const options = match(data)
-    .with(
-      {
-        listPhenotypes: P.select(P.array(P.string)),
-      },
-      (phenotypes) => phenotypes,
-    )
-    .otherwise(() => [])
-
-  const endAdornment = match(loading)
-    .with(true, () => <CircularProgress size="1rem" />)
-    .with(false, () => <></>)
-    .exhaustive()
+  const fieldError = pipe(errors["phenotype"], OfromNullable)
+  const hasError = isSome(fieldError)
+  const helperText = pipe(
+    fieldError,
+    OflatMap(({ message }) => OfromNullable(message)),
+    Omap(String),
+    OgetOrElse(() => ""),
+  )
 
   return (
     <Autocomplete
@@ -68,18 +81,8 @@ const PhenotypeAutocomplete = () => {
           size="small"
           label="* Phenotype"
           variant="outlined"
-          error={!!errors["phenotype"]}
-          helperText={(errors["phenotype"]?.message as string) || ""}
-          onChange={handleTextFieldChange}
-          InputProps={{
-            ...parameters.InputProps,
-            endAdornment: (
-              <>
-                {endAdornment}
-                {parameters.InputProps.endAdornment}
-              </>
-            ),
-          }}
+          error={hasError}
+          helperText={helperText}
         />
       )}
     />

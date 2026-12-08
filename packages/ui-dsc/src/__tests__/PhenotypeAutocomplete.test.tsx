@@ -1,32 +1,34 @@
-import { vi, expect, test, beforeEach } from "vitest"
+import { vi, expect, test } from "vitest"
 import { render, screen } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
 import { useForm, FormProvider, type Resolver } from "react-hook-form"
-import { useListPhenotypesLazyQuery } from "dicty-graphql-schema"
 import { PhenotypeAutocomplete } from "../catalog/PhenotypeAutocomplete"
-
-vi.mock("dicty-graphql-schema", () => ({
-  useListPhenotypesLazyQuery: vi.fn(),
-}))
 
 type FormValues = {
   phenotype: string
 }
 
-const mockGetPhenotypes = vi.fn()
 const ABERRANT_AGGREGATION = "aberrant aggregation"
 
-beforeEach(() => {
-  vi.clearAllMocks()
-  vi.mocked(useListPhenotypesLazyQuery).mockReturnValue([
-    mockGetPhenotypes,
-    {
-      data: {
-        listPhenotypes: [ABERRANT_AGGREGATION, "wild type"],
-      },
-      loading: false,
-    } as any,
-  ])
+const createResolvedPromise = () => {
+  const options = [ABERRANT_AGGREGATION, "wild type"]
+  const promise = Promise.resolve(options) as Promise<Array<string>> & {
+    status?: string
+    value?: Array<string>
+  }
+  promise.status = "fulfilled"
+  promise.value = options
+  return promise
+}
+
+vi.mock("../catalog/useOntologyOptions", async () => {
+  const actual = await vi.importActual<
+    typeof import("../catalog/useOntologyOptions")
+  >("../catalog/useOntologyOptions")
+  return {
+    ...actual,
+    preloadOntologyOptions: () => createResolvedPromise(),
+  }
 })
 
 const resolver: Resolver<FormValues> = async (values) => ({
@@ -56,15 +58,15 @@ const WrappedPhenotypeAutocomplete = () => {
   )
 }
 
-test("should render Phenotype autocomplete field and trigger lazy query on input change", async () => {
+test("should render Phenotype autocomplete field with ontology options", async () => {
   render(<WrappedPhenotypeAutocomplete />)
   const input = screen.getByLabelText("* Phenotype")
   expect(input).toBeInTheDocument()
 
-  await userEvent.type(input, "aberrant")
-  expect(mockGetPhenotypes).toHaveBeenCalledWith({
-    variables: { search: "aberrant" },
-  })
+  await userEvent.click(input)
+  expect(
+    await screen.findByRole("option", { name: ABERRANT_AGGREGATION }),
+  ).toBeInTheDocument()
 })
 
 test("should select and clear an option in PhenotypeAutocomplete", async () => {
@@ -87,13 +89,4 @@ test("should display validation error helper text when phenotype has an error", 
   render(<WrappedPhenotypeAutocomplete />)
   await userEvent.click(screen.getByRole("button", { name: "Submit" }))
   expect(screen.getByText("* Phenotype is required")).toBeInTheDocument()
-})
-
-test("should render loading indicator when query is loading", () => {
-  vi.mocked(useListPhenotypesLazyQuery).mockReturnValue([
-    mockGetPhenotypes,
-    { data: undefined, loading: true } as any,
-  ])
-  render(<WrappedPhenotypeAutocomplete />)
-  expect(screen.getByRole("progressbar")).toBeInTheDocument()
 })
