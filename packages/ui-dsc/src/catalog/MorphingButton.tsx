@@ -12,8 +12,8 @@ import {
 import { of as IOof } from "fp-ts/IO"
 import { Option, none, some, isSome, match as Omatch } from "fp-ts/Option"
 import { match } from "ts-pattern"
-import IconButton from "@mui/material/IconButton"
 import Box from "@mui/material/Box"
+import Button from "@mui/material/Button"
 import Fade from "@mui/material/Fade"
 import Grow from "@mui/material/Grow"
 import AddIcon from "@mui/icons-material/Add"
@@ -31,7 +31,7 @@ type MorphingButtonProperties = {
 }
 
 /**
- * Circular add icon button that morphs into a text input and confirmation button.
+ * Pill-shaped "Create +" button that morphs into a text input and confirmation button.
  *
  * @param properties - Properties containing the `onAdd` TaskEither callback.
  * @returns The rendered MorphingButton component.
@@ -98,8 +98,8 @@ const MorphingButton = ({ onAdd }: MorphingButtonProperties) => {
   const containerWidth = pipe(
     isExpanded,
     Bmatch(
-      () => 36,
-      () => 192,
+      () => 110,
+      () => 200,
     ),
   )
 
@@ -126,22 +126,23 @@ const MorphingButton = ({ onAdd }: MorphingButtonProperties) => {
           position: "relative",
           display: "flex",
           alignItems: "center",
-          justifyContent: "flex-end",
           height: 36,
           width: containerWidth,
           transition: "width 500ms cubic-bezier(0.4, 0, 0.2, 1)",
         }}>
         <Grow in={!isExpanded} timeout={500}>
-          <IconButton
+          <Button
+            endIcon={<AddIcon />}
             onClick={handleExpand}
             sx={{
-              position: "absolute",
-              right: 0,
+              backgroundColor: BUTTON_COLOR,
+              width: "100%",
+              color: "primary.contrastText",
+              borderRadius: "9999px",
+              paddingLeft: "1rem",
+              paddingRight: "1rem",
               bgcolor: BUTTON_COLOR,
-              borderRadius: "50%",
               boxShadow: 2,
-              width: 36,
-              height: 36,
               transform: buttonTransform,
               transition: "transform 500ms cubic-bezier(0.4, 0, 0.2, 1)",
               "&:hover": {
@@ -154,9 +155,9 @@ const MorphingButton = ({ onAdd }: MorphingButtonProperties) => {
               },
               pointerEvents: buttonPointerEvents,
             }}
-            aria-label="Add new tag">
-            <AddIcon sx={{ fontSize: 20 }} />
-          </IconButton>
+            aria-label="Create">
+            Create
+          </Button>
         </Grow>
         <Fade in={isExpanded} timeout={100}>
           <MorphingButtonTextFieldBox isExpanded={isExpanded}>
