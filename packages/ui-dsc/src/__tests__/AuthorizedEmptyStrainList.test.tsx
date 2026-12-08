@@ -20,43 +20,39 @@ vi.mock("../catalog/useAuthorizedUpdateStrain", async () => {
   }
 })
 
-vi.mock("../catalog/MorphingCreateButton", () => ({
-  MorphingCreateButton: ({
-    onAdd,
-  }: {
-    onAdd: (value: string) => () => unknown
-  }) => (
+vi.mock("../catalog/MorphingButton", () => ({
+  MorphingButton: ({ onAdd }: { onAdd: (value: string) => () => unknown }) => (
     <div>
       <button
         type="button"
         onClick={() => {
           onAdd("test-value")()
         }}>
-        Create
+        +
       </button>
       <button
         type="button"
         onClick={() => {
           onAdd("")()
         }}>
-        Create Empty
+        Add Empty
       </button>
     </div>
   ),
 }))
 
-test("should render MorphingCreateButton and call update on add", async () => {
+test("should render MorphingButton and call update on add", async () => {
   const user = userEvent.setup()
   mockUpdate.mockReturnValue(TEright({}))
 
-  render(<AuthorizedEmptyStrainList id="DBS0236123" field="characteristics" />)
+  render(<AuthorizedEmptyStrainList id="DBS0236123" field="genes" />)
 
-  const createButton = screen.getByRole("button", { name: /^create$/i })
-  expect(createButton).toBeInTheDocument()
+  const addButton = screen.getByRole("button", { name: "+" })
+  expect(addButton).toBeInTheDocument()
 
-  await user.click(createButton)
+  await user.click(addButton)
   expect(mockUpdate).toHaveBeenCalledWith("DBS0236123", {
-    characteristics: ["test-value"],
+    genes: ["test-value"],
   })
 })
 
@@ -64,8 +60,8 @@ test("should not call update when value is empty", async () => {
   const user = userEvent.setup()
   mockUpdate.mockReturnValue(TEright({}))
 
-  render(<AuthorizedEmptyStrainList id="DBS0236123" field="characteristics" />)
+  render(<AuthorizedEmptyStrainList id="DBS0236123" field="genes" />)
 
-  await user.click(screen.getByRole("button", { name: /create empty/i }))
+  await user.click(screen.getByRole("button", { name: /add empty/i }))
   expect(mockUpdate).not.toHaveBeenCalled()
 })
