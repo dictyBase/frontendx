@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test"
+import { test, expect } from "@dictybase/playwright-config"
 import { pipe } from "fp-ts/lib/function.js"
 import { Eq as SEq } from "fp-ts/lib/string.js"
 import { map as Amap, uniq as Auniq } from "fp-ts/lib/Array.js"

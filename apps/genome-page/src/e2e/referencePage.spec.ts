@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test"
+import { test, expect } from "@dictybase/playwright-config"
 import { pipe } from "fp-ts/lib/function.js"
 import { makeBy as RNEAmakeBy } from "fp-ts/lib/ReadonlyNonEmptyArray.js"
 import { EXPECTED_NUM_A_REFERENCE } from "./utils/expectedData"

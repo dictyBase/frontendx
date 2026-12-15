@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test"
+import { test, expect } from "@dictybase/playwright-config"
 
 test("has title", async ({ page }) => {
   await page.goto("/")

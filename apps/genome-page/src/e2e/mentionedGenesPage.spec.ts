@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test"
+import { test, expect } from "@dictybase/playwright-config"
 import { pipe } from "fp-ts/lib/function.js"
 import { makeBy as AmakeBy } from "fp-ts/lib/ReadonlyNonEmptyArray.js"
 

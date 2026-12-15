@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test"
+import { test, expect } from "@dictybase/playwright-config"
 
 const PHENOTYPES_PATH = "/stockcenter/phenotypes"
 const TEST_PHENOTYPE = "decreased cAMP level"

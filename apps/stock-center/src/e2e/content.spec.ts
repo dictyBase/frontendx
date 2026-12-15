@@ -1,6 +1,6 @@
 import { pipe } from "fp-ts/lib/function.js"
 import { flatten as Aflatten, map as Amap } from "fp-ts/lib/Array.js"
-import { test, expect } from "@playwright/test"
+import { test, expect } from "@dictybase/playwright-config"
 
 const contentRoutes = [
   {

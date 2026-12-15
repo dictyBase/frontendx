@@ -21,6 +21,24 @@ module.exports = {
     {
       files: ["*.ts", "*.tsx"],
     },
+    {
+      files: ["**/*.spec.ts", "**/*.spec.tsx"],
+      rules: {
+        "no-restricted-imports": [
+          "error",
+          {
+            paths: [
+              {
+                name: "@playwright/test",
+                importNames: ["test"],
+                message:
+                  "Import `test` from `@dictybase/playwright-config` so shared fixtures (such as GA opt-out) are applied.",
+              },
+            ],
+          },
+        ],
+      },
+    },
   ],
   ignorePatterns: ["node_modules", "next-env.d.ts"],
   settings: {

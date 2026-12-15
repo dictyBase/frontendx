@@ -1,5 +1,5 @@
 /* eslint-disable sonarjs/no-duplicate-string */
-import { test, expect, type Page } from "@playwright/test"
+import { test, expect, type Page } from "@dictybase/playwright-config"
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/stockcenter/strains/DBS0391520")

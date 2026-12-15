@@ -1,5 +1,12 @@
 export { createPlaywrightConfig } from "./playwrightConfig"
 export {
+  GA_MEASUREMENT_IDS,
+  disableGoogleAnalytics,
+  test,
+  expect,
+} from "./testFixture"
+export type { Page } from "./testFixture"
+export {
   formatDuration,
   stripAnsiAndCompact,
   resolveOverallStatus,
