@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test"
+import { test, expect } from "@dictybase/playwright-config"
 import { pipe } from "fp-ts/lib/function.js"
 import { map as Amap } from "fp-ts/lib/Array.js"
 import { EXPECTED_PLASMID } from "./utils/expectedData"

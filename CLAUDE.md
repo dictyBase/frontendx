@@ -402,6 +402,7 @@ const MyComponent = () => {
 - Write descriptive test names
 - Separate mock data into dedicated files
 - Use **Playwright** for E2E tests
+  - Always import `test` and `expect` from `@dictybase/playwright-config` instead of `@playwright/test` in `*.spec.ts` / `*.spec.tsx` files so shared fixtures (such as disabling Google Analytics tracking) are applied. This is enforced by ESLint and Oxlint (`no-restricted-imports`).
 - Do not call `expect` conditionally. Prefer type assertions.
 - Do not test for styling unless it is related to a component's functionality.
 

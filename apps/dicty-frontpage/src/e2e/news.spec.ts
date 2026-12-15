@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test"
+import { test, expect } from "@dictybase/playwright-config"
 
 test("The base route redirects unauthorized users to ./show", async ({
   page,

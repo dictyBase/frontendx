@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test"
+import { test, expect } from "@dictybase/playwright-config"
 import { EXPECTED_GENERAL_INFO } from "./utils/expectedData"
 
 const TEST_GENE = "DDB_G0269114"

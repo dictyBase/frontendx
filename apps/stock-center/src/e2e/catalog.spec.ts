@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test"
+import { test, expect } from "@dictybase/playwright-config"
 
 const SEARCH_TERM = "axe"
 const CATALOG_HEADING = "Catalog Search"

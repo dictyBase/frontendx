@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test"
+import { test, expect } from "@dictybase/playwright-config"
 
 const fullCatalogButtonText = "Full Catalog"
 const strainCatalogButtonText = "Browse Strains"

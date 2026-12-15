@@ -24,6 +24,25 @@
     "no-standalone-expect": "allow",
     "require-post-message-target-origin": "allow"
   },
+  "overrides": [
+    {
+      "files": ["**/*.spec.ts", "**/*.spec.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@playwright/test",
+                "importNames": ["test"],
+                "message": "Import `test` from `@dictybase/playwright-config` so shared fixtures (such as GA opt-out) are applied."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
   "settings": {
     "react": {
       "version": "detect"

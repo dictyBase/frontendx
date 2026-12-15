@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test"
+import { test, expect } from "@dictybase/playwright-config"
 import { PublicationQueryResult } from "dicty-graphql-schema"
 import { publicationQueryData } from "./utils/gqlRequestData"
 
