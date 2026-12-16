@@ -10,8 +10,8 @@ import {
   StockSearchFieldEnum,
 } from "dicty-graphql-schema"
 import { GeneralSearch } from "../features/NewHome/GeneralSearch"
-import { RECENT_SEARCHES_LIMIT } from "../features/NewHome/RecentStockSearches"
 import { QUERY_LIMIT, MIN_CHARS } from "../features/NewHome/types"
+import { RECENT_SEARCHES_FETCH_LIMIT } from "../hooks/useRecentStockSearches"
 
 const navigateMock = vi.fn()
 const arrowDownKey = "{ArrowDown}"
@@ -82,7 +82,7 @@ const strainOnlySuggestionsMock = {
 const recentSearchesMock = {
   request: {
     query: RecentStockSearchesDocument,
-    variables: { limit: RECENT_SEARCHES_LIMIT },
+    variables: { limit: RECENT_SEARCHES_FETCH_LIMIT },
   },
   result: {
     data: {

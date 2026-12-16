@@ -31,6 +31,7 @@
     "@dictybase/hook-dsc": "*",
     "@dictybase/ui-dsc": "*",
     "jotai": "2.16.0",
+    "obscenity": "^0.4.6",
     "ui-user": "*"
   },
   "devDependencies": {
