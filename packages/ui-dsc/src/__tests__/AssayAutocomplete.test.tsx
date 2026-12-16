@@ -1,30 +1,34 @@
-import { vi, expect, test, beforeEach } from "vitest"
+import { vi, expect, test } from "vitest"
 import { render, screen } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
 import { useForm, FormProvider, type Resolver } from "react-hook-form"
-import { useListPhenotypeAssaysLazyQuery } from "dicty-graphql-schema"
 import { AssayAutocomplete } from "../catalog/AssayAutocomplete"
-
-vi.mock("dicty-graphql-schema", () => ({
-  useListPhenotypeAssaysLazyQuery: vi.fn(),
-}))
 
 type FormValues = {
   assay: string
 }
 
-const mockGetAssays = vi.fn()
 const WESTERN_BLOT = "Western blot"
 
-beforeEach(() => {
-  vi.clearAllMocks()
-  vi.mocked(useListPhenotypeAssaysLazyQuery).mockReturnValue([
-    mockGetAssays,
-    {
-      data: { listPhenotypeAssays: [WESTERN_BLOT, "Northern blot"] },
-      loading: false,
-    } as any,
-  ])
+const createResolvedPromise = () => {
+  const options = [WESTERN_BLOT, "Northern blot"]
+  const promise = Promise.resolve(options) as Promise<Array<string>> & {
+    status?: string
+    value?: Array<string>
+  }
+  promise.status = "fulfilled"
+  promise.value = options
+  return promise
+}
+
+vi.mock("../catalog/useOntologyOptions", async () => {
+  const actual = await vi.importActual<
+    typeof import("../catalog/useOntologyOptions")
+  >("../catalog/useOntologyOptions")
+  return {
+    ...actual,
+    preloadOntologyOptions: () => createResolvedPromise(),
+  }
 })
 
 const resolver: Resolver<FormValues> = async (values) => ({
@@ -49,15 +53,15 @@ const WrappedAssayAutocomplete = () => {
   )
 }
 
-test("should render Assay autocomplete field and trigger lazy query on input change", async () => {
+test("should render Assay autocomplete field with ontology options", async () => {
   render(<WrappedAssayAutocomplete />)
   const input = screen.getByLabelText("Assay")
   expect(input).toBeInTheDocument()
 
-  await userEvent.type(input, "West")
-  expect(mockGetAssays).toHaveBeenCalledWith({
-    variables: { search: "West" },
-  })
+  await userEvent.click(input)
+  expect(
+    await screen.findByRole("option", { name: WESTERN_BLOT }),
+  ).toBeInTheDocument()
 })
 
 test("should select and clear an option in AssayAutocomplete", async () => {
@@ -78,13 +82,4 @@ test("should display validation error helper text when assay has an error", asyn
   render(<WrappedAssayAutocomplete />)
   await userEvent.click(screen.getByRole("button", { name: "Submit" }))
   expect(screen.getByText("Assay is required")).toBeInTheDocument()
-})
-
-test("should render loading indicator when query is loading", () => {
-  vi.mocked(useListPhenotypeAssaysLazyQuery).mockReturnValue([
-    mockGetAssays,
-    { data: undefined, loading: true } as any,
-  ])
-  render(<WrappedAssayAutocomplete />)
-  expect(screen.getByRole("progressbar")).toBeInTheDocument()
 })

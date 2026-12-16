@@ -1,6 +1,7 @@
-import { Grid, GridSize } from "@mui/material"
+import { Suspense } from "react"
+import { CircularProgress, Grid, GridSize } from "@mui/material"
 import { PhenotypeLeftPanel } from "./PhenotypeLeftPanel"
-import { PhenotypeReferencePanel } from "./PhenotypeReferencePanel"
+import { PublicationReferencePanel } from "./PublicationReferencePanel"
 
 const gridItemSizingLeft: { [key: string]: GridSize } = {
   xs: 5,
@@ -18,13 +19,22 @@ const gridItemSizingRight: { [key: string]: GridSize } = {
   xl: 7,
 }
 
+/**
+ * Renders the two-column content layout for the Add Phenotype dialog,
+ * containing the ontology-backed phenotype/environment/assay fields on the left
+ * and the publication reference lookup panel on the right.
+ *
+ * @returns The rendered AddPhenotypeFormContent component.
+ */
 const AddPhenotypeFormContent = () => (
   <Grid container direction="row" spacing={2} wrap="nowrap">
     <Grid {...gridItemSizingLeft} item>
-      <PhenotypeLeftPanel />
+      <Suspense fallback={<CircularProgress size={20} />}>
+        <PhenotypeLeftPanel />
+      </Suspense>
     </Grid>
     <Grid sx={{ width: "20rem" }} {...gridItemSizingRight} item>
-      <PhenotypeReferencePanel />
+      <PublicationReferencePanel />
     </Grid>
   </Grid>
 )
