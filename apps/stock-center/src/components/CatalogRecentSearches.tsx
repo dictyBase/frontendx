@@ -1,12 +1,10 @@
 import { Box, ButtonBase, Typography } from "@mui/material"
-import { match, P } from "ts-pattern"
 import { pipe } from "fp-ts/function"
-import { map as Amap } from "fp-ts/Array"
+import { map as Amap, isNonEmpty as AisNonEmpty } from "fp-ts/Array"
 import { match as Bmatch } from "fp-ts/boolean"
-import { useRecentStockSearchesQuery } from "dicty-graphql-schema"
+import { useRecentStockSearches } from "../hooks/useRecentStockSearches"
 
 const CATALOG_RECENT_SEARCHES_LIMIT = 5
-const SEARCH_FETCH_POLICY = "cache-and-network" as const
 
 const PILL_BORDER_RADIUS = "9999px"
 const PILL_PADDING = "6px 14px"
@@ -86,88 +84,74 @@ const CatalogRecentSearches = ({
   activeQuery = "",
   onSelectSearch,
 }: CatalogRecentSearchesProperties) => {
-  const result = useRecentStockSearchesQuery({
-    variables: { limit: CATALOG_RECENT_SEARCHES_LIMIT },
-    fetchPolicy: SEARCH_FETCH_POLICY,
-  })
+  const searches = useRecentStockSearches(CATALOG_RECENT_SEARCHES_LIMIT)
 
-  return match(result)
-    .with(
-      {
-        data: {
-          recentStockSearches: P.select(
-            P.when((searches) => searches.length > 0),
-          ),
-        },
-      },
-      (searches) => (
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: ALIGN_CENTER,
-            flexWrap: FLEX_WRAP,
-            gap: GAP_MEDIUM,
-            mb: "16px",
-          }}>
-          <Typography
-            component="span"
-            sx={{
-              fontSize: PILL_FONT_SIZE,
-              fontWeight: FONT_WEIGHT_MEDIUM,
-              color: "#718096",
-              lineHeight: LINE_HEIGHT_DEFAULT,
-            }}>
-            Recent searches:
-          </Typography>
-          <Box
-            sx={{
-              display: "flex",
-              alignItems: ALIGN_CENTER,
-              flexWrap: FLEX_WRAP,
-              gap: GAP_MEDIUM,
-            }}>
-            {pipe(
-              searches,
-              Amap(({ query }) => {
-                const pillStyle = getRecentSearchPillStyle(
-                  activeQuery === query,
-                )
-                return (
-                  <ButtonBase
-                    key={query}
-                    onClick={() => onSelectSearch(query)}
-                    sx={{
-                      margin: 0,
-                      padding: PILL_PADDING,
-                      borderRadius: PILL_BORDER_RADIUS,
-                      border: "1.5px solid",
-                      backgroundColor: pillStyle.backgroundColor,
-                      borderColor: pillStyle.borderColor,
-                      transition: "all 0.2s",
-                      cursor: "pointer",
-                      "&:hover": {
-                        backgroundColor: pillStyle.hoverBackgroundColor,
-                      },
-                    }}>
-                    <Typography
-                      component="span"
-                      sx={{
-                        fontSize: PILL_FONT_SIZE,
-                        color: pillStyle.labelColor,
-                        fontWeight: pillStyle.labelFontWeight,
-                        lineHeight: LINE_HEIGHT_DEFAULT,
-                      }}>
-                      {query}
-                    </Typography>
-                  </ButtonBase>
-                )
-              }),
-            )}
-          </Box>
-        </Box>
-      ),
-    )
-    .otherwise(() => <></>)
+  if (!AisNonEmpty(searches)) return <></>
+
+  return (
+    <Box
+      sx={{
+        display: "flex",
+        alignItems: ALIGN_CENTER,
+        flexWrap: FLEX_WRAP,
+        gap: GAP_MEDIUM,
+        mb: "16px",
+      }}>
+      <Typography
+        component="span"
+        sx={{
+          fontSize: PILL_FONT_SIZE,
+          fontWeight: FONT_WEIGHT_MEDIUM,
+          color: "#718096",
+          lineHeight: LINE_HEIGHT_DEFAULT,
+        }}>
+        Recent searches:
+      </Typography>
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: ALIGN_CENTER,
+          flexWrap: FLEX_WRAP,
+          gap: GAP_MEDIUM,
+        }}>
+        {pipe(
+          searches,
+          Amap(({ query }) => {
+            const pillStyle = getRecentSearchPillStyle(activeQuery === query)
+            return (
+              <ButtonBase
+                key={query}
+                onClick={() => onSelectSearch(query)}
+                sx={{
+                  margin: 0,
+                  padding: PILL_PADDING,
+                  borderRadius: PILL_BORDER_RADIUS,
+                  border: "1.5px solid",
+                  backgroundColor: pillStyle.backgroundColor,
+                  borderColor: pillStyle.borderColor,
+                  transition: "all 0.2s",
+                  cursor: "pointer",
+                  "&:hover": {
+                    backgroundColor: pillStyle.hoverBackgroundColor,
+                  },
+                }}>
+                <Typography
+                  component="span"
+                  sx={{
+                    fontSize: PILL_FONT_SIZE,
+                    color: pillStyle.labelColor,
+                    fontWeight: pillStyle.labelFontWeight,
+                    lineHeight: LINE_HEIGHT_DEFAULT,
+                  }}>
+                  {query}
+                </Typography>
+              </ButtonBase>
+            )
+          }),
+        )}
+      </Box>
+    </Box>
+  )
 }
 
 export { CatalogRecentSearches, CATALOG_RECENT_SEARCHES_LIMIT }

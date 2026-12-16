@@ -3,15 +3,13 @@ import { render, screen } from "@testing-library/react"
 import { MockedProvider, type MockedResponse } from "@apollo/client/testing"
 import { MemoryRouter } from "react-router-dom"
 import { RecentStockSearchesDocument } from "dicty-graphql-schema"
-import {
-  RecentStockSearches,
-  RECENT_SEARCHES_LIMIT,
-} from "../features/NewHome/RecentStockSearches"
+import { RecentStockSearches } from "../features/NewHome/RecentStockSearches"
+import { RECENT_SEARCHES_FETCH_LIMIT } from "../hooks/useRecentStockSearches"
 
 const recentSearchesMock: MockedResponse = {
   request: {
     query: RecentStockSearchesDocument,
-    variables: { limit: RECENT_SEARCHES_LIMIT },
+    variables: { limit: RECENT_SEARCHES_FETCH_LIMIT },
   },
   result: {
     data: {
@@ -27,7 +25,7 @@ const recentSearchesMock: MockedResponse = {
 const emptyRecentSearchesMock: MockedResponse = {
   request: {
     query: RecentStockSearchesDocument,
-    variables: { limit: RECENT_SEARCHES_LIMIT },
+    variables: { limit: RECENT_SEARCHES_FETCH_LIMIT },
   },
   result: {
     data: {
@@ -39,7 +37,7 @@ const emptyRecentSearchesMock: MockedResponse = {
 const errorRecentSearchesMock: MockedResponse = {
   request: {
     query: RecentStockSearchesDocument,
-    variables: { limit: RECENT_SEARCHES_LIMIT },
+    variables: { limit: RECENT_SEARCHES_FETCH_LIMIT },
   },
   error: new Error("Failed to fetch recent searches"),
 }

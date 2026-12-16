@@ -15,7 +15,7 @@ import {
   PlasmidListFilterDocument,
 } from "dicty-graphql-schema"
 import { cartAtom } from "../cartState"
-import { CATALOG_RECENT_SEARCHES_LIMIT } from "../components/CatalogRecentSearches"
+import { RECENT_SEARCHES_FETCH_LIMIT } from "../hooks/useRecentStockSearches"
 import CatalogSearch from "../pages/catalog/index"
 
 const navigateMock = vi.fn()
@@ -103,7 +103,7 @@ const baseMocks = [
   {
     request: {
       query: RecentStockSearchesDocument,
-      variables: { limit: CATALOG_RECENT_SEARCHES_LIMIT },
+      variables: { limit: RECENT_SEARCHES_FETCH_LIMIT },
     },
     result: {
       data: {
