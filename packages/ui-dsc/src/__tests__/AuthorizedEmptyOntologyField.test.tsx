@@ -48,3 +48,19 @@ test("renders Create button initially and switches to Autocomplete on click", as
     await screen.findByRole("button", { name: /create/i }),
   ).toBeInTheDocument()
 })
+
+test("renders disabled Create button when disabled prop is true", () => {
+  render(
+    <MockedProvider addTypename={false}>
+      <AuthorizedEmptyOntologyField
+        id="DBS0236123"
+        field="mutagenesis_method"
+        label="Mutagenesis Method"
+        ontologyFile="dicty_mutagenesis_method.json"
+        disabled
+      />
+    </MockedProvider>,
+  )
+
+  expect(screen.getByRole("button", { name: /create/i })).toBeDisabled()
+})

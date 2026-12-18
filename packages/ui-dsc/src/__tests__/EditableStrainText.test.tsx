@@ -44,3 +44,17 @@ test("should call setIsEditing with true when edit button is clicked", async () 
   expect(mockSetIsEditing).toHaveBeenCalledWith(true)
   expect(mockSetIsEditing).toHaveBeenCalledTimes(1)
 })
+
+test("should disable edit button when disabled prop is true", () => {
+  const mockSetIsEditing = vi.fn()
+
+  render(
+    <EditableStrainText
+      text="Some text"
+      setIsEditing={mockSetIsEditing}
+      disabled
+    />,
+  )
+
+  expect(screen.getByRole("button", { name: /edit/i })).toBeDisabled()
+})

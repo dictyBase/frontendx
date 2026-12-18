@@ -360,6 +360,19 @@ const nordicThemeOptionsV5: ThemeOptionsV5 = {
     },
     MuiAutocomplete: {
       styleOverrides: {
+        listbox: ({ theme }) => ({
+          "& .MuiAutocomplete-option": {
+            "&.Mui-focused, &.Mui-focusVisible": {
+              backgroundColor: theme.palette.tertiary.light,
+              color: theme.palette.text.primary,
+            },
+            '&[aria-selected="true"], &[aria-selected="true"].Mui-focused, &[aria-selected="true"].Mui-focusVisible':
+              {
+                backgroundColor: theme.palette.primary.main,
+                color: theme.palette.primary.contrastText,
+              },
+          },
+        }),
         option: ({ theme }) => ({
           "&.Mui-focused, &.Mui-focusVisible": {
             backgroundColor: theme.palette.tertiary.light,

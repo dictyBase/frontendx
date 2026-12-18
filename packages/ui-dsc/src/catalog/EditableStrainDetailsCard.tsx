@@ -1,4 +1,4 @@
-import React, { ReactNode } from "react"
+import React from "react"
 import Box from "@mui/material/Box"
 import Grid from "@mui/material/Grid"
 import Card from "@mui/material/Card"
@@ -59,27 +59,29 @@ import { DetailsRow } from "../types"
  * @param id - Strain ID.
  * @param field - Scalar strain field key.
  * @param value - Current string value of the field.
- * @param displayValue - Optional custom ReactNode to render in read mode.
+ * @param disabled - Whether the Edit/Create button is disabled.
  * @returns The rendered AuthorizedStrainText or AuthorizedEmptyStrainText element.
  */
 const renderEditableTextRow = (
   id: string,
   field: StrainTextEditableField,
   value: string | null | undefined,
-  displayValue?: ReactNode,
+  disabled = false,
 ) =>
   pipe(
     value,
     OfromNullable,
     OflatMap(OfromPredicate(not(SisEmpty))),
     Omatch(
-      () => <AuthorizedEmptyStrainText id={id} field={field} />,
+      () => (
+        <AuthorizedEmptyStrainText id={id} field={field} disabled={disabled} />
+      ),
       (text) => (
         <AuthorizedStrainText
           id={id}
           field={field}
           text={text}
-          displayValue={displayValue}
+          disabled={disabled}
         />
       ),
     ),
@@ -168,6 +170,7 @@ const renderEditableCharacteristicsRow = (
  * @param label - Display label for the Autocomplete input.
  * @param ontologyFile - OBO Graph JSON filename.
  * @param currentValue - Current string value of the field.
+ * @param disabled - Whether the Edit/Create button is disabled.
  * @returns The rendered ontology field control.
  */
 const renderEditableOntologyRow = (
@@ -176,6 +179,7 @@ const renderEditableOntologyRow = (
   label: string,
   ontologyFile: OntologyFile,
   currentValue: string | null | undefined,
+  disabled = false,
 ) =>
   pipe(
     currentValue,
@@ -188,6 +192,7 @@ const renderEditableOntologyRow = (
           field={field}
           label={label}
           ontologyFile={ontologyFile}
+          disabled={disabled}
         />
       ),
       (value) => (
@@ -197,6 +202,7 @@ const renderEditableOntologyRow = (
           label={label}
           ontologyFile={ontologyFile}
           value={value}
+          disabled={disabled}
         />
       ),
     ),
@@ -263,11 +269,13 @@ const renderEditableGenesRow = (
  *
  * @param strainId - Strain ID.
  * @param genotypes - Genotypes array from the query.
+ * @param disabled - Whether the Edit/Create button is disabled.
  * @returns The rendered Genotype control.
  */
 const renderEditableGenotypeRow = (
   strainId: string,
   genotypes: NonNullable<StrainQuery["strain"]>["genotypes"],
+  disabled = false,
 ) =>
   pipe(
     genotypes,
@@ -275,13 +283,20 @@ const renderEditableGenotypeRow = (
     OflatMap(Ahead),
     OflatMap(OfromPredicate(not(SisEmpty))),
     Omatch(
-      () => <AuthorizedEmptyStrainText id={strainId} field="genotypes" />,
+      () => (
+        <AuthorizedEmptyStrainText
+          id={strainId}
+          field="genotypes"
+          disabled={disabled}
+        />
+      ),
       (genotype) => (
         <AuthorizedStrainText
           id={strainId}
           field="genotypes"
           text={genotype}
           displayValue={<GenotypesDisplay genotypes={genotype} />}
+          disabled={disabled}
         />
       ),
     ),
@@ -362,11 +377,16 @@ const strainRowsGenerator = (
   {
     id: 3,
     title: "Systematic Name",
-    content: pipe(
-      data.systematic_name,
-      OfromNullable,
-      OflatMap(OfromPredicate(not(SisEmpty))),
-      OgetOrElse(() => data.id),
+    content: renderEditableTextRow(
+      data.id,
+      "systematic_name",
+      pipe(
+        data.systematic_name,
+        OfromNullable,
+        OflatMap(OfromPredicate(not(SisEmpty))),
+        OgetOrElse(() => data.id),
+      ),
+      true,
     ),
   },
   {
@@ -383,6 +403,7 @@ const strainRowsGenerator = (
       "Genetic Modification",
       OntologyFile.GENETIC_MODIFICATION,
       data.genetic_modification,
+      true,
     ),
   },
   {
@@ -394,6 +415,7 @@ const strainRowsGenerator = (
       "Mutagenesis Method",
       OntologyFile.MUTAGENESIS_METHOD,
       data.mutagenesis_method,
+      true,
     ),
   },
   {
@@ -414,7 +436,7 @@ const strainRowsGenerator = (
   {
     id: 10,
     title: "Genotype",
-    content: renderEditableGenotypeRow(data.id, data.genotypes),
+    content: renderEditableGenotypeRow(data.id, data.genotypes, true),
   },
   {
     id: 11,

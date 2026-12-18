@@ -4,14 +4,20 @@ import { userEvent } from "@testing-library/user-event"
 import { AuthorizedEmptyStrainText } from "../catalog/AuthorizedEmptyStrainText"
 
 const PLACEHOLDER_TEXT = "Enter text"
+const STRAIN_ID = "DBS0236123"
 
 vi.mock("../catalog/CreatableStrainText", () => ({
   CreatableStrainText: ({
     setIsCreating,
+    disabled = false,
   }: {
     setIsCreating: (value: boolean) => void
+    disabled?: boolean
   }) => (
-    <button type="button" onClick={() => setIsCreating(true)}>
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={() => setIsCreating(true)}>
       Create
     </button>
   ),
@@ -36,15 +42,23 @@ vi.mock("../catalog/CreatingStrainText", () => ({
 }))
 
 test("should render CreatableStrainText in initial state", () => {
-  render(<AuthorizedEmptyStrainText id="DBS0236123" field="plasmid" />)
+  render(<AuthorizedEmptyStrainText id={STRAIN_ID} field="plasmid" />)
 
   expect(screen.getByRole("button", { name: /create/i })).toBeInTheDocument()
+})
+
+test("should pass disabled prop to CreatableStrainText", () => {
+  render(
+    <AuthorizedEmptyStrainText id={STRAIN_ID} field="genotypes" disabled />,
+  )
+
+  expect(screen.getByRole("button", { name: /create/i })).toBeDisabled()
 })
 
 test("should switch to CreatingStrainText when create is clicked and back on cancel", async () => {
   const user = userEvent.setup()
 
-  render(<AuthorizedEmptyStrainText id="DBS0236123" field="plasmid" />)
+  render(<AuthorizedEmptyStrainText id={STRAIN_ID} field="plasmid" />)
 
   await user.click(screen.getByRole("button", { name: /create/i }))
 
