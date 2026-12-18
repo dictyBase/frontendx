@@ -23,3 +23,11 @@ test("should call setIsCreating with true when create button is clicked", async 
   expect(mockSetIsCreating).toHaveBeenCalledWith(true)
   expect(mockSetIsCreating).toHaveBeenCalledTimes(1)
 })
+
+test("should disable create button when disabled prop is true", () => {
+  const mockSetIsCreating = vi.fn()
+
+  render(<CreatableStrainText setIsCreating={mockSetIsCreating} disabled />)
+
+  expect(screen.getByRole("button", { name: /create/i })).toBeDisabled()
+})

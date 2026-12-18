@@ -1,5 +1,5 @@
 import { test, expect } from "vitest"
-import { screen, render } from "@testing-library/react"
+import { screen, render, within } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
 import { MockedProvider } from "@apollo/client/testing"
 import { MemoryRouter } from "react-router-dom"
@@ -7,6 +7,12 @@ import { EditableStrainDetailsCard } from "../catalog/EditableStrainDetailsCard"
 import { strainWithPhenotype, availableStrain } from "../mocks/mockStrain"
 
 const SYSTEMATIC_NAME_TITLE = "Systematic Name"
+const GENETIC_MODIFICATION_TITLE = "Genetic Modification"
+const MUTAGENESIS_METHOD_TITLE = "Mutagenesis Method"
+const GENOTYPE_TITLE = "Genotype"
+
+const getDetailRow = (title: string): HTMLLIElement =>
+  screen.getByText(title).closest("li") as HTMLLIElement
 
 test("Displays strain details", () => {
   render(
@@ -26,12 +32,12 @@ test("Displays strain details", () => {
   expect(screen.getByText("Strain Summary")).toBeVisible()
   expect(screen.getByText(SYSTEMATIC_NAME_TITLE)).toBeVisible()
   expect(screen.getByText("Strain Characteristics")).toBeVisible()
-  expect(screen.getByText("Genetic Modification")).toBeVisible()
-  expect(screen.getByText("Mutagenesis Method")).toBeVisible()
+  expect(screen.getByText(GENETIC_MODIFICATION_TITLE)).toBeVisible()
+  expect(screen.getByText(MUTAGENESIS_METHOD_TITLE)).toBeVisible()
   expect(screen.getByText("Parental Strain")).toBeVisible()
   expect(screen.getByText("Plasmid")).toBeVisible()
   expect(screen.getByText("Associated Gene(s)")).toBeVisible()
-  expect(screen.getByText("Genotype")).toBeVisible()
+  expect(screen.getByText(GENOTYPE_TITLE)).toBeVisible()
   expect(screen.getByText("Species")).toBeVisible()
   expect(screen.getByText("Depositor")).toBeVisible()
   expect(screen.getByText("Reference(s)")).toBeVisible()
@@ -105,7 +111,7 @@ test("Renders gene links and publication references with Edit button", () => {
   expect(screen.getByTestId("publication-display")).toBeInTheDocument()
 })
 
-test("Renders Systematic Name field as read-only without Edit or Create buttons", () => {
+test("Disables Edit buttons for Systematic Name, Genetic Modification, Mutagenesis Method, and Genotype", () => {
   render(
     <MockedProvider addTypename={false}>
       <MemoryRouter>
@@ -118,13 +124,63 @@ test("Renders Systematic Name field as read-only without Edit or Create buttons"
     </MockedProvider>,
   )
 
-  const systematicNameLabel = screen.getByText(SYSTEMATIC_NAME_TITLE)
-  const systematicNameRow = systematicNameLabel.closest("li")
+  const systematicNameRow = getDetailRow(SYSTEMATIC_NAME_TITLE)
   expect(systematicNameRow).toHaveTextContent(availableStrain.systematic_name)
-  expect(systematicNameRow?.querySelector("button")).toBeNull()
+  expect(
+    within(systematicNameRow).getByRole("button", { name: /^edit$/i }),
+  ).toBeDisabled()
+
+  const geneticModificationRow = getDetailRow(GENETIC_MODIFICATION_TITLE)
+  expect(
+    within(geneticModificationRow).getByRole("button", { name: /^edit$/i }),
+  ).toBeDisabled()
+
+  const mutagenesisMethodRow = getDetailRow(MUTAGENESIS_METHOD_TITLE)
+  expect(
+    within(mutagenesisMethodRow).getByRole("button", { name: /^edit$/i }),
+  ).toBeDisabled()
+
+  const genotypeRow = getDetailRow(GENOTYPE_TITLE)
+  expect(
+    within(genotypeRow).getByRole("button", { name: /^edit$/i }),
+  ).toBeDisabled()
 })
 
-test("Displays strain ID in Systematic Name field when systematic_name is empty", () => {
+test("Disables Create buttons when Genetic Modification, Mutagenesis Method, and Genotype are empty", () => {
+  render(
+    <MockedProvider addTypename={false}>
+      <MemoryRouter>
+        <EditableStrainDetailsCard
+          data={{
+            ...availableStrain,
+            genetic_modification: "",
+            mutagenesis_method: "",
+            genotypes: [],
+          }}
+          tabValue={0}
+          setTabValue={() => {}}
+        />
+      </MemoryRouter>
+    </MockedProvider>,
+  )
+
+  const geneticModificationRow = getDetailRow(GENETIC_MODIFICATION_TITLE)
+  expect(
+    within(geneticModificationRow).getByRole("button", { name: /^create$/i }),
+  ).toBeDisabled()
+
+  const mutagenesisMethodRow = getDetailRow(MUTAGENESIS_METHOD_TITLE)
+  expect(
+    within(mutagenesisMethodRow).getByRole("button", { name: /^create$/i }),
+  ).toBeDisabled()
+
+  const genotypeRow = getDetailRow(GENOTYPE_TITLE)
+  expect(
+    within(genotypeRow).getByRole("button", { name: /^create$/i }),
+  ).toBeDisabled()
+})
+
+test("Displays strain ID in Systematic Name field with disabled Edit button when systematic_name is empty", () => {
   render(
     <MockedProvider addTypename={false}>
       <MemoryRouter>
@@ -137,9 +193,11 @@ test("Displays strain ID in Systematic Name field when systematic_name is empty"
     </MockedProvider>,
   )
 
-  const systematicNameLabel = screen.getByText(SYSTEMATIC_NAME_TITLE)
-  const systematicNameRow = systematicNameLabel.closest("li")
+  const systematicNameRow = getDetailRow(SYSTEMATIC_NAME_TITLE)
   expect(systematicNameRow).toHaveTextContent(availableStrain.id)
+  expect(
+    within(systematicNameRow).getByRole("button", { name: /^edit$/i }),
+  ).toBeDisabled()
 })
 
 test("If the strain has 0 phenotypes, still renders the `Phenotypes` tab and prominent Add Phenotype option", () => {

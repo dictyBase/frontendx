@@ -10,24 +10,32 @@ type AuthorizedEmptyStrainTextProperties = {
   id: string
   /** Strain field key to populate */
   field: StrainTextEditableField
+  /** Whether the Create button is disabled */
+  disabled?: boolean
 }
 
 /**
  * Toggles an empty single-value strain field between the Create button and inline text editor.
  *
- * @param properties - Strain ID and field key.
+ * @param properties - Strain ID, field key, and optional disabled flag.
  * @returns The rendered AuthorizedEmptyStrainText component.
  */
 const AuthorizedEmptyStrainText = ({
   id,
   field,
+  disabled = false,
 }: AuthorizedEmptyStrainTextProperties) => {
   const [isCreating, setIsCreating] = useState(false)
 
   return pipe(
     isCreating,
     Bmatch(
-      () => <CreatableStrainText setIsCreating={setIsCreating} />,
+      () => (
+        <CreatableStrainText
+          setIsCreating={setIsCreating}
+          disabled={disabled}
+        />
+      ),
       () => (
         <CreatingStrainText
           setIsCreating={setIsCreating}
