@@ -25,6 +25,8 @@ type AuthorizedOntologyFieldProperties = {
   ontologyFile: OntologyFile | string
   /** Current value of the field */
   value: string
+  /** Whether the Edit button is disabled */
+  disabled?: boolean
 }
 
 /**
@@ -32,7 +34,7 @@ type AuthorizedOntologyFieldProperties = {
  * between read mode and the constrained `EditingOntologyField` selector, preloading
  * the OBO Graph options non-blockingly on mount.
  *
- * @param properties - Strain ID, field key, input label, ontology filename, and current value.
+ * @param properties - Strain ID, field key, input label, ontology filename, current value, and disabled flag.
  * @returns The rendered AuthorizedOntologyField component.
  */
 const AuthorizedOntologyField = ({
@@ -41,6 +43,7 @@ const AuthorizedOntologyField = ({
   label,
   ontologyFile,
   value,
+  disabled = false,
 }: AuthorizedOntologyFieldProperties) => {
   const [isEditing, setIsEditing] = useState(false)
   const url = getOntologyJsonUrl(ontologyFile)
@@ -64,7 +67,11 @@ const AuthorizedOntologyField = ({
     isEditing,
     Bmatch(
       () => (
-        <EditableStrainText setIsEditing={handleSetIsEditing} text={value} />
+        <EditableStrainText
+          setIsEditing={handleSetIsEditing}
+          text={value}
+          disabled={disabled}
+        />
       ),
       () => (
         <EditingOntologyField

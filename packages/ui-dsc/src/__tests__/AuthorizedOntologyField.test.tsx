@@ -50,3 +50,21 @@ test("renders initial value with Edit button and switches to Autocomplete on cli
   await user.click(screen.getByRole("button", { name: /cancel/i }))
   expect(await screen.findByText(INITIAL_VALUE)).toBeInTheDocument()
 })
+
+test("renders disabled Edit button when disabled prop is true", () => {
+  render(
+    <MockedProvider addTypename={false}>
+      <AuthorizedOntologyField
+        id="DBS0236123"
+        field="genetic_modification"
+        label="Genetic Modification"
+        ontologyFile="dicty_genetic_modification.json"
+        value={INITIAL_VALUE}
+        disabled
+      />
+    </MockedProvider>,
+  )
+
+  expect(screen.getByText(INITIAL_VALUE)).toBeInTheDocument()
+  expect(screen.getByRole("button", { name: /^edit$/i })).toBeDisabled()
+})

@@ -15,18 +15,21 @@ type EditableStrainTextProperties = {
   displayValue?: ReactNode
   /** State setter to switch into editing mode */
   setIsEditing: Dispatch<SetStateAction<boolean>>
+  /** Whether the Edit button is disabled */
+  disabled?: boolean
 }
 
 /**
  * Displays a strain field's value along with an Edit button to enter inline editing mode.
  *
- * @param properties - Field text, optional display ReactNode, and edit state setter.
+ * @param properties - Field text, optional display ReactNode, edit state setter, and disabled flag.
  * @returns The rendered EditableStrainText component.
  */
 const EditableStrainText = ({
   text,
   displayValue,
   setIsEditing,
+  disabled = false,
 }: EditableStrainTextProperties) => {
   const handleClick = () => {
     setIsEditing(true)
@@ -46,7 +49,11 @@ const EditableStrainText = ({
       spacing={1}>
       <div>{renderedContent}</div>
       <Stack direction="row" spacing={1} justifyContent="flex-end">
-        <Button variant="contained" color="primary" onClick={handleClick}>
+        <Button
+          variant="contained"
+          color="primary"
+          disabled={disabled}
+          onClick={handleClick}>
           Edit
         </Button>
       </Stack>

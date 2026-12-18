@@ -23,6 +23,8 @@ type AuthorizedEmptyOntologyFieldProperties = {
   label: string
   /** Ontology JSON file name */
   ontologyFile: OntologyFile | string
+  /** Whether the Create button is disabled */
+  disabled?: boolean
 }
 
 /**
@@ -30,7 +32,7 @@ type AuthorizedEmptyOntologyFieldProperties = {
  * between a Create button and the constrained `EditingOntologyField` selector, preloading
  * the OBO Graph options non-blockingly on mount.
  *
- * @param properties - Strain ID, field key, input label, and ontology filename.
+ * @param properties - Strain ID, field key, input label, ontology filename, and disabled flag.
  * @returns The rendered AuthorizedEmptyOntologyField component.
  */
 const AuthorizedEmptyOntologyField = ({
@@ -38,6 +40,7 @@ const AuthorizedEmptyOntologyField = ({
   field,
   label,
   ontologyFile,
+  disabled = false,
 }: AuthorizedEmptyOntologyFieldProperties) => {
   const [isCreating, setIsCreating] = useState(false)
   const url = getOntologyJsonUrl(ontologyFile)
@@ -60,7 +63,12 @@ const AuthorizedEmptyOntologyField = ({
   return pipe(
     isCreating,
     Bmatch(
-      () => <CreatableStrainText setIsCreating={handleSetIsCreating} />,
+      () => (
+        <CreatableStrainText
+          setIsCreating={handleSetIsCreating}
+          disabled={disabled}
+        />
+      ),
       () => (
         <EditingOntologyField
           id={id}

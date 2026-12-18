@@ -13,12 +13,14 @@ type AuthorizedStrainTextProperties = {
   text: string
   /** Optional custom ReactNode to display in read mode */
   displayValue?: ReactNode
+  /** Whether the Edit button is disabled */
+  disabled?: boolean
 }
 
 /**
  * Toggles a populated single-value strain field between read mode and inline edit mode.
  *
- * @param properties - Strain ID, field name, current text, and optional custom display node.
+ * @param properties - Strain ID, field name, current text, optional custom display node, and disabled flag.
  * @returns The rendered AuthorizedStrainText component.
  */
 const AuthorizedStrainText = ({
@@ -26,6 +28,7 @@ const AuthorizedStrainText = ({
   field,
   text,
   displayValue,
+  disabled = false,
 }: AuthorizedStrainTextProperties) => {
   const [isEditing, setIsEditing] = useState(false)
 
@@ -37,6 +40,7 @@ const AuthorizedStrainText = ({
           setIsEditing={setIsEditing}
           text={text}
           displayValue={displayValue}
+          disabled={disabled}
         />
       ),
       () => (
