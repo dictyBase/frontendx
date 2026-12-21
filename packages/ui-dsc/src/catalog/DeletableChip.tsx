@@ -221,8 +221,8 @@ const DeletableChip = ({
               sx={{
                 width: 28,
                 height: 28,
-                bgcolor: "action.selected",
-                color: "text.primary",
+                bgcolor: "grey.400",
+                color: "common.white",
                 "&:hover": {
                   bgcolor: "action.hover",
                 },
