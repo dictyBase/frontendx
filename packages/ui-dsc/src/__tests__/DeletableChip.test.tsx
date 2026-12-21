@@ -124,3 +124,25 @@ test("should show error alert when delete operation fails", async () => {
   const alert = await screen.findByText(errorMessage)
   expect(alert).toBeInTheDocument()
 })
+
+test("should disable chip and ignore delete clicks when disabled prop is true", () => {
+  const mockHandleDelete = vi.fn(() => TEright({}))
+
+  render(
+    <DeletableChip
+      label={TEST_LABEL}
+      handleDelete={mockHandleDelete}
+      disabled
+    />,
+  )
+
+  const chip = screen.getByText(TEST_LABEL).closest(".MuiChip-root")
+  expect(chip).toHaveClass("Mui-disabled")
+
+  screen
+    .getByTestId("CancelIcon")
+    .dispatchEvent(new MouseEvent("click", { bubbles: true }))
+
+  expect(screen.getByText(DELETE_CONFIRMATION_TEXT)).not.toBeVisible()
+  expect(mockHandleDelete).not.toHaveBeenCalled()
+})

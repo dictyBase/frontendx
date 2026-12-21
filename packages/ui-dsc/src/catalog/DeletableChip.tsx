@@ -29,25 +29,36 @@ type DeletableChipProperties = {
   href?: string
   /** Handler invoked when deletion is confirmed */
   handleDelete: (value: string) => TaskEither<UpdateStrainError, unknown>
+  /** Whether deleting the chip is disabled */
+  disabled?: boolean
 }
 
 /**
  * Chip component with a two-step inline confirmation before deleting an item.
  *
- * @param properties - Chip label, optional href, and delete TaskEither callback.
+ * @param properties - Chip label, optional href, delete TaskEither callback, and disabled flag.
  * @returns The rendered DeletableChip component.
  */
 const DeletableChip = ({
   label,
   href,
   handleDelete,
+  disabled = false,
 }: DeletableChipProperties) => {
   const [isConfirming, setIsConfirming] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<Option<UpdateStrainError>>(none)
 
   const handleDeleteClick = () => {
-    setIsConfirming(true)
+    pipe(
+      disabled,
+      Bmatch(
+        () => {
+          setIsConfirming(true)
+        },
+        () => {},
+      ),
+    )
   }
 
   const handleConfirm = pipe(
@@ -166,6 +177,7 @@ const DeletableChip = ({
               <Chip
                 label={chipLabel}
                 onDelete={handleDeleteClick}
+                disabled={disabled}
                 sx={{ bgcolor: "white" }}
               />
             </Grow>

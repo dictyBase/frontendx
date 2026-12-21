@@ -7,6 +7,7 @@ import { EditableStrainDetailsCard } from "../catalog/EditableStrainDetailsCard"
 import { strainWithPhenotype, availableStrain } from "../mocks/mockStrain"
 
 const SYSTEMATIC_NAME_TITLE = "Systematic Name"
+const STRAIN_CHARACTERISTICS_TITLE = "Strain Characteristics"
 const GENETIC_MODIFICATION_TITLE = "Genetic Modification"
 const MUTAGENESIS_METHOD_TITLE = "Mutagenesis Method"
 const GENOTYPE_TITLE = "Genotype"
@@ -31,7 +32,7 @@ test("Displays strain details", () => {
   expect(screen.getByText("Strain Names")).toBeVisible()
   expect(screen.getByText("Strain Summary")).toBeVisible()
   expect(screen.getByText(SYSTEMATIC_NAME_TITLE)).toBeVisible()
-  expect(screen.getByText("Strain Characteristics")).toBeVisible()
+  expect(screen.getByText(STRAIN_CHARACTERISTICS_TITLE)).toBeVisible()
   expect(screen.getByText(GENETIC_MODIFICATION_TITLE)).toBeVisible()
   expect(screen.getByText(MUTAGENESIS_METHOD_TITLE)).toBeVisible()
   expect(screen.getByText("Parental Strain")).toBeVisible()
@@ -111,7 +112,7 @@ test("Renders gene links and publication references with Edit button", () => {
   expect(screen.getByTestId("publication-display")).toBeInTheDocument()
 })
 
-test("Disables Edit buttons for Systematic Name, Genetic Modification, Mutagenesis Method, and Genotype", () => {
+test("Disables editing buttons for Systematic Name, Strain Characteristics, Genetic Modification, Mutagenesis Method, and Genotype", () => {
   render(
     <MockedProvider addTypename={false}>
       <MemoryRouter>
@@ -130,6 +131,11 @@ test("Disables Edit buttons for Systematic Name, Genetic Modification, Mutagenes
     within(systematicNameRow).getByRole("button", { name: /^edit$/i }),
   ).toBeDisabled()
 
+  const strainCharacteristicsRow = getDetailRow(STRAIN_CHARACTERISTICS_TITLE)
+  expect(
+    within(strainCharacteristicsRow).getByRole("button", { name: /^create$/i }),
+  ).toBeDisabled()
+
   const geneticModificationRow = getDetailRow(GENETIC_MODIFICATION_TITLE)
   expect(
     within(geneticModificationRow).getByRole("button", { name: /^edit$/i }),
@@ -146,13 +152,14 @@ test("Disables Edit buttons for Systematic Name, Genetic Modification, Mutagenes
   ).toBeDisabled()
 })
 
-test("Disables Create buttons when Genetic Modification, Mutagenesis Method, and Genotype are empty", () => {
+test("Disables Create buttons when Strain Characteristics, Genetic Modification, Mutagenesis Method, and Genotype are empty", () => {
   render(
     <MockedProvider addTypename={false}>
       <MemoryRouter>
         <EditableStrainDetailsCard
           data={{
             ...availableStrain,
+            characteristics: [],
             genetic_modification: "",
             mutagenesis_method: "",
             genotypes: [],
@@ -163,6 +170,11 @@ test("Disables Create buttons when Genetic Modification, Mutagenesis Method, and
       </MemoryRouter>
     </MockedProvider>,
   )
+
+  const strainCharacteristicsRow = getDetailRow(STRAIN_CHARACTERISTICS_TITLE)
+  expect(
+    within(strainCharacteristicsRow).getByRole("button", { name: /^create$/i }),
+  ).toBeDisabled()
 
   const geneticModificationRow = getDetailRow(GENETIC_MODIFICATION_TITLE)
   expect(

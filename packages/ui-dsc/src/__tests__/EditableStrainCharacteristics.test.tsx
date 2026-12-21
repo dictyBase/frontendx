@@ -60,3 +60,22 @@ test("renders existing characteristics as DeletableChips and opens Autocomplete 
 
   expect(await screen.findByRole("combobox")).toBeInTheDocument()
 })
+
+test("disables chips and Create button when disabled prop is true", () => {
+  mockUpdate.mockReturnValue(TEright({}))
+
+  render(
+    <MockedProvider addTypename={false}>
+      <EditableStrainCharacteristics
+        id="DBS0236123"
+        characteristics={["axenic"]}
+        disabled
+      />
+    </MockedProvider>,
+  )
+
+  expect(screen.getByText("axenic").closest(".MuiChip-root")).toHaveClass(
+    "Mui-disabled",
+  )
+  expect(screen.getByRole("button", { name: /create/i })).toBeDisabled()
+})
