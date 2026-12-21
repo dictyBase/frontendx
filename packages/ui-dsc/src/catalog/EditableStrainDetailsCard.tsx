@@ -137,11 +137,13 @@ const renderEditableListRow = (
  *
  * @param strainId - Strain ID.
  * @param characteristics - Current characteristics array.
+ * @param disabled - Whether editing controls (chip deletion and Create button) are disabled.
  * @returns The rendered Strain Characteristics control.
  */
 const renderEditableCharacteristicsRow = (
   strainId: string,
   characteristics: NonNullable<StrainQuery["strain"]>["characteristics"],
+  disabled = false,
 ) =>
   pipe(
     characteristics,
@@ -150,11 +152,17 @@ const renderEditableCharacteristicsRow = (
     Omap(Asort(SOrd)),
     OgetOrElse((): Array<string> => []),
     Amatch(
-      () => <AuthorizedEmptyStrainCharacteristics id={strainId} />,
+      () => (
+        <AuthorizedEmptyStrainCharacteristics
+          id={strainId}
+          disabled={disabled}
+        />
+      ),
       (sortedCharacteristics) => (
         <EditableStrainCharacteristics
           id={strainId}
           characteristics={sortedCharacteristics}
+          disabled={disabled}
         />
       ),
     ),
@@ -392,7 +400,11 @@ const strainRowsGenerator = (
   {
     id: 4,
     title: "Strain Characteristics",
-    content: renderEditableCharacteristicsRow(data.id, data.characteristics),
+    content: renderEditableCharacteristicsRow(
+      data.id,
+      data.characteristics,
+      true,
+    ),
   },
   {
     id: 5,

@@ -14,6 +14,8 @@ import {
 type AuthorizedEmptyStrainCharacteristicsProperties = {
   /** Strain ID */
   id: string
+  /** Whether the Create button is disabled */
+  disabled?: boolean
 }
 
 /**
@@ -21,11 +23,12 @@ type AuthorizedEmptyStrainCharacteristicsProperties = {
  * the constrained `AddingStrainCharacteristic` selector, preloading the
  * OBO Graph options non-blockingly on mount.
  *
- * @param properties - Strain ID.
+ * @param properties - Strain ID and optional disabled flag.
  * @returns The rendered AuthorizedEmptyStrainCharacteristics component.
  */
 const AuthorizedEmptyStrainCharacteristics = ({
   id,
+  disabled = false,
 }: AuthorizedEmptyStrainCharacteristicsProperties) => {
   const [isCreating, setIsCreating] = useState(false)
   const url = getOntologyJsonUrl(OntologyFile.STRAIN_CHARACTERISTICS)
@@ -48,7 +51,12 @@ const AuthorizedEmptyStrainCharacteristics = ({
   return pipe(
     isCreating,
     Bmatch(
-      () => <CreatableStrainText setIsCreating={handleSetIsCreating} />,
+      () => (
+        <CreatableStrainText
+          setIsCreating={handleSetIsCreating}
+          disabled={disabled}
+        />
+      ),
       () => (
         <AddingStrainCharacteristic
           id={id}

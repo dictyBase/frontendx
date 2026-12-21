@@ -22,18 +22,21 @@ type EditableStrainCharacteristicsProperties = {
   id: string
   /** Current list of strain characteristics */
   characteristics: Array<string>
+  /** Whether editing controls (chip deletion and Create button) are disabled */
+  disabled?: boolean
 }
 
 /**
  * Renders the strain's characteristics as deletable chips with an inline `Create +`
  * button that opens the preloaded `AddingStrainCharacteristic` Autocomplete selector.
  *
- * @param properties - Strain ID and current characteristics array.
+ * @param properties - Strain ID, current characteristics array, and optional disabled flag.
  * @returns The rendered EditableStrainCharacteristics component.
  */
 const EditableStrainCharacteristics = ({
   id,
   characteristics,
+  disabled = false,
 }: EditableStrainCharacteristicsProperties) => {
   const [isAdding, setIsAdding] = useState(false)
   const update = useAuthorizedUpdateStrain()
@@ -74,11 +77,15 @@ const EditableStrainCharacteristics = ({
               key={characteristic}
               label={characteristic}
               handleDelete={handleDelete}
+              disabled={disabled}
             />
           )),
         )}
         {whenNode(not(() => isAdding)(undefined))(() => (
-          <CreatableStrainText setIsCreating={handleSetIsAdding} />
+          <CreatableStrainText
+            setIsCreating={handleSetIsAdding}
+            disabled={disabled}
+          />
         ))}
       </Stack>
       {whenNode(isAdding)(() => (
