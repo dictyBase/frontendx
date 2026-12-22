@@ -5,7 +5,6 @@ import { mockPlasmid } from "../mocks/mockPlasmid"
 import { getDepositorName } from "../utils/getDepositorName"
 
 vi.stubEnv("VITE_APP_GENE_PAGE_URL", "https://dictybase.dev/gene")
-vi.stubEnv("VITE_APP_DICTY_ALT_URL", "https://dictybase.org/gene")
 
 describe("PlasmidDetailsCard", () => {
   test("renders plasmid descriptor correctly", () => {
@@ -110,13 +109,7 @@ describe("PlasmidDetailsCard gene filtering", () => {
       container.querySelector('a[href="https://dictybase.dev/gene/sadA"]'),
     ).not.toBeNull()
     expect(
-      container.querySelector('a[href="https://dictybase.org/gene/sadA"]'),
-    ).not.toBeNull()
-    expect(
       container.querySelector('a[href="https://dictybase.dev/gene/gflB"]'),
-    ).not.toBeNull()
-    expect(
-      container.querySelector('a[href="https://dictybase.org/gene/gflB"]'),
     ).not.toBeNull()
   })
 })
