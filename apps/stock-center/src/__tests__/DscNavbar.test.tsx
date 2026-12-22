@@ -15,12 +15,43 @@ import {
   StockSearchFieldEnum,
 } from "dicty-graphql-schema"
 import { dictyThemeV5, nordicThemeV5 } from "@dictybase/ui-common"
-import { DscNavbar, authButtonSx } from "../components/DscNavbar"
+import type { UserWithRoles } from "@dictybase/auth-mui5"
+import {
+  DscNavbar,
+  authButtonSx,
+  createNavbarItems,
+} from "../components/DscNavbar"
 import { cartAtom } from "../cartState"
 import { QUERY_LIMIT } from "../features/NewHome/types"
 import type { StrainCartItem } from "../types"
 
 const navigateMock = vi.fn()
+
+const useAuthorizationMock = vi.hoisted(() =>
+  vi.fn<
+    () => {
+      isAuthenticated: boolean
+      isAuthorized: boolean
+      isLoading: boolean
+      user: UserWithRoles | undefined
+    }
+  >(() => ({
+    isAuthenticated: false,
+    isAuthorized: false,
+    isLoading: false,
+    user: undefined,
+  })),
+)
+
+vi.mock("@dictybase/auth-mui5", async () => {
+  const original = await vi.importActual<typeof import("@dictybase/auth-mui5")>(
+    "@dictybase/auth-mui5",
+  )
+  return {
+    ...original,
+    useAuthorization: useAuthorizationMock,
+  }
+})
 
 vi.mock("react-router-dom", async () => {
   const original =
@@ -65,6 +96,12 @@ const renderComponent = (store = createStore()) => renderOnPath("/", store)
 
 beforeEach(() => {
   navigateMock.mockClear()
+  useAuthorizationMock.mockReturnValue({
+    isAuthenticated: false,
+    isAuthorized: false,
+    isLoading: false,
+    user: undefined,
+  })
 })
 
 // ── Presence ────────────────────────────────────────────────────────────────
@@ -435,5 +472,148 @@ test("links the Full Catalog item to the catalog page", async () => {
   expect(screen.getByRole("link", { name: /full catalog/i })).toHaveAttribute(
     "href",
     expect.stringContaining("/catalog"),
+  )
+})
+
+// ── Authorized vs unauthorized editable content links ─────────────────────────
+
+const MOCK_STOCK_CENTER_URL = "https://stockcenter.example.com"
+
+const flattenLinks = (isAuthorized: boolean) =>
+  createNavbarItems(MOCK_STOCK_CENTER_URL, isAuthorized).data.flatMap(
+    ({ sections }) =>
+      sections.flatMap((column) => column.flatMap(({ links }) => links)),
+  )
+
+const STATIC_LABELS = new Set([
+  "Stock Center Home",
+  "Full Catalog",
+  "Strains",
+  "Plasmids",
+  "Standard Operating Procedures",
+])
+
+test("points editable content links to /show when unauthorized", () => {
+  const editableLinks = flattenLinks(false).filter(
+    ({ label }) => !STATIC_LABELS.has(label),
+  )
+
+  expect(editableLinks.length).toBeGreaterThan(0)
+  editableLinks.forEach(({ href }) => {
+    expect(href).toMatch(/\/show$/)
+  })
+})
+
+test("points editable content links to /editable when authorized", () => {
+  const editableLinks = flattenLinks(true).filter(
+    ({ label }) => !STATIC_LABELS.has(label),
+  )
+
+  expect(editableLinks.length).toBeGreaterThan(0)
+  editableLinks.forEach(({ href }) => {
+    expect(href).toMatch(/\/editable$/)
+  })
+})
+
+test("keeps static routes unchanged when authorized", () => {
+  const links = new Map(
+    flattenLinks(true).map(({ label, href }) => [label, href]),
+  )
+
+  expect(links.get("Stock Center Home")).toBe(MOCK_STOCK_CENTER_URL)
+  expect(links.get("Full Catalog")).toBe(`${MOCK_STOCK_CENTER_URL}/catalog`)
+  expect(links.get("Strains")).toBe(`${MOCK_STOCK_CENTER_URL}/strains`)
+  expect(links.get("Plasmids")).toBe(`${MOCK_STOCK_CENTER_URL}/plasmids`)
+  expect(links.get("Standard Operating Procedures")).toBe(
+    `${MOCK_STOCK_CENTER_URL}/information/sop/show`,
+  )
+})
+
+test("renders /show hrefs for editable content pages when user is not authorized", async () => {
+  await openStockCenterMenu()
+
+  expect(screen.getByRole("link", { name: /^ordering$/i })).toHaveAttribute(
+    "href",
+    expect.stringMatching(/\/information\/order\/show$/),
+  )
+  expect(screen.getByRole("link", { name: /^faq$/i })).toHaveAttribute(
+    "href",
+    expect.stringMatching(/\/information\/faq\/show$/),
+  )
+})
+
+const MOCK_AUTHORIZED_USER: UserWithRoles = {
+  iss: "https://logto.example.com/oidc",
+  sub: "user-1",
+  aud: "stock-center",
+  exp: 0,
+  iat: 0,
+  name: "Admin User",
+  email: "admin@example.com",
+  roles: ["content-admin"],
+}
+
+test("renders /editable hrefs for editable content pages when user is authorized", async () => {
+  useAuthorizationMock.mockReturnValue({
+    isAuthenticated: true,
+    isAuthorized: true,
+    isLoading: false,
+    user: MOCK_AUTHORIZED_USER,
+  })
+
+  await openStockCenterMenu()
+
+  expect(screen.getByRole("link", { name: /^ordering$/i })).toHaveAttribute(
+    "href",
+    expect.stringMatching(/\/information\/order\/editable$/),
+  )
+  expect(
+    screen.getByRole("link", { name: /^depositing materials$/i }),
+  ).toHaveAttribute(
+    "href",
+    expect.stringMatching(/\/information\/deposit\/editable$/),
+  )
+  expect(
+    screen.getByRole("link", { name: /^payment information$/i }),
+  ).toHaveAttribute(
+    "href",
+    expect.stringMatching(/\/information\/payment\/editable$/),
+  )
+  expect(screen.getByRole("link", { name: /^faq$/i })).toHaveAttribute(
+    "href",
+    expect.stringMatching(/\/information\/faq\/editable$/),
+  )
+  expect(
+    screen.getByRole("link", { name: /standard operating procedures/i }),
+  ).toHaveAttribute("href", expect.stringMatching(/\/information\/sop\/show$/))
+})
+
+test("renders /editable hrefs in Explore, Research, and Community menus when authorized", async () => {
+  useAuthorizationMock.mockReturnValue({
+    isAuthenticated: true,
+    isAuthorized: true,
+    isLoading: false,
+    user: MOCK_AUTHORIZED_USER,
+  })
+
+  const user = userEvent.setup()
+  renderComponent()
+
+  await user.hover(screen.getByRole("navigation", { name: /^explore$/i }))
+  expect(screen.getByRole("link", { name: /^dicty art$/i })).toHaveAttribute(
+    "href",
+    expect.stringMatching(/\/explore\/art\/editable$/),
+  )
+
+  await user.hover(screen.getByRole("navigation", { name: /^research$/i }))
+  expect(screen.getByRole("link", { name: /^techniques$/i })).toHaveAttribute(
+    "href",
+    expect.stringMatching(/\/research\/techniques\/editable$/),
+  )
+
+  await user.hover(screen.getByRole("navigation", { name: /^community$/i }))
+  expect(screen.getByRole("link", { name: /^cite us$/i })).toHaveAttribute(
+    "href",
+    expect.stringMatching(/\/community\/citation\/editable$/),
   )
 })
