@@ -65,29 +65,6 @@ const LinkTag = ({ item, route }: LinkTagProperties) => (
       })}>
       <FontAwesomeIcon icon={faExternalLink} size="xs" />
     </Box>
-    <Box
-      component="a"
-      href={`${import.meta.env.VITE_APP_DICTY_ALT_URL}/${item}`}
-      title={`View ${route} ${item} on dictyBase`}
-      sx={(theme: Theme) => ({
-        display: INLINE_FLEX_DISPLAY,
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: theme.palette.success.main,
-        color: theme.palette.success.contrastText,
-        borderRadius: "50%",
-        width: LINK_ICON_SIZE,
-        height: LINK_ICON_SIZE,
-        transition: LINK_ICON_TRANSITION,
-        "&:hover, &.Mui-focusVisible": {
-          backgroundColor: theme.palette.success.dark,
-        },
-        "& .MuiIcon--fa": {
-          padding: 0,
-        },
-      })}>
-      <FontAwesomeIcon icon={faExternalLink} size="xs" />
-    </Box>
   </Box>
 )
 
