@@ -1,11 +1,35 @@
-import { test, expect } from "vitest"
-import { render, screen } from "@testing-library/react"
+import { vi, test, expect, beforeEach } from "vitest"
+import { render, screen, waitFor } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
 import { MockedProvider } from "@apollo/client/testing"
 import { MemoryRouter } from "react-router-dom"
+import { right as TEright, left as TEleft } from "fp-ts/TaskEither"
 import { Phenotype } from "dicty-graphql-schema"
 import { EditableStrainPhenotypeList } from "../catalog/EditableStrainPhenotypeList"
+import {
+  StrainPhenotypeDeleteErrorType,
+  phenotypeDeleteFailureError,
+} from "../catalog/useAuthorizedDeleteStrainPhenotype"
 import { strainWithPhenotype } from "../mocks/mockStrain"
+
+const mockDeletePhenotype = vi.fn()
+
+vi.mock("../catalog/useAuthorizedDeleteStrainPhenotype", async () => {
+  const actual = await vi.importActual<
+    typeof import("../catalog/useAuthorizedDeleteStrainPhenotype")
+  >("../catalog/useAuthorizedDeleteStrainPhenotype")
+  return {
+    ...actual,
+    useAuthorizedDeleteStrainPhenotype: () => mockDeletePhenotype,
+  }
+})
+
+beforeEach(() => {
+  mockDeletePhenotype.mockReset()
+  mockDeletePhenotype.mockReturnValue(
+    TEright({ data: { deleteStrainPhenotype: { success: true } } }),
+  )
+})
 
 test("displays prominent empty state and Add Phenotype button when phenotypes array is empty", async () => {
   const user = userEvent.setup()
@@ -30,7 +54,7 @@ test("displays prominent empty state and Add Phenotype button when phenotypes ar
   ).toBeInTheDocument()
 })
 
-test("displays phenotype list items and Add Phenotype button when phenotypes exist", () => {
+test("displays phenotype list items with delete buttons and Add Phenotype button when phenotypes exist", () => {
   render(
     <MockedProvider addTypename={false}>
       <MemoryRouter>
@@ -44,6 +68,117 @@ test("displays phenotype list items and Add Phenotype button when phenotypes exi
 
   expect(screen.getByText("abolished sporulation")).toBeInTheDocument()
   expect(
+    screen.getByRole("button", {
+      name: /delete phenotype abolished sporulation/i,
+    }),
+  ).toBeInTheDocument()
+  expect(
     screen.getByRole("button", { name: /add phenotype/i }),
+  ).toBeInTheDocument()
+})
+
+test("opens confirmation dialog when delete button is clicked and closes without deleting on Cancel", async () => {
+  const user = userEvent.setup()
+
+  render(
+    <MockedProvider addTypename={false}>
+      <MemoryRouter>
+        <EditableStrainPhenotypeList
+          strainId={strainWithPhenotype.id}
+          phenotypes={strainWithPhenotype.phenotypes as Array<Phenotype>}
+        />
+      </MemoryRouter>
+    </MockedProvider>,
+  )
+
+  await user.click(
+    screen.getByRole("button", {
+      name: /delete phenotype abolished sporulation/i,
+    }),
+  )
+
+  expect(
+    screen.getByRole("heading", { name: /delete phenotype/i }),
+  ).toBeInTheDocument()
+  expect(
+    screen.getByText(/are you sure you want to delete this phenotype\?/i),
+  ).toBeInTheDocument()
+
+  await user.click(screen.getByRole("button", { name: /^cancel$/i }))
+
+  await waitFor(() => {
+    expect(
+      screen.queryByRole("heading", { name: /delete phenotype/i }),
+    ).not.toBeInTheDocument()
+  })
+  expect(mockDeletePhenotype).not.toHaveBeenCalled()
+})
+
+test("deletes phenotype and closes confirmation dialog when confirmed", async () => {
+  const user = userEvent.setup()
+  const phenotypes = strainWithPhenotype.phenotypes as Array<Phenotype>
+  const targetPhenotype = phenotypes.find(
+    (item) => item.phenotype === "abolished sporulation",
+  )
+
+  render(
+    <MockedProvider addTypename={false}>
+      <MemoryRouter>
+        <EditableStrainPhenotypeList
+          strainId={strainWithPhenotype.id}
+          phenotypes={phenotypes}
+        />
+      </MemoryRouter>
+    </MockedProvider>,
+  )
+
+  await user.click(
+    screen.getByRole("button", {
+      name: /delete phenotype abolished sporulation/i,
+    }),
+  )
+
+  await user.click(screen.getByRole("button", { name: /^delete$/i }))
+
+  expect(mockDeletePhenotype).toHaveBeenCalledWith(
+    strainWithPhenotype.id,
+    targetPhenotype,
+  )
+  await waitFor(() => {
+    expect(
+      screen.queryByRole("heading", { name: /delete phenotype/i }),
+    ).not.toBeInTheDocument()
+  })
+})
+
+test("displays error alert when phenotype deletion fails", async () => {
+  const user = userEvent.setup()
+  mockDeletePhenotype.mockReturnValue(
+    TEleft({
+      errorType: StrainPhenotypeDeleteErrorType.DELETE,
+      message: phenotypeDeleteFailureError.message,
+    }),
+  )
+
+  render(
+    <MockedProvider addTypename={false}>
+      <MemoryRouter>
+        <EditableStrainPhenotypeList
+          strainId={strainWithPhenotype.id}
+          phenotypes={strainWithPhenotype.phenotypes as Array<Phenotype>}
+        />
+      </MemoryRouter>
+    </MockedProvider>,
+  )
+
+  await user.click(
+    screen.getByRole("button", {
+      name: /delete phenotype abolished sporulation/i,
+    }),
+  )
+  await user.click(screen.getByRole("button", { name: /^delete$/i }))
+
+  expect(
+    await screen.findByText(phenotypeDeleteFailureError.message),
   ).toBeInTheDocument()
 })

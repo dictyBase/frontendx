@@ -2,15 +2,25 @@ import { useEffect, useState } from "react"
 import { Ord as sOrd } from "fp-ts/string"
 import { pipe } from "fp-ts/function"
 import { contramap, Ord } from "fp-ts/lib/Ord"
-import { sort, map, match as Amatch } from "fp-ts/Array"
+import { sort, mapWithIndex, match as Amatch } from "fp-ts/Array"
+import { match as Bmatch } from "fp-ts/boolean"
+import { type Option, none, some, match as Omatch } from "fp-ts/Option"
+import { tapIO as TEtapIO, match as TEmatch } from "fp-ts/TaskEither"
+import { of as IOof } from "fp-ts/IO"
 import { fromMount } from "@dictybase/fp-ts-loom/effect"
-import { runIO } from "@dictybase/fp-ts-loom/run"
+import { runIO, runTask } from "@dictybase/fp-ts-loom/run"
 import { Grid, Paper, Stack, Typography, Button, Dialog } from "@mui/material"
 import ControlPointIcon from "@mui/icons-material/ControlPoint"
 import { Phenotype } from "dicty-graphql-schema"
 import { StrainPhenotypeListHeader } from "./StrainPhenotypeListHeader"
 import { StrainPhenotypeListItem } from "./StrainPhenotypeListItem"
 import { AddPhenotypeForm } from "./AddPhenotypeForm"
+import { DeletePhenotypeDialog } from "./DeletePhenotypeDialog"
+import { StrainEditErrorAlert } from "./StrainEditErrorAlert"
+import {
+  useAuthorizedDeleteStrainPhenotype,
+  type DeleteStrainPhenotypeError,
+} from "./useAuthorizedDeleteStrainPhenotype"
 import {
   OntologyFile,
   getOntologyJsonUrl,
@@ -32,7 +42,8 @@ const byPhenotype: Ord<Phenotype> = pipe(
 /**
  * EditableStrainPhenotypeList displays the list of phenotypes for a strain
  * in the editable view, or a prominent empty-state call-to-action to add a
- * phenotype when the strain currently has none.
+ * phenotype when the strain currently has none. Each row includes a delete
+ * action that opens a confirmation dialog before deleting the phenotype.
  *
  * @param properties - Strain ID and phenotypes array.
  * @returns The rendered EditableStrainPhenotypeList component.
@@ -42,6 +53,12 @@ const EditableStrainPhenotypeList = ({
   phenotypes,
 }: EditableStrainPhenotypeListProperties) => {
   const [isOpen, setIsOpen] = useState(false)
+  const [phenotypeToDelete, setPhenotypeToDelete] =
+    useState<Option<Phenotype>>(none)
+  const [deleteLoading, setDeleteLoading] = useState(false)
+  const [deleteError, setDeleteError] =
+    useState<Option<DeleteStrainPhenotypeError>>(none)
+  const deletePhenotype = useAuthorizedDeleteStrainPhenotype()
 
   useEffect(
     () =>
@@ -59,9 +76,55 @@ const EditableStrainPhenotypeList = ({
   const handleClick = () => {
     setIsOpen(true)
   }
+
   const handleClose = () => {
     setIsOpen(false)
   }
+
+  const handleRequestDelete = (phenotype: Phenotype) => {
+    setDeleteError(none)
+    setPhenotypeToDelete(some(phenotype))
+  }
+
+  const handleCancelDelete = () => {
+    pipe(
+      deleteLoading,
+      Bmatch(
+        () => {
+          setPhenotypeToDelete(none)
+        },
+        () => {},
+      ),
+    )
+  }
+
+  const handleConfirmDelete = (selectedPhenotype: Phenotype) => {
+    pipe(
+      deletePhenotype(strainId, selectedPhenotype),
+      TEtapIO(() =>
+        IOof(() => {
+          setDeleteLoading(true)
+          setDeleteError(none)
+        }),
+      ),
+      TEmatch(
+        (errorValue) => {
+          setDeleteError(some(errorValue))
+          setDeleteLoading(false)
+        },
+        () => {
+          setDeleteLoading(false)
+          setPhenotypeToDelete(none)
+        },
+      ),
+      runTask,
+    )
+  }
+
+  const handleCloseError = () => {
+    setDeleteError(none)
+  }
+
   return (
     <Paper sx={{ width: "100%" }}>
       {pipe(
@@ -93,10 +156,11 @@ const EditableStrainPhenotypeList = ({
               {pipe(
                 nonEmptyPhenotypes,
                 sort(byPhenotype),
-                map((phenotype) => (
+                mapWithIndex((index, phenotype) => (
                   <StrainPhenotypeListItem
-                    key={phenotype.phenotype}
+                    key={`${phenotype.phenotype}-${index}`}
                     data={phenotype}
+                    onDelete={handleRequestDelete}
                   />
                 )),
               )}
@@ -118,6 +182,34 @@ const EditableStrainPhenotypeList = ({
       <Dialog open={isOpen} onClose={handleClose}>
         <AddPhenotypeForm setOpen={setIsOpen} strainId={strainId} />
       </Dialog>
+      {pipe(
+        phenotypeToDelete,
+        Omatch(
+          () => <></>,
+          (selectedPhenotype) => (
+            <DeletePhenotypeDialog
+              open
+              phenotype={selectedPhenotype}
+              loading={deleteLoading}
+              onConfirm={() => handleConfirmDelete(selectedPhenotype)}
+              onClose={handleCancelDelete}
+            />
+          ),
+        ),
+      )}
+      {pipe(
+        deleteError,
+        Omatch(
+          () => <></>,
+          ({ message }) => (
+            <StrainEditErrorAlert
+              open
+              message={message}
+              handleClose={handleCloseError}
+            />
+          ),
+        ),
+      )}
     </Paper>
   )
 }
