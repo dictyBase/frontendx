@@ -1,4 +1,4 @@
-import { useRef, useState } from "react"
+import { useRef, useState, type ReactNode } from "react"
 import {
   AppBar,
   Badge,
@@ -84,187 +84,207 @@ const authButtonSx = (theme: Theme) => ({
   "& button": { color: theme.palette.primary.contrastText },
 })
 
-const createAuthNavbarItems = (
-  frontPageUrl: string,
-  stockCenterUrl: string,
-) => ({
-  data: [
-    {
-      label: "Explore",
-      sections: [
-        [
-          {
-            category: some("EXPLORE"),
-            links: [
-              {
-                label: "Dicty Art",
-                href: `${stockCenterUrl}/explore/art/show`,
-              },
-              {
-                label: "Gallery",
-                href: `${stockCenterUrl}/explore/gallery/show`,
-              },
-              {
-                label: "Learn About Dicty",
-                href: `${stockCenterUrl}/explore/learn/show`,
-              },
-              {
-                label: "Teaching Protocols",
-                href: `${stockCenterUrl}/explore/teach/show`,
-              },
-              {
-                label: "Useful Links",
-                href: `${stockCenterUrl}/explore/links/show`,
-              },
-            ],
-          },
-        ],
-      ],
-    },
-    {
-      label: "Research",
-      sections: [
-        [
-          {
-            category: some("RESEARCH"),
-            links: [
-              {
-                label: "Techniques",
-                href: `${stockCenterUrl}/research/techniques/show`,
-              },
-              {
-                label: "Anatomy Ontology",
-                href: `${stockCenterUrl}/research/ontology/show`,
-              },
-              {
-                label: "Codon Bias Table",
-                href: `${stockCenterUrl}/research/codon/show`,
-              },
-              {
-                label: "Nomenclature Guidelines",
-                href: `${stockCenterUrl}/research/nomenclature/show`,
-              },
-              {
-                label: "Phenotyping",
-                href: `${stockCenterUrl}/research/phenotype/show`,
-              },
-              {
-                label: "Axenic Strain History",
-                href: `${stockCenterUrl}/research/strain-history/show`,
-              },
-              {
-                label: "Track Maxima",
-                href: `${stockCenterUrl}/research/trackmaxima/show`,
-              },
-            ],
-          },
-        ],
-      ],
-    },
-    {
-      label: "Dicty Stock Center",
-      sections: [
-        [
-          {
-            category: some("HOME"),
-            links: [
-              {
-                label: "Stock Center Home",
-                href: `${stockCenterUrl}`,
-              },
-            ],
-          },
-          {
-            category: some("CATALOGS"),
-            links: [
-              {
-                label: "Full Catalog",
-                href: `${stockCenterUrl}${CATALOG_ROUTE}`,
-              },
-              {
-                label: "Strains",
-                href: `${stockCenterUrl}${STRAINS_ROUTE}`,
-              },
-              {
-                label: "Plasmids",
-                href: `${stockCenterUrl}${PLASMIDS_ROUTE}`,
-              },
-            ],
-          },
-        ],
-        [
-          {
-            category: some("INFORMATION"),
-            links: [
-              {
-                label: "Ordering",
-                href: `${stockCenterUrl}/information/order/show`,
-              },
-              {
-                label: "Depositing Materials",
-                href: `${stockCenterUrl}/information/deposit/show`,
-              },
-              {
-                label: "Payment Information",
-                href: `${stockCenterUrl}/information/payment/show`,
-              },
-              {
-                label: "Standard Operating Procedures",
-                href: `${stockCenterUrl}/information/sop/show`,
-              },
-              {
-                label: "FAQ",
-                href: `${stockCenterUrl}/information/faq/show`,
-              },
-            ],
-          },
-        ],
-      ],
-    },
-    {
-      label: "Community",
-      sections: [
-        [
-          {
-            category: some("COMMUNITY"),
-            links: [
-              {
-                label: "Cite Us",
-                href: `${stockCenterUrl}/community/citation/show`,
-              },
-              {
-                label: "Dicty Annual Conferences",
-                href: `${stockCenterUrl}/community/conference/show`,
-              },
-              {
-                label: "Dicty Email Forum",
-                href: `${stockCenterUrl}/community/listserv/show`,
-              },
-              {
-                label: "Dicty Labs",
-                href: `${stockCenterUrl}/community/labs/show`,
-              },
-              {
-                label: "History",
-                href: `${stockCenterUrl}/community/history/show`,
-              },
-              {
-                label: "Jobs",
-                href: `${stockCenterUrl}/community/jobs/show`,
-              },
-              {
-                label: "Community Annotations",
-                href: `${stockCenterUrl}/community/annotations/show`,
-              },
-            ],
-          },
-        ],
-      ],
-    },
-  ],
-})
+/**
+ * Builds the `DscNavbar` dropdown menu data for either an unauthorized or an
+ * authorized user.
+ *
+ * Editable content pages point to `/editable` when `isAuthorized` is `true`
+ * and to `/show` otherwise. Static pages (such as the catalog routes and the
+ * Standard Operating Procedures PDF viewer) keep their fixed routes.
+ *
+ * @param stockCenterUrl - Base URL of the stock center application.
+ * @param isAuthorized - Whether the current user holds an authorized content
+ *   role.
+ * @returns The navigation menu sections rendered by {@link DscNavbar}.
+ */
+const createNavbarItems = (stockCenterUrl: string, isAuthorized = false) => {
+  const authorizationSegment = pipe(
+    isAuthorized,
+    Bmatch(
+      () => "show",
+      () => "editable",
+    ),
+  )
 
-export { createAuthNavbarItems }
+  return {
+    data: [
+      {
+        label: "Explore",
+        sections: [
+          [
+            {
+              category: some("EXPLORE"),
+              links: [
+                {
+                  label: "Dicty Art",
+                  href: `${stockCenterUrl}/explore/art/${authorizationSegment}`,
+                },
+                {
+                  label: "Gallery",
+                  href: `${stockCenterUrl}/explore/gallery/${authorizationSegment}`,
+                },
+                {
+                  label: "Learn About Dicty",
+                  href: `${stockCenterUrl}/explore/learn/${authorizationSegment}`,
+                },
+                {
+                  label: "Teaching Protocols",
+                  href: `${stockCenterUrl}/explore/teach/${authorizationSegment}`,
+                },
+                {
+                  label: "Useful Links",
+                  href: `${stockCenterUrl}/explore/links/${authorizationSegment}`,
+                },
+              ],
+            },
+          ],
+        ],
+      },
+      {
+        label: "Research",
+        sections: [
+          [
+            {
+              category: some("RESEARCH"),
+              links: [
+                {
+                  label: "Techniques",
+                  href: `${stockCenterUrl}/research/techniques/${authorizationSegment}`,
+                },
+                {
+                  label: "Anatomy Ontology",
+                  href: `${stockCenterUrl}/research/ontology/${authorizationSegment}`,
+                },
+                {
+                  label: "Codon Bias Table",
+                  href: `${stockCenterUrl}/research/codon/${authorizationSegment}`,
+                },
+                {
+                  label: "Nomenclature Guidelines",
+                  href: `${stockCenterUrl}/research/nomenclature/${authorizationSegment}`,
+                },
+                {
+                  label: "Phenotyping",
+                  href: `${stockCenterUrl}/research/phenotype/${authorizationSegment}`,
+                },
+                {
+                  label: "Axenic Strain History",
+                  href: `${stockCenterUrl}/research/strain-history/${authorizationSegment}`,
+                },
+                {
+                  label: "Track Maxima",
+                  href: `${stockCenterUrl}/research/trackmaxima/${authorizationSegment}`,
+                },
+              ],
+            },
+          ],
+        ],
+      },
+      {
+        label: "Dicty Stock Center",
+        sections: [
+          [
+            {
+              category: some("HOME"),
+              links: [
+                {
+                  label: "Stock Center Home",
+                  href: `${stockCenterUrl}`,
+                },
+              ],
+            },
+            {
+              category: some("CATALOGS"),
+              links: [
+                {
+                  label: "Full Catalog",
+                  href: `${stockCenterUrl}${CATALOG_ROUTE}`,
+                },
+                {
+                  label: "Strains",
+                  href: `${stockCenterUrl}${STRAINS_ROUTE}`,
+                },
+                {
+                  label: "Plasmids",
+                  href: `${stockCenterUrl}${PLASMIDS_ROUTE}`,
+                },
+              ],
+            },
+          ],
+          [
+            {
+              category: some("INFORMATION"),
+              links: [
+                {
+                  label: "Ordering",
+                  href: `${stockCenterUrl}/information/order/${authorizationSegment}`,
+                },
+                {
+                  label: "Depositing Materials",
+                  href: `${stockCenterUrl}/information/deposit/${authorizationSegment}`,
+                },
+                {
+                  label: "Payment Information",
+                  href: `${stockCenterUrl}/information/payment/${authorizationSegment}`,
+                },
+                {
+                  label: "Standard Operating Procedures",
+                  href: `${stockCenterUrl}/information/sop/show`,
+                },
+                {
+                  label: "FAQ",
+                  href: `${stockCenterUrl}/information/faq/${authorizationSegment}`,
+                },
+              ],
+            },
+          ],
+        ],
+      },
+      {
+        label: "Community",
+        sections: [
+          [
+            {
+              category: some("COMMUNITY"),
+              links: [
+                {
+                  label: "Cite Us",
+                  href: `${stockCenterUrl}/community/citation/${authorizationSegment}`,
+                },
+                {
+                  label: "Dicty Annual Conferences",
+                  href: `${stockCenterUrl}/community/conference/${authorizationSegment}`,
+                },
+                {
+                  label: "Dicty Email Forum",
+                  href: `${stockCenterUrl}/community/listserv/${authorizationSegment}`,
+                },
+                {
+                  label: "Dicty Labs",
+                  href: `${stockCenterUrl}/community/labs/${authorizationSegment}`,
+                },
+                {
+                  label: "History",
+                  href: `${stockCenterUrl}/community/history/${authorizationSegment}`,
+                },
+                {
+                  label: "Jobs",
+                  href: `${stockCenterUrl}/community/jobs/${authorizationSegment}`,
+                },
+                {
+                  label: "Community Annotations",
+                  href: `${stockCenterUrl}/community/annotations/${authorizationSegment}`,
+                },
+              ],
+            },
+          ],
+        ],
+      },
+    ],
+  }
+}
+
+export { createNavbarItems }
 /** Shared sx styles applied to every nav button in the toolbar. */
 const navButtonSx = {
   textTransform: "none",
@@ -382,21 +402,19 @@ const NavbarSearch = () => {
   )
 }
 
+type NavbarAuthProperties = {
+  isAuthenticated: boolean
+  user: UserWithRoles | undefined
+}
+
 /**
  * Renders the login / logout control for the navbar.
- *
- * Kept in its own component so that the Logto hooks (`useAuthorization`,
- * `useLogto`) are only mounted when authentication is enabled — see
- * {@link DscNavbar}, which renders this component behind `AUTH_ENABLED`.
  *
  * An authenticated user gets the `LogoutButton` dropdown, everybody else gets
  * the `LoginButton` that starts the Logto sign-in flow.
  */
-const NavbarAuth = () => {
+const NavbarAuth = ({ isAuthenticated, user }: NavbarAuthProperties) => {
   const basename = import.meta.env.VITE_APP_BASENAME
-  const { isAuthenticated, user } = useAuthorization({
-    entries: AUTHORIZED_ROLES,
-  })
 
   return (
     <Box sx={authButtonSx}>
@@ -418,25 +436,20 @@ const NavbarAuth = () => {
   )
 }
 
+type DscNavbarViewProperties = {
+  isAuthorized?: boolean
+  authControl?: ReactNode
+}
+
 /**
- * Application-level navigation bar and layout wrapper for the Dicty Stock
- * Center. Renders a sticky top bar then delegates page content via
- * `<Outlet />`.
- *
- * The bar exposes:
- * - A brand link back to the home page.
- * - Individual buttons for **Catalog**, **Order Information**, **Payment
- *   Information**, **Deposit Information**, and **FAQs**.
- * - A compact search input (left of the cart) on every page except `/` and
- *   `/catalog`, which provide their own full-page search experience.
- * - A shopping-cart icon badge showing the live item count, linking to the
- *   cart page.
- *
- * This component replaces the legacy `HeaderWithAuth` + `NavbarWithAuth`
- * pair and must be rendered inside a React Router context (it uses
- * `useNavigate`, `useLocation`, and renders `<Outlet />`).
+ * Presentational shell for {@link DscNavbar}. Accepts authorization state and
+ * an optional auth control so that Logto hooks are only mounted when
+ * `AUTH_ENABLED` is `true`.
  */
-const DscNavbar = () => {
+const DscNavbarView = ({
+  isAuthorized = false,
+  authControl = <></>,
+}: DscNavbarViewProperties) => {
   const [openMenu, setOpenMenu] = useState<Option<string>>(none)
   const navigate = useNavigate()
   const { pathname } = useLocation()
@@ -450,9 +463,9 @@ const DscNavbar = () => {
     ),
   )}`
 
-  const { data: navItems } = createAuthNavbarItems(
-    import.meta.env.VITE_APP_FRONTPAGE_URL,
+  const { data: navItems } = createNavbarItems(
     import.meta.env.VITE_APP_STOCKCENTER_URL,
+    isAuthorized,
   )
 
   return (
@@ -534,14 +547,7 @@ const DscNavbar = () => {
             </Badge>
           </IconButton>
 
-          {/* Login / logout — only mounted when authentication is enabled */}
-          {pipe(
-            AUTH_ENABLED,
-            Bmatch(
-              () => <></>,
-              () => <NavbarAuth />,
-            ),
-          )}
+          {authControl}
         </Toolbar>
       </AppBar>
 
@@ -549,5 +555,50 @@ const DscNavbar = () => {
     </>
   )
 }
+
+/**
+ * Auth-aware wrapper around {@link DscNavbarView}. Kept in its own component
+ * so that the Logto hooks (`useAuthorization`, `useLogto`) are only mounted
+ * when authentication is enabled.
+ */
+const DscNavbarWithAuth = () => {
+  const { isAuthenticated, isAuthorized, user } = useAuthorization({
+    entries: AUTHORIZED_ROLES,
+  })
+
+  return (
+    <DscNavbarView
+      isAuthorized={isAuthorized}
+      authControl={<NavbarAuth isAuthenticated={isAuthenticated} user={user} />}
+    />
+  )
+}
+
+/**
+ * Application-level navigation bar and layout wrapper for the Dicty Stock
+ * Center. Renders a sticky top bar then delegates page content via
+ * `<Outlet />`.
+ *
+ * The bar exposes:
+ * - A brand link back to the home page.
+ * - Navigation dropdown menus whose editable content links point to
+ *   `/editable` when the user is authorized and `/show` otherwise.
+ * - A compact search input (left of the cart) on every page except `/` and
+ *   `/catalog`, which provide their own full-page search experience.
+ * - A shopping-cart icon badge showing the live item count, linking to the
+ *   cart page.
+ *
+ * This component replaces the legacy `HeaderWithAuth` + `NavbarWithAuth`
+ * pair and must be rendered inside a React Router context (it uses
+ * `useNavigate`, `useLocation`, and renders `<Outlet />`).
+ */
+const DscNavbar = () =>
+  pipe(
+    AUTH_ENABLED,
+    Bmatch(
+      () => <DscNavbarView />,
+      () => <DscNavbarWithAuth />,
+    ),
+  )
 
 export { DscNavbar, authButtonSx }
