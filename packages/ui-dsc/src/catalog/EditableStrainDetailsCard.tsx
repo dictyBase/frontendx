@@ -3,8 +3,8 @@ import Box from "@mui/material/Box"
 import Grid from "@mui/material/Grid"
 import Card from "@mui/material/Card"
 import List from "@mui/material/List"
-import { pipe } from "fp-ts/function"
-import { not } from "fp-ts/Predicate"
+import { pipe, flow } from "fp-ts/function"
+import { not, or } from "fp-ts/Predicate"
 import { isEmpty as SisEmpty, Ord as SOrd } from "fp-ts/string"
 import { match as Bmatch } from "fp-ts/boolean"
 import {
@@ -21,6 +21,7 @@ import {
   getOrElse as OgetOrElse,
   map as Omap,
   match as Omatch,
+  filter as Ofilter,
 } from "fp-ts/Option"
 import { StrainQuery, Phenotype } from "dicty-graphql-schema"
 import { fees } from "../fees"
@@ -216,6 +217,16 @@ const renderEditableOntologyRow = (
     ),
   )
 
+const nonemptyParentId = ({
+  id,
+}: NonNullable<NonNullable<StrainQuery["strain"]>["parent"]>) =>
+  pipe(id, not(SisEmpty))
+
+const nonemptyParentLabel = ({
+  label,
+}: NonNullable<NonNullable<StrainQuery["strain"]>["parent"]>) =>
+  pipe(label, not(SisEmpty))
+
 /**
  * Renders the Parental Strain row with link display in read mode and a dialog
  * search tool for selecting a parental strain.
@@ -231,12 +242,7 @@ const renderEditableParentRow = (
   pipe(
     parent,
     OfromNullable,
-    OflatMap(
-      OfromPredicate(
-        ({ id: parentId, label: parentLabel }) =>
-          !SisEmpty(parentLabel) || !SisEmpty(parentId),
-      ),
-    ),
+    Ofilter(or(nonemptyParentId)(nonemptyParentLabel)),
     Omatch(
       () => <AuthorizedEmptyParentalStrain id={strainId} />,
       (validParent) => (
