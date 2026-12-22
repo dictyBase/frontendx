@@ -48,6 +48,9 @@ test("StrainPhenotypeListItem component renders correctly", () => {
   expect(
     screen.queryByRole("button", { name: /edit/i }),
   ).not.toBeInTheDocument()
+  expect(
+    screen.queryByRole("button", { name: /delete/i }),
+  ).not.toBeInTheDocument()
 })
 
 test("StrainPhenotypeListItem renders Edit button and invokes onEdit with phenotype data when provided", async () => {
@@ -62,6 +65,30 @@ test("StrainPhenotypeListItem renders Edit button and invokes onEdit with phenot
 
   const editButton = screen.getByRole("button", { name: "Edit Test Phenotype" })
   expect(editButton).toBeInTheDocument()
+  expect(
+    screen.queryByRole("button", { name: /delete/i }),
+  ).not.toBeInTheDocument()
   await user.click(editButton)
   expect(onEdit).toHaveBeenCalledWith(mockData)
+})
+
+test("StrainPhenotypeListItem renders Delete button and invokes onDelete with phenotype data when provided", async () => {
+  const user = userEvent.setup()
+  const onDelete = vi.fn()
+
+  render(
+    <MemoryRouter>
+      <StrainPhenotypeListItem data={mockData} onDelete={onDelete} />
+    </MemoryRouter>,
+  )
+
+  const deleteButton = screen.getByRole("button", {
+    name: "Delete Test Phenotype",
+  })
+  expect(deleteButton).toBeInTheDocument()
+  expect(
+    screen.queryByRole("button", { name: /edit/i }),
+  ).not.toBeInTheDocument()
+  await user.click(deleteButton)
+  expect(onDelete).toHaveBeenCalledWith(mockData)
 })

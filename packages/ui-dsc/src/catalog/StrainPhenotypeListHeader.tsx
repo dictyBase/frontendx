@@ -27,6 +27,14 @@ const StrainPhenotypeListHeader = ({
     ),
   )
 
+  const phenotypeColumns = pipe(
+    editable,
+    Bmatch(
+      () => 3,
+      () => 2,
+    ),
+  )
+
   return (
     <List sx={{ padding: 0 }}>
       <ListItem
@@ -37,7 +45,7 @@ const StrainPhenotypeListHeader = ({
           fontWeight: 600,
         }}>
         <Grid container spacing={0} alignItems="center">
-          <Grid item xs={3}>
+          <Grid item xs={phenotypeColumns}>
             Phenotype
           </Grid>
           <Grid item xs={3}>
@@ -54,7 +62,7 @@ const StrainPhenotypeListHeader = ({
             Bmatch(
               () => <></>,
               () => (
-                <Grid item xs={1} sx={{ textAlign: "right" }}>
+                <Grid item xs={2} sx={{ textAlign: "right" }}>
                   Actions
                 </Grid>
               ),

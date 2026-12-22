@@ -1,8 +1,14 @@
 import { Link } from "react-router-dom"
 import { pipe } from "fp-ts/function"
-import { fromNullable as OfromNullable, match as Omatch } from "fp-ts/Option"
+import { match as Bmatch } from "fp-ts/boolean"
+import {
+  fromNullable as OfromNullable,
+  isSome,
+  match as Omatch,
+} from "fp-ts/Option"
 import Button from "@mui/material/Button"
 import Grid from "@mui/material/Grid"
+import Stack from "@mui/material/Stack"
 import Typography from "@mui/material/Typography"
 import ListItem from "@mui/material/ListItem"
 import type { Phenotype } from "dicty-graphql-schema"
@@ -18,23 +24,38 @@ type StrainPhenotypeListItemProperties = {
   data: Phenotype
   /** Optional callback triggered when the Edit action is clicked */
   onEdit?: (phenotype: Phenotype) => void
+  /** Optional callback triggered when the Delete action is clicked */
+  onDelete?: (phenotype: Phenotype) => void
 }
 
 /**
  * PhenotypeListItem handles the display of an individual
- * row of phenotype data, optionally rendering an Edit button when `onEdit` is provided.
+ * row of phenotype data, optionally rendering Edit and Delete action buttons
+ * in an Actions column when `onEdit` or `onDelete` callbacks are provided.
  *
- * @param properties - Phenotype record and optional edit handler.
+ * @param properties - Phenotype record and optional edit/delete handlers.
  * @returns The rendered StrainPhenotypeListItem component.
  */
 const StrainPhenotypeListItem = ({
   data,
   onEdit,
+  onDelete,
 }: StrainPhenotypeListItemProperties) => {
   const onEditOption = OfromNullable(onEdit)
+  const onDeleteOption = OfromNullable(onDelete)
+  const hasActions = isSome(onEditOption) || isSome(onDeleteOption)
+
+  const phenotypeColumns = pipe(
+    hasActions,
+    Bmatch(
+      () => 3,
+      () => 2,
+    ),
+  )
+
   const referenceColumns = pipe(
-    onEditOption,
-    Omatch(
+    hasActions,
+    Bmatch(
       () => 3,
       () => 2,
     ),
@@ -51,7 +72,7 @@ const StrainPhenotypeListItem = ({
         },
       }}>
       <Grid container spacing={0} alignItems="center">
-        <Grid item xs={3} sx={itemStyle}>
+        <Grid item xs={phenotypeColumns} sx={itemStyle}>
           <Typography variant="body2">
             <Link
               to={`/catalog?entity=strain&q=${encodePhenotypeParameter(
@@ -89,19 +110,45 @@ const StrainPhenotypeListItem = ({
           </Typography>
         </Grid>
         {pipe(
-          onEditOption,
-          Omatch(
+          hasActions,
+          Bmatch(
             () => <></>,
-            (handleEdit) => (
-              <Grid item xs={1} sx={{ textAlign: "right" }}>
-                <Button
-                  size="small"
-                  variant="contained"
-                  color="primary"
-                  aria-label={`Edit ${data.phenotype}`}
-                  onClick={() => handleEdit(data)}>
-                  Edit
-                </Button>
+            () => (
+              <Grid item xs={2}>
+                <Stack direction="row" spacing={1} justifyContent="flex-end">
+                  {pipe(
+                    onEditOption,
+                    Omatch(
+                      () => <></>,
+                      (handleEdit) => (
+                        <Button
+                          size="small"
+                          variant="contained"
+                          color="primary"
+                          aria-label={`Edit ${data.phenotype}`}
+                          onClick={() => handleEdit(data)}>
+                          Edit
+                        </Button>
+                      ),
+                    ),
+                  )}
+                  {pipe(
+                    onDeleteOption,
+                    Omatch(
+                      () => <></>,
+                      (handleDelete) => (
+                        <Button
+                          size="small"
+                          variant="contained"
+                          color="error"
+                          aria-label={`Delete ${data.phenotype}`}
+                          onClick={() => handleDelete(data)}>
+                          Delete
+                        </Button>
+                      ),
+                    ),
+                  )}
+                </Stack>
               </Grid>
             ),
           ),

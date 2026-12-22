@@ -10,15 +10,24 @@ import {
   some,
   getOrElse as OgetOrElse,
   map as Omap,
+  match as Omatch,
 } from "fp-ts/Option"
+import { tapIO as TEtapIO, match as TEmatch } from "fp-ts/TaskEither"
+import { of as IOof } from "fp-ts/IO"
 import { fromMount } from "@dictybase/fp-ts-loom/effect"
-import { runIO } from "@dictybase/fp-ts-loom/run"
+import { runIO, runTask } from "@dictybase/fp-ts-loom/run"
 import { Grid, Paper, Stack, Typography, Button, Dialog } from "@mui/material"
 import ControlPointIcon from "@mui/icons-material/ControlPoint"
 import { type Phenotype } from "dicty-graphql-schema"
 import { StrainPhenotypeListHeader } from "./StrainPhenotypeListHeader"
 import { StrainPhenotypeListItem } from "./StrainPhenotypeListItem"
 import { AddPhenotypeForm } from "./AddPhenotypeForm"
+import { DeletePhenotypeDialog } from "./DeletePhenotypeDialog"
+import { StrainEditErrorAlert } from "./StrainEditErrorAlert"
+import {
+  useAuthorizedDeleteStrainPhenotype,
+  type DeleteStrainPhenotypeError,
+} from "./useAuthorizedDeleteStrainPhenotype"
 import {
   OntologyFile,
   getOntologyJsonUrl,
@@ -44,8 +53,7 @@ const buildPhenotypeKey = (phenotype: Phenotype, index: number): string =>
  * EditableStrainPhenotypeList displays the list of phenotypes for a strain
  * in the editable view, or a prominent empty-state call-to-action to add a
  * phenotype when the strain currently has none. Each phenotype row includes
- * an Edit action that reuses the phenotype dialog pre-populated with the
- * selected record's values.
+ * Edit and Delete actions in the Actions column.
  *
  * @param properties - Strain ID and phenotypes array.
  * @returns The rendered EditableStrainPhenotypeList component.
@@ -57,6 +65,12 @@ const EditableStrainPhenotypeList = ({
   const [isOpen, setIsOpen] = useState(false)
   const [editingPhenotype, setEditingPhenotype] =
     useState<Option<Phenotype>>(none)
+  const [phenotypeToDelete, setPhenotypeToDelete] =
+    useState<Option<Phenotype>>(none)
+  const [deleteLoading, setDeleteLoading] = useState(false)
+  const [deleteError, setDeleteError] =
+    useState<Option<DeleteStrainPhenotypeError>>(none)
+  const deletePhenotype = useAuthorizedDeleteStrainPhenotype()
 
   useEffect(
     () =>
@@ -102,6 +116,50 @@ const EditableStrainPhenotypeList = ({
     })
   }
 
+  const handleRequestDelete = (phenotype: Phenotype) => {
+    setDeleteError(none)
+    setPhenotypeToDelete(some(phenotype))
+  }
+
+  const handleCancelDelete = () => {
+    pipe(
+      deleteLoading,
+      Bmatch(
+        () => {
+          setPhenotypeToDelete(none)
+        },
+        () => {},
+      ),
+    )
+  }
+
+  const handleConfirmDelete = (selectedPhenotype: Phenotype) => {
+    pipe(
+      deletePhenotype(strainId, selectedPhenotype),
+      TEtapIO(() =>
+        IOof(() => {
+          setDeleteLoading(true)
+          setDeleteError(none)
+        }),
+      ),
+      TEmatch(
+        (errorValue) => {
+          setDeleteError(some(errorValue))
+          setDeleteLoading(false)
+        },
+        () => {
+          setDeleteLoading(false)
+          setPhenotypeToDelete(none)
+        },
+      ),
+      runTask,
+    )
+  }
+
+  const handleCloseError = () => {
+    setDeleteError(none)
+  }
+
   const selectedPhenotype = pipe(
     editingPhenotype,
     Omap((phenotype): Phenotype | undefined => phenotype),
@@ -144,6 +202,7 @@ const EditableStrainPhenotypeList = ({
                     key={buildPhenotypeKey(phenotype, index)}
                     data={phenotype}
                     onEdit={handleOpenEdit}
+                    onDelete={handleRequestDelete}
                   />
                 )),
               )}
@@ -177,6 +236,34 @@ const EditableStrainPhenotypeList = ({
           ),
         )}
       </Dialog>
+      {pipe(
+        phenotypeToDelete,
+        Omatch(
+          () => <></>,
+          (selectedToDelete) => (
+            <DeletePhenotypeDialog
+              open
+              phenotype={selectedToDelete}
+              loading={deleteLoading}
+              onConfirm={() => handleConfirmDelete(selectedToDelete)}
+              onClose={handleCancelDelete}
+            />
+          ),
+        ),
+      )}
+      {pipe(
+        deleteError,
+        Omatch(
+          () => <></>,
+          ({ message }) => (
+            <StrainEditErrorAlert
+              open
+              message={message}
+              handleClose={handleCloseError}
+            />
+          ),
+        ),
+      )}
     </Paper>
   )
 }
