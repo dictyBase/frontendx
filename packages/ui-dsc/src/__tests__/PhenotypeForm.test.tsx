@@ -4,7 +4,7 @@ import { userEvent } from "@testing-library/user-event"
 import { MockedProvider } from "@apollo/client/testing"
 import { of as TEof, left as TEleft } from "fp-ts/TaskEither"
 import { type Phenotype, PublicationDocument } from "dicty-graphql-schema"
-import { AddPhenotypeForm } from "../catalog/AddPhenotypeForm"
+import { PhenotypeForm } from "../catalog/PhenotypeForm"
 import {
   addPhenotypeFailureError,
   updatePhenotypeFailureError,
@@ -125,7 +125,7 @@ test("renders Add Phenotype mode with empty fields and submits via add mutation"
 
   render(
     <MockedProvider mocks={publicationMocks} addTypename={false}>
-      <AddPhenotypeForm strainId={STRAIN_ID} setOpen={setOpen} />
+      <PhenotypeForm strainId={STRAIN_ID} setOpen={setOpen} />
     </MockedProvider>,
   )
 
@@ -184,7 +184,7 @@ test("renders Edit Phenotype mode pre-populated and submits via update mutation"
 
   render(
     <MockedProvider mocks={publicationMocks} addTypename={false}>
-      <AddPhenotypeForm
+      <PhenotypeForm
         strainId={STRAIN_ID}
         setOpen={setOpen}
         initialPhenotype={existingPhenotype}
@@ -249,7 +249,7 @@ test("canceling Edit Phenotype closes the dialog without invoking mutations", as
 
   render(
     <MockedProvider mocks={publicationMocks} addTypename={false}>
-      <AddPhenotypeForm
+      <PhenotypeForm
         strainId={STRAIN_ID}
         setOpen={setOpen}
         initialPhenotype={existingPhenotype}
@@ -275,7 +275,7 @@ test("reports update error and keeps form open when update mutation fails", asyn
 
   render(
     <MockedProvider mocks={publicationMocks} addTypename={false}>
-      <AddPhenotypeForm
+      <PhenotypeForm
         strainId={STRAIN_ID}
         setOpen={setOpen}
         initialPhenotype={existingPhenotype}
@@ -303,7 +303,7 @@ test("reports add error and keeps form open when add mutation fails", async () =
 
   render(
     <MockedProvider mocks={publicationMocks} addTypename={false}>
-      <AddPhenotypeForm strainId={STRAIN_ID} setOpen={setOpen} />
+      <PhenotypeForm strainId={STRAIN_ID} setOpen={setOpen} />
     </MockedProvider>,
   )
 
@@ -336,7 +336,7 @@ test("disables Save when publication reference is invalid in edit mode", async (
 
   render(
     <MockedProvider mocks={publicationMocks} addTypename={false}>
-      <AddPhenotypeForm
+      <PhenotypeForm
         strainId={STRAIN_ID}
         setOpen={setOpen}
         initialPhenotype={existingPhenotype}

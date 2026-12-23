@@ -32,7 +32,7 @@ flowchart TD
     PlasmidCatalog["/plasmids?q=&group=all|regular|goldenbraid<br/>(PlasmidCatalogPage)"]:::publicRoute
 
     StrainDetails["/strains/:id<br/>(StrainDetailsContainer)<br/>Tab 0: Details | Tab 1: Phenotypes"]:::publicRoute
-    StrainEditable["/strains/:id/editable<br/>(EditableStrainDetailsContainer)<br/>+ AddPhenotypeForm Dialog"]:::privateRoute
+    StrainEditable["/strains/:id/editable<br/>(EditableStrainDetailsContainer)<br/>+ PhenotypeForm Dialog"]:::privateRoute
     PlasmidDetails["/plasmids/:id<br/>(PlasmidDetailsContainer)<br/>Details, Sequence & Cart Action"]:::publicRoute
 
     PhenotypeIndex["/phenotypes<br/>(SearchPhenotypeContainer)<br/>Ontology Autocomplete"]:::publicRoute
@@ -272,7 +272,7 @@ flowchart TD
   EditableRoute[".../editable\n(Private EditableView)\nRead-only Preview + Last Edited Metadata"]
   EditRoute[".../edit\n(Private EditView)\nEditable Lexical Editor + useAutoSave + UpdateButton"]
   CreateRoute["/content/create\n(Private CreateContentView)\nSelect Section/Name/Subname + Lexical Editor"]
-  StrainCurateRoute["/strains/:id/editable\n(EditableStrainDetailsContainer)\nAddPhenotypeForm Modal"]
+  StrainCurateRoute["/strains/:id/editable\n(EditableStrainDetailsContainer)\nPhenotypeForm Modal"]
 
   Visitor --> EntryUrl
   Admin --> EntryUrl
@@ -288,7 +288,7 @@ flowchart TD
   CreateRoute -->|"Submit CreateContentForm"| EditableRoute
 
   Admin -->|"Curate Strain Phenotypes"| StrainCurateRoute
-  StrainCurateRoute -->|"Open Dialog & Submit AddPhenotypeForm"| StrainCurateRoute
+  StrainCurateRoute -->|"Open Dialog & Submit PhenotypeForm"| StrainCurateRoute
 ```
 
 ---
@@ -302,7 +302,7 @@ flowchart TD
 | **`/strains`** | `strains/index.tsx` | `public` | `StrainCatalogPage` (`entity="strain"`) | • As a researcher, I can browse or search specifically within strains and filter by **All Strains**, **Regular Strains**, **GWDI Strains**, or **Bacterial Strains**. |
 | **`/plasmids`** | `plasmids/index.tsx` | `public` | `PlasmidCatalogPage` (`entity="plasmid"`) | • As a researcher, I can browse or search specifically within plasmids and filter by **All Plasmids**, **Regular Plasmids**, or **Golden Braid Plasmids**. |
 | **`/strains/:id`** | `strains/[id]/index.tsx` | `public` | `StrainDetailsContainer` | • As a researcher, I can inspect a strain's descriptor, names, summary, systematic name, characteristics, genetic modification, mutagenesis method, parental strain (linked), plasmid, associated genes, genotype, species, depositor, and publications.<br/>• As a researcher, I can copy the strain ID to my clipboard, switch to the **Phenotypes** tab, and add/remove the strain from my cart. |
-| **`/strains/:id/editable`** | `strains/[id]/editable.tsx` | `public` *(Curator UI)* | `EditableStrainDetailsContainer` | • As a curator, I can view strain details and use the **Add Phenotype** dialog (`AddPhenotypeForm`) to attach new phenotype annotations (phenotype ontology term, assay, environment, note, publication reference) to a strain. |
+| **`/strains/:id/editable`** | `strains/[id]/editable.tsx` | `public` *(Curator UI)* | `EditableStrainDetailsContainer` | • As a curator, I can view strain details and use the **Add Phenotype** dialog (`PhenotypeForm`) to attach new phenotype annotations (phenotype ontology term, assay, environment, note, publication reference) to a strain. |
 | **`/plasmids/:id`** | `plasmids/[id]/index.tsx` | `public` | `PlasmidDetailsContainer` | • As a researcher, I can view a plasmid's descriptor, summary, GenBank accession number, depositor, associated genes, sequence (`PlasmidSequenceDisplay`), and publications, and add/remove the plasmid from my cart. |
 | **`/phenotypes`**<br/>**`/phenotypes/:name`** | `phenotypes/index.tsx`<br/>`phenotypes/[name].tsx` | `public` | `SearchPhenotypeContainer` | • As a researcher, I can search for a phenotype using Dicty Phenotype Ontology autocomplete (`SearchPhenotypeForm`).<br/>• As a researcher, I can browse an infinite-scrolling list of all strains annotated with that phenotype, along with their associated genes and publications, and click through to `/strains/:id`. |
 | **`/cart`** | `cart.tsx` | `public` | `CartHandler` | • As a researcher, I can review all strains and plasmids in my cart (persisted and broadcast across tabs via `atomWithBroadcast`, up to 12 items max).<br/>• As a researcher, I can see itemized fees, strain/plasmid subtotals, and the cumulative total, remove individual items, continue shopping, or proceed to checkout. |

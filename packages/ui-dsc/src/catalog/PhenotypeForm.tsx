@@ -26,7 +26,7 @@ import {
   type Phenotype,
   type UpdateStrainPhenotypeTargetInput,
 } from "dicty-graphql-schema"
-import { AddPhenotypeFormContent } from "./AddPhenotypeFormContent"
+import { PhenotypeFormContent } from "./PhenotypeFormContent"
 import {
   usePhenotypeValidation,
   type PhenotypeFormValues,
@@ -100,7 +100,7 @@ const formValuesToMutationInput = (
   notes: data.note,
 })
 
-type AddPhenotypeFormProperties = {
+type PhenotypeFormProperties = {
   /** Strain ID */
   strainId: string
   /** State setter to close the dialog */
@@ -114,13 +114,13 @@ type AddPhenotypeFormProperties = {
  * strain phenotype record.
  *
  * @param properties - Strain ID, dialog open setter, and optional initial phenotype for edit mode.
- * @returns The rendered AddPhenotypeForm component.
+ * @returns The rendered PhenotypeForm component.
  */
-const AddPhenotypeForm = ({
+const PhenotypeForm = ({
   strainId,
   setOpen,
   initialPhenotype,
-}: AddPhenotypeFormProperties) => {
+}: PhenotypeFormProperties) => {
   const initialPhenotypeOption = OfromNullable(initialPhenotype)
   const isEditMode = isSome(initialPhenotypeOption)
   const initialFormValues = pipe(
@@ -223,7 +223,7 @@ const AddPhenotypeForm = ({
             <Typography variant="h3">{heading}</Typography>
           </Grid>
           <Grid item>
-            <AddPhenotypeFormContent />
+            <PhenotypeFormContent />
           </Grid>
           <Grid item>
             <Stack direction="row" spacing={1} justifyContent="flex-end">
@@ -255,4 +255,4 @@ const AddPhenotypeForm = ({
   )
 }
 
-export { AddPhenotypeForm, type AddPhenotypeFormProperties }
+export { PhenotypeForm, type PhenotypeFormProperties }
