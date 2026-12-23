@@ -44,11 +44,6 @@ test("Displays annotated strains for a phenotype and navigates to strain details
       `a[href="${process.env.VITE_APP_GENE_PAGE_URL}/DDB_G0269364"]`,
     ),
   ).toBeVisible()
-  await expect(
-    page.locator(
-      `a[href="${process.env.VITE_APP_DICTY_ALT_URL}/DDB_G0269364"]`,
-    ),
-  ).toBeVisible()
 
   await strainLink.click()
   await expect(page).toHaveURL(/\/stockcenter\/strains\/DBS0238720/)

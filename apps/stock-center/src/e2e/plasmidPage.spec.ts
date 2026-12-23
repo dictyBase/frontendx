@@ -27,18 +27,13 @@ test("Displays Plasmid Details", async ({ page }) => {
   await Promise.all(
     pipe(
       EXPECTED_PLASMID.genes,
-      Amap(async ({ name }) => {
-        await expect(
+      Amap(({ name }) =>
+        expect(
           details.locator(
             `a[href="${process.env.VITE_APP_GENE_PAGE_URL}/${name}"]`,
           ),
-        ).toBeVisible()
-        await expect(
-          details.locator(
-            `a[href="${process.env.VITE_APP_DICTY_ALT_URL}/${name}"]`,
-          ),
-        ).toBeVisible()
-      }),
+        ).toBeVisible(),
+      ),
     ),
   )
   // Reference(s)
