@@ -15,6 +15,7 @@ import {
   mockPublicationQuery,
   mockUpdateStrainMutation,
   mockAddStrainPhenotypeMutation,
+  mockUpdateStrainPhenotypeMutation,
   mockListStockSuggestionsQuery,
   mockSearchStocksQuery,
   mockListStrainsWithPhenotypeQuery,
@@ -336,7 +337,37 @@ const handlers = [
         addStrainPhenotype: {
           id: variables.strainId,
           label: "test_strain_label",
-          phenotypes: [{ ...variables.input, publication: mockPublication }],
+          phenotypes: [
+            {
+              phenotype: variables.input.phenotype,
+              environment: variables.input.environment,
+              assay: variables.input.assay,
+              note: variables.input.notes,
+              publication: mockPublication,
+            },
+          ],
+        },
+      },
+    })
+  }),
+  mockUpdateStrainPhenotypeMutation(async ({ variables }) => {
+    await wait(1500)
+    return HttpResponse.json({
+      data: {
+        updateStrainPhenotype: {
+          id: variables.strainId,
+          label: "test_strain_label",
+          phenotypes: [
+            {
+              phenotype:
+                variables.payload.phenotype ?? variables.target.phenotype,
+              environment:
+                variables.payload.environment ?? variables.target.environment,
+              assay: variables.payload.assay ?? variables.target.assay,
+              note: variables.payload.notes ?? variables.target.notes,
+              publication: mockPublication,
+            },
+          ],
         },
       },
     })
