@@ -1,7 +1,12 @@
 import { Link } from "react-router-dom"
+import { pipe } from "fp-ts/function"
+import { fromNullable as OfromNullable, match as Omatch } from "fp-ts/Option"
 import Grid from "@mui/material/Grid"
+import IconButton from "@mui/material/IconButton"
+import Tooltip from "@mui/material/Tooltip"
 import Typography from "@mui/material/Typography"
 import ListItem from "@mui/material/ListItem"
+import CancelIcon from "@mui/icons-material/Cancel"
 import type { Phenotype } from "dicty-graphql-schema"
 import { PublicationDisplay } from "./PublicationDisplay"
 import { encodePhenotypeParameter } from "../utils/encodePhenotypeParameter"
@@ -13,16 +18,21 @@ const itemStyle = {
 type Properties = {
   /** Phenotype data object */
   data: Phenotype
+  /** Optional handler invoked when the delete button is clicked */
+  onDelete?: (phenotype: Phenotype) => void
 }
 
 /**
  * PhenotypeListItem handles the display of an individual
- * row of phenotype data.
+ * row of phenotype data, optionally rendering a delete action button.
+ *
+ * @param properties - Phenotype data and optional delete callback.
+ * @returns The rendered StrainPhenotypeListItem component.
  */
-
-const StrainPhenotypeListItem = ({ data }: Properties) => (
+const StrainPhenotypeListItem = ({ data, onDelete }: Properties) => (
   <ListItem
     sx={{
+      position: "relative",
       borderBottom: "1px solid rgba(224, 224, 224, 1)",
       paddingLeft: "8px",
       paddingRight: "8px",
@@ -61,7 +71,19 @@ const StrainPhenotypeListItem = ({ data }: Properties) => (
           )}
         </Typography>
       </Grid>
-      <Grid item xs={3} sx={itemStyle}>
+      <Grid
+        item
+        xs={3}
+        sx={{
+          paddingRight: pipe(
+            onDelete,
+            OfromNullable,
+            Omatch(
+              () => "4px",
+              () => "32px",
+            ),
+          ),
+        }}>
         <Typography component="span" variant="body2">
           {data.publication && (
             <PublicationDisplay publication={data.publication} />
@@ -69,6 +91,25 @@ const StrainPhenotypeListItem = ({ data }: Properties) => (
         </Typography>
       </Grid>
     </Grid>
+    {pipe(
+      onDelete,
+      OfromNullable,
+      Omatch(
+        () => <></>,
+        (handleDelete) => (
+          <Tooltip title="Delete phenotype">
+            <IconButton
+              color="error"
+              size="small"
+              aria-label={`Delete phenotype ${data.phenotype}`}
+              onClick={() => handleDelete(data)}
+              sx={{ position: "absolute", top: 4, right: 4 }}>
+              <CancelIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
+        ),
+      ),
+    )}
   </ListItem>
 )
 
