@@ -4,19 +4,19 @@ import { PhenotypeLeftPanel } from "./PhenotypeLeftPanel"
 import { PublicationReferencePanel } from "./PublicationReferencePanel"
 
 const gridItemSizingLeft: { [key: string]: GridSize } = {
-  xs: 5,
-  sm: 5,
-  md: 5,
-  lg: 5,
-  xl: 5,
+  xs: 6,
+  sm: 6,
+  md: 6,
+  lg: 6,
+  xl: 6,
 }
 
 const gridItemSizingRight: { [key: string]: GridSize } = {
-  xs: 7,
-  sm: 7,
-  md: 7,
-  lg: 7,
-  xl: 7,
+  xs: 6,
+  sm: 6,
+  md: 6,
+  lg: 6,
+  xl: 6,
 }
 
 /**

@@ -83,6 +83,7 @@ const EnvironmentAutocomplete = () => {
           variant="outlined"
           error={hasError}
           helperText={helperText}
+          multiline
         />
       )}
     />

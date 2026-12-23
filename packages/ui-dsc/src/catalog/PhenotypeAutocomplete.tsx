@@ -78,6 +78,7 @@ const PhenotypeAutocomplete = () => {
         <TextField
           {...parameters}
           name="phenotype"
+          multiline
           size="small"
           label="* Phenotype"
           variant="outlined"

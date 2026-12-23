@@ -83,6 +83,7 @@ const AssayAutocomplete = () => {
           variant="outlined"
           error={hasError}
           helperText={helperText}
+          multiline
         />
       )}
     />
