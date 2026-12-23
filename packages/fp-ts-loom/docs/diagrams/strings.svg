@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1284 496" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="strings-title strings-desc" id="strings-root">
+      <title id="strings-title">String functions: built from</title>
+      <desc id="strings-desc">The join functions fold the named separator monoids, which separatorMonoid makes. concatFields, mapNonEmpty and collapseWhitespace use fp-ts function, Option and string.</desc>
+      <defs>
+      <style>#strings-root { font-family: 'Geist',system-ui,sans-serif; color: #2d3142; }</style>
+        <marker id="strings-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+      </defs>
+      <rect width="100%" height="100%" fill="#f5f5f5"/>
+      <path d="M 160,128 V 172 Q 160,180 168,180 H 388 Q 396,180 396,188 V 332 Q 396,340 404,340 H 476 Q 484,340 484,348 V 368" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#strings-arrow)"/>
+<path d="M 360,128 V 148 Q 360,156 368,156 H 376 Q 384,156 384,164 V 296 Q 384,304 392,304 H 552 Q 560,304 560,312 V 368" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#strings-arrow)"/>
+<path d="M 553,128 V 160 Q 553,168 561,168 H 732 Q 740,168 740,176 V 220" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#strings-arrow)"/>
+<path d="M 627,128 V 136 Q 627,144 635,144 H 876 Q 884,144 884,152 V 308 Q 884,316 876,316 H 782 Q 774,316 774,324 V 368" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#strings-arrow)"/>
+<path d="M 1112,128 V 184 Q 1112,192 1104,192 H 880 Q 872,192 872,200 V 320 Q 872,328 864,328 H 831 Q 823,328 823,336 V 368" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#strings-arrow)"/>
+<path d="M 496,276 V 284 Q 496,292 504,292 H 717 Q 725,292 725,300 V 368" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#strings-arrow)"/>
+<line x1="616" y1="248.0" x2="576" y2="248.0" stroke="#4f5d75" stroke-width="1" marker-end="url(#strings-arrow)"/>
+<rect x="80" y="72" width="160" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="80" y="72" width="160" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="88" y="78" width="23" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="99.5" y="87" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+<text x="160.0" y="110" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">concatFields</text>
+<rect x="280" y="72" width="160" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="280" y="72" width="160" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="288" y="78" width="23" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="299.5" y="87" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+<text x="360.0" y="110" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">mapNonEmpty</text>
+<rect x="480" y="72" width="220" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="480" y="72" width="220" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="488" y="78" width="23" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="499.5" y="87" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+<text x="590.0" y="110" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">joinSpace · joinComma …</text>
+<rect x="740" y="72" width="240" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="740" y="72" width="240" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="748" y="78" width="23" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="759.5" y="87" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+<text x="860.0" y="106" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">wrap</text>
+<text x="860.0" y="121" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">parens · brackets · quote · period</text>
+<rect x="1020" y="72" width="184" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="1020" y="72" width="184" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="1028" y="78" width="23" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="1039.5" y="87" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+<text x="1112.0" y="110" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">collapseWhitespace</text>
+<rect x="416" y="220" width="160" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="416" y="220" width="160" height="56" rx="6" fill="#2d3142" stroke="#4f5d75" stroke-width="0.8" fill-opacity="0.05"/>
+<rect x="424" y="226" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="438.0" y="235" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">BASE</text>
+<rect x="540" y="226" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="554" y="235" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">1 IN</text>
+<text x="496.0" y="258" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">separatorMonoid</text>
+<rect x="616" y="220" width="248" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="616" y="220" width="248" height="56" rx="6" fill="#2d3142" stroke="#4f5d75" stroke-width="0.8" fill-opacity="0.05"/>
+<rect x="624" y="226" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="638.0" y="235" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">BASE</text>
+<rect x="828" y="226" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="842" y="235" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">1 IN</text>
+<text x="740.0" y="258" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Space · Comma · MiddleDot …</text>
+<rect x="408" y="368" width="228" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="408" y="368" width="228" height="56" rx="6" fill="#2d3142" stroke="#2d3142" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"/>
+<rect x="416" y="374" width="33" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="432.5" y="383" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">FP-TS</text>
+<rect x="600" y="374" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="614" y="383" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">2 IN</text>
+<text x="522.0" y="402" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">function · Option</text>
+<text x="522.0" y="417" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">getMonoid · flow · fromPredicate</text>
+<rect x="676" y="368" width="196" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="676" y="368" width="196" height="56" rx="6" fill="#2d3142" stroke="#2d3142" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"/>
+<rect x="684" y="374" width="33" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="700.5" y="383" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">FP-TS</text>
+<rect x="836" y="374" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="850" y="383" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">3 IN</text>
+<text x="774.0" y="402" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Monoid · string</text>
+<text x="774.0" y="417" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">concatAll · isEmpty · trim</text>
+<line x1="40" y1="452" x2="1244" y2="452" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.10"/>
+<rect x="40" y="468" width="16" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="64" y="477" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Function in this section</text>
+<rect x="240" y="468" width="16" height="12" rx="2" fill="#2d3142" stroke="#4f5d75" stroke-width="0.8" fill-opacity="0.05"/>
+<text x="264" y="477" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">fp-ts-loom base value</text>
+<rect x="440" y="468" width="16" height="12" rx="2" fill="#2d3142" stroke="#2d3142" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"/>
+<text x="464" y="477" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">fp-ts function</text>
+<text x="640" y="477" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif" font-style="italic">An arrow points from a function to a part that it uses. Badges count users.</text>
+    </svg>

@@ -84,6 +84,49 @@ test("joinNodes omits separator for empty and singleton arrays and separates mul
   expect(multipleResult.container.textContent).toBe("First · Second · Third")
 })
 
+test("intercalateNode drops an empty operand together with its separator", () => {
+  const { concat } = intercalateNode(<span>{MIDDLE_DOT}</span>)
+  const { empty } = MonoidNode
+  const first = <span>DBS01</span>
+  const second = <span>DBS02</span>
+
+  const leftIdentity = render(<div>{concat(empty, first)}</div>)
+  const rightIdentity = render(<div>{concat(first, empty)}</div>)
+  const leftGrouped = render(<div>{concat(concat(first, empty), second)}</div>)
+  const rightGrouped = render(<div>{concat(first, concat(empty, second))}</div>)
+
+  expect(leftIdentity.container.textContent).toBe("DBS01")
+  expect(rightIdentity.container.textContent).toBe("DBS01")
+  expect(leftGrouped.container.textContent).toBe("DBS01 · DBS02")
+  expect(rightGrouped.container.textContent).toBe(
+    leftGrouped.container.textContent,
+  )
+  expect(concat(empty, empty)).toBe(empty)
+})
+
+test("joinNodes skips missing nodes from fromOptionNode and whenNode", () => {
+  const joinWithDot = joinNodes(<span>{MIDDLE_DOT}</span>)
+
+  const result = render(
+    <div>
+      {joinWithDot([
+        fromOptionNode(Onone),
+        <span key="first">First</span>,
+        fromOptionNode(Onone),
+        whenNode(false)(() => <span>Hidden</span>),
+        <span key="second">Second</span>,
+        fromOptionNode(Onone),
+      ])}
+    </div>,
+  )
+  const allMissing = render(
+    <div>{joinWithDot([fromOptionNode(Onone), fromOptionNode(Onone)])}</div>,
+  )
+
+  expect(result.container.textContent).toBe("First · Second")
+  expect(allMissing.container.textContent).toBe("")
+})
+
 test("fromOptionNode renders Some node and empty fragment for None", () => {
   const someResult = render(
     <div>{fromOptionNode(Osome(<span>Present</span>))}</div>,

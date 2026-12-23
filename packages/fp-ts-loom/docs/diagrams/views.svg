@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1328 372" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="views-title views-desc" id="views-root">
+      <title id="views-title">View functions: built from</title>
+      <desc id="views-desc">The view functions lift node monoids into Reader. foldViews and intercalateViews use the view monoids. wrapView, contramapView and guardView use Reader and Option directly.</desc>
+      <defs>
+      <style>#views-root { font-family: 'Geist',system-ui,sans-serif; color: #2d3142; }</style>
+        <marker id="views-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+      </defs>
+      <rect width="100%" height="100%" fill="#f5f5f5"/>
+      <path d="M 136,128 V 184 Q 136,192 144,192 H 332 Q 340,192 340,200 V 244" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#views-arrow)"/>
+<path d="M 192,128 V 160 Q 192,168 200,168 H 535 a 6,6 0 0,1 12,0 H 584 Q 592,168 592,176 V 244" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#views-arrow)"/>
+<path d="M 368,128 V 148 Q 368,156 376,156 H 535 a 6,6 0 0,1 12,0 H 660 Q 668,156 668,164 V 244" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#views-arrow)"/>
+<path d="M 541,128 V 172 Q 541,180 533,180 H 416 Q 408,180 408,188 V 244" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#views-arrow)"/>
+<path d="M 595,128 V 136 Q 595,144 603,144 H 843 Q 851,144 851,152 V 244" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#views-arrow)"/>
+<path d="M 968,128 V 196 Q 968,204 960,204 H 926 Q 918,204 918,212 V 244" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#views-arrow)"/>
+<path d="M 1168,128 V 208 Q 1168,216 1160,216 H 993 Q 985,216 985,224 V 244" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#views-arrow)"/>
+<line x1="516" y1="272.0" x2="476" y2="272.0" stroke="#4f5d75" stroke-width="1" marker-end="url(#views-arrow)"/>
+<line x1="744" y1="272.0" x2="784" y2="272.0" stroke="#4f5d75" stroke-width="1" marker-end="url(#views-arrow)"/>
+<rect x="80" y="72" width="168" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="80" y="72" width="168" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="88" y="78" width="23" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="99.5" y="87" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+<text x="164.0" y="110" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">intercalateViews</text>
+<rect x="288" y="72" width="160" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="288" y="72" width="160" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="296" y="78" width="23" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="307.5" y="87" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+<text x="368.0" y="110" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">foldViews</text>
+<rect x="488" y="72" width="160" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="488" y="72" width="160" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="496" y="78" width="23" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="507.5" y="87" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+<text x="568.0" y="110" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">guardView</text>
+<rect x="688" y="72" width="160" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="688" y="72" width="160" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="696" y="78" width="23" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="707.5" y="87" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+<text x="768.0" y="106" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">wrapViewWith</text>
+<text x="768.0" y="121" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">ContextualWrapper</text>
+<rect x="888" y="72" width="160" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="888" y="72" width="160" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="896" y="78" width="23" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="907.5" y="87" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+<text x="968.0" y="110" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">wrapView</text>
+<rect x="1088" y="72" width="160" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="1088" y="72" width="160" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<rect x="1096" y="78" width="23" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="1107.5" y="87" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+<text x="1168.0" y="110" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">contramapView</text>
+<rect x="272" y="244" width="204" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="272" y="244" width="204" height="56" rx="6" fill="#2d3142" stroke="#4f5d75" stroke-width="0.8" fill-opacity="0.05"/>
+<rect x="280" y="250" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="294.0" y="259" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">BASE</text>
+<rect x="440" y="250" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="454" y="259" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">3 IN</text>
+<text x="374.0" y="278" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Node monoids</text>
+<text x="374.0" y="293" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">MonoidNode · intercalateNode</text>
+<rect x="516" y="244" width="228" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="516" y="244" width="228" height="56" rx="6" fill="#2d3142" stroke="#4f5d75" stroke-width="0.8" fill-opacity="0.05"/>
+<rect x="524" y="250" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="538.0" y="259" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">BASE</text>
+<rect x="708" y="250" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="722" y="259" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">2 IN</text>
+<text x="630.0" y="278" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">View monoids</text>
+<text x="630.0" y="293" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">getViewMonoid · getViewSemigroup</text>
+<rect x="784" y="244" width="268" height="56" rx="6" fill="#f5f5f5"/>
+<rect x="784" y="244" width="268" height="56" rx="6" fill="#2d3142" stroke="#2d3142" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"/>
+<rect x="792" y="250" width="33" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="808.5" y="259" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">FP-TS</text>
+<rect x="1016" y="250" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+<text x="1030" y="259" fill="#2d3142" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">4 IN</text>
+<text x="918.0" y="278" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Reader · Option</text>
+<text x="918.0" y="293" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">getMonoid · map · local · fromPredicate</text>
+<line x1="40" y1="328" x2="1288" y2="328" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.10"/>
+<rect x="40" y="344" width="16" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="64" y="353" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Function in this section</text>
+<rect x="240" y="344" width="16" height="12" rx="2" fill="#2d3142" stroke="#4f5d75" stroke-width="0.8" fill-opacity="0.05"/>
+<text x="264" y="353" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">fp-ts-loom base value</text>
+<rect x="440" y="344" width="16" height="12" rx="2" fill="#2d3142" stroke="#2d3142" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"/>
+<text x="464" y="353" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">fp-ts function</text>
+<text x="640" y="353" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif" font-style="italic">An arrow points from a function to a part that it uses. Badges count users.</text>
+    </svg>
