@@ -21,7 +21,7 @@ import ControlPointIcon from "@mui/icons-material/ControlPoint"
 import { type Phenotype } from "dicty-graphql-schema"
 import { StrainPhenotypeListHeader } from "./StrainPhenotypeListHeader"
 import { StrainPhenotypeListItem } from "./StrainPhenotypeListItem"
-import { AddPhenotypeForm } from "./AddPhenotypeForm"
+import { PhenotypeForm } from "./PhenotypeForm"
 import { DeletePhenotypeDialog } from "./DeletePhenotypeDialog"
 import { StrainEditErrorAlert } from "./StrainEditErrorAlert"
 import {
@@ -227,7 +227,7 @@ const EditableStrainPhenotypeList = ({
           Bmatch(
             () => <></>,
             () => (
-              <AddPhenotypeForm
+              <PhenotypeForm
                 setOpen={handleSetOpen}
                 strainId={strainId}
                 initialPhenotype={selectedPhenotype}
