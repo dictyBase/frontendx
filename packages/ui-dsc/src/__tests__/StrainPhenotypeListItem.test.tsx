@@ -1,5 +1,6 @@
-import { test, expect } from "vitest"
+import { vi, test, expect } from "vitest"
 import { render, screen } from "@testing-library/react"
+import { userEvent } from "@testing-library/user-event"
 import { Phenotype, Publication } from "dicty-graphql-schema"
 import { MemoryRouter } from "react-router-dom"
 import { StrainPhenotypeListItem } from "../catalog/StrainPhenotypeListItem"
@@ -44,4 +45,23 @@ test("StrainPhenotypeListItem component renders correctly", () => {
 
   const publicationTitle = screen.getByText(/Test Publication/)
   expect(publicationTitle).toBeInTheDocument()
+  expect(
+    screen.queryByRole("button", { name: /edit/i }),
+  ).not.toBeInTheDocument()
+})
+
+test("StrainPhenotypeListItem renders Edit button and invokes onEdit with phenotype data when provided", async () => {
+  const user = userEvent.setup()
+  const onEdit = vi.fn()
+
+  render(
+    <MemoryRouter>
+      <StrainPhenotypeListItem data={mockData} onEdit={onEdit} />
+    </MemoryRouter>,
+  )
+
+  const editButton = screen.getByRole("button", { name: "Edit Test Phenotype" })
+  expect(editButton).toBeInTheDocument()
+  await user.click(editButton)
+  expect(onEdit).toHaveBeenCalledWith(mockData)
 })

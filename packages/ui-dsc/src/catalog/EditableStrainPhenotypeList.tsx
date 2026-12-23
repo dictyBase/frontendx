@@ -2,12 +2,20 @@ import { useEffect, useState } from "react"
 import { Ord as sOrd } from "fp-ts/string"
 import { pipe } from "fp-ts/function"
 import { contramap, Ord } from "fp-ts/lib/Ord"
-import { sort, map, match as Amatch } from "fp-ts/Array"
+import { sort, mapWithIndex, match as Amatch } from "fp-ts/Array"
+import { match as Bmatch } from "fp-ts/boolean"
+import {
+  type Option,
+  none,
+  some,
+  getOrElse as OgetOrElse,
+  map as Omap,
+} from "fp-ts/Option"
 import { fromMount } from "@dictybase/fp-ts-loom/effect"
 import { runIO } from "@dictybase/fp-ts-loom/run"
 import { Grid, Paper, Stack, Typography, Button, Dialog } from "@mui/material"
 import ControlPointIcon from "@mui/icons-material/ControlPoint"
-import { Phenotype } from "dicty-graphql-schema"
+import { type Phenotype } from "dicty-graphql-schema"
 import { StrainPhenotypeListHeader } from "./StrainPhenotypeListHeader"
 import { StrainPhenotypeListItem } from "./StrainPhenotypeListItem"
 import { AddPhenotypeForm } from "./AddPhenotypeForm"
@@ -29,10 +37,15 @@ const byPhenotype: Ord<Phenotype> = pipe(
   contramap((phenotype) => phenotype.phenotype),
 )
 
+const buildPhenotypeKey = (phenotype: Phenotype, index: number): string =>
+  `${phenotype.phenotype}-${phenotype.publication?.id ?? ""}-${index}`
+
 /**
  * EditableStrainPhenotypeList displays the list of phenotypes for a strain
  * in the editable view, or a prominent empty-state call-to-action to add a
- * phenotype when the strain currently has none.
+ * phenotype when the strain currently has none. Each phenotype row includes
+ * an Edit action that reuses the phenotype dialog pre-populated with the
+ * selected record's values.
  *
  * @param properties - Strain ID and phenotypes array.
  * @returns The rendered EditableStrainPhenotypeList component.
@@ -42,6 +55,8 @@ const EditableStrainPhenotypeList = ({
   phenotypes,
 }: EditableStrainPhenotypeListProperties) => {
   const [isOpen, setIsOpen] = useState(false)
+  const [editingPhenotype, setEditingPhenotype] =
+    useState<Option<Phenotype>>(none)
 
   useEffect(
     () =>
@@ -56,12 +71,43 @@ const EditableStrainPhenotypeList = ({
     [],
   )
 
-  const handleClick = () => {
+  const handleOpenAdd = () => {
+    setEditingPhenotype(none)
     setIsOpen(true)
   }
+
+  const handleOpenEdit = (phenotype: Phenotype) => {
+    setEditingPhenotype(some(phenotype))
+    setIsOpen(true)
+  }
+
   const handleClose = () => {
     setIsOpen(false)
+    setEditingPhenotype(none)
   }
+
+  const handleSetOpen: typeof setIsOpen = (nextState) => {
+    setIsOpen((previousOpen) => {
+      const resolvedOpen = pipe(
+        typeof nextState === "function",
+        Bmatch(
+          () => nextState as boolean,
+          () => (nextState as (previous: boolean) => boolean)(previousOpen),
+        ),
+      )
+      if (!resolvedOpen) {
+        setEditingPhenotype(none)
+      }
+      return resolvedOpen
+    })
+  }
+
+  const selectedPhenotype = pipe(
+    editingPhenotype,
+    Omap((phenotype): Phenotype | undefined => phenotype),
+    OgetOrElse((): Phenotype | undefined => undefined),
+  )
+
   return (
     <Paper sx={{ width: "100%" }}>
       {pipe(
@@ -82,21 +128,22 @@ const EditableStrainPhenotypeList = ({
                 variant="contained"
                 size="large"
                 startIcon={<ControlPointIcon />}
-                onClick={handleClick}>
+                onClick={handleOpenAdd}>
                 Add Phenotype
               </Button>
             </Stack>
           ),
           (nonEmptyPhenotypes) => (
             <>
-              <StrainPhenotypeListHeader />
+              <StrainPhenotypeListHeader editable />
               {pipe(
                 nonEmptyPhenotypes,
                 sort(byPhenotype),
-                map((phenotype) => (
+                mapWithIndex((index, phenotype) => (
                   <StrainPhenotypeListItem
-                    key={phenotype.phenotype}
+                    key={buildPhenotypeKey(phenotype, index)}
                     data={phenotype}
+                    onEdit={handleOpenEdit}
                   />
                 )),
               )}
@@ -106,7 +153,7 @@ const EditableStrainPhenotypeList = ({
                     color="primary"
                     variant="contained"
                     startIcon={<ControlPointIcon />}
-                    onClick={handleClick}>
+                    onClick={handleOpenAdd}>
                     Add Phenotype
                   </Button>
                 </Grid>
@@ -116,7 +163,19 @@ const EditableStrainPhenotypeList = ({
         ),
       )}
       <Dialog open={isOpen} onClose={handleClose}>
-        <AddPhenotypeForm setOpen={setIsOpen} strainId={strainId} />
+        {pipe(
+          isOpen,
+          Bmatch(
+            () => <></>,
+            () => (
+              <AddPhenotypeForm
+                setOpen={handleSetOpen}
+                strainId={strainId}
+                initialPhenotype={selectedPhenotype}
+              />
+            ),
+          ),
+        )}
       </Dialog>
     </Paper>
   )
