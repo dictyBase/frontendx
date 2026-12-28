@@ -550,7 +550,6 @@ const EditableStrainDetailsCard = ({
               <EditableStrainPhenotypeList
                 strainId={data.id}
                 phenotypes={phenotypes as Array<Phenotype>}
-                disableRowActions
               />
             </TabPanel>
           </List>

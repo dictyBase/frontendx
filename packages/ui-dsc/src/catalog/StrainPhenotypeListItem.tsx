@@ -26,8 +26,6 @@ type StrainPhenotypeListItemProperties = {
   onEdit?: (phenotype: Phenotype) => void
   /** Optional callback triggered when the Delete action is clicked */
   onDelete?: (phenotype: Phenotype) => void
-  /** Whether the Edit and Delete action buttons are disabled */
-  disabled?: boolean
 }
 
 /**
@@ -35,14 +33,13 @@ type StrainPhenotypeListItemProperties = {
  * row of phenotype data, optionally rendering Edit and Delete action buttons
  * in an Actions column when `onEdit` or `onDelete` callbacks are provided.
  *
- * @param properties - Phenotype record, optional edit/delete handlers, and disabled flag.
+ * @param properties - Phenotype record and optional edit/delete handlers.
  * @returns The rendered StrainPhenotypeListItem component.
  */
 const StrainPhenotypeListItem = ({
   data,
   onEdit,
   onDelete,
-  disabled = false,
 }: StrainPhenotypeListItemProperties) => {
   const onEditOption = OfromNullable(onEdit)
   const onDeleteOption = OfromNullable(onDelete)
@@ -129,7 +126,7 @@ const StrainPhenotypeListItem = ({
                           variant="contained"
                           color="primary"
                           aria-label={`Edit ${data.phenotype}`}
-                          disabled={disabled}
+                          disabled
                           onClick={() => handleEdit(data)}>
                           Edit
                         </Button>
@@ -146,7 +143,7 @@ const StrainPhenotypeListItem = ({
                           variant="contained"
                           color="error"
                           aria-label={`Delete ${data.phenotype}`}
-                          disabled={disabled}
+                          disabled
                           onClick={() => handleDelete(data)}>
                           Delete
                         </Button>
