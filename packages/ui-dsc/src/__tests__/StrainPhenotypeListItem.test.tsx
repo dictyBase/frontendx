@@ -92,3 +92,26 @@ test("StrainPhenotypeListItem renders Delete button and invokes onDelete with ph
   await user.click(deleteButton)
   expect(onDelete).toHaveBeenCalledWith(mockData)
 })
+
+test("StrainPhenotypeListItem disables Edit and Delete buttons when disabled is true", () => {
+  const onEdit = vi.fn()
+  const onDelete = vi.fn()
+
+  render(
+    <MemoryRouter>
+      <StrainPhenotypeListItem
+        data={mockData}
+        onEdit={onEdit}
+        onDelete={onDelete}
+        disabled
+      />
+    </MemoryRouter>,
+  )
+
+  expect(
+    screen.getByRole("button", { name: "Edit Test Phenotype" }),
+  ).toBeDisabled()
+  expect(
+    screen.getByRole("button", { name: "Delete Test Phenotype" }),
+  ).toBeDisabled()
+})

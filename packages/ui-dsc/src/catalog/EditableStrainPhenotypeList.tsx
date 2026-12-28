@@ -39,6 +39,8 @@ type EditableStrainPhenotypeListProperties = {
   strainId: string
   /** List of phenotypes associated with the strain */
   phenotypes: Array<Phenotype>
+  /** Whether row-level Edit and Delete action buttons are disabled */
+  disableRowActions?: boolean
 }
 
 const byPhenotype: Ord<Phenotype> = pipe(
@@ -55,12 +57,13 @@ const buildPhenotypeKey = (phenotype: Phenotype, index: number): string =>
  * phenotype when the strain currently has none. Each phenotype row includes
  * Edit and Delete actions in the Actions column.
  *
- * @param properties - Strain ID and phenotypes array.
+ * @param properties - Strain ID, phenotypes array, and optional disableRowActions flag.
  * @returns The rendered EditableStrainPhenotypeList component.
  */
 const EditableStrainPhenotypeList = ({
   strainId,
   phenotypes,
+  disableRowActions = false,
 }: EditableStrainPhenotypeListProperties) => {
   const [isOpen, setIsOpen] = useState(false)
   const [editingPhenotype, setEditingPhenotype] =
@@ -203,6 +206,7 @@ const EditableStrainPhenotypeList = ({
                     data={phenotype}
                     onEdit={handleOpenEdit}
                     onDelete={handleRequestDelete}
+                    disabled={disableRowActions}
                   />
                 )),
               )}
