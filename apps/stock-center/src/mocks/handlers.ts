@@ -30,6 +30,7 @@ import {
 import { EXPECTED_STRAIN, EXPECTED_PLASMID } from "../e2e/utils/expectedData"
 import { generateListStrainDataOfLength } from "./listStrainData"
 import { generateListPlasmidDataOfLength } from "./listPlasmidData"
+import { logtoHandlers } from "./logto"
 
 const STRAIN_TYPENAME = "Strain" as const
 const PLASMID_TYPENAME = "Plasmid" as const
@@ -136,6 +137,7 @@ const mockStockCounts = {
 }
 
 const handlers = [
+  ...logtoHandlers,
   http.get("*/v1/stocks/counts", () => HttpResponse.json(mockStockCounts)),
   mockStrainListQuery(({ variables }) => {
     const { cursor, limit, filter } = variables
