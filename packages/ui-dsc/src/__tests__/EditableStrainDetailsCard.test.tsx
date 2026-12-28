@@ -253,6 +253,6 @@ test("If the strain has 1 or more phenotypes, render a `Phenotypes` tab with dis
   ).toBeDisabled()
   expect(
     screen.getByRole("button", { name: /delete abolished sporulation/i }),
-  ).toBeDisabled()
+  ).toBeInTheDocument()
   expect(screen.getByRole("button", { name: /add phenotype/i })).toBeEnabled()
 })

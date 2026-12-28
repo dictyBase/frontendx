@@ -143,7 +143,6 @@ const StrainPhenotypeListItem = ({
                           variant="contained"
                           color="error"
                           aria-label={`Delete ${data.phenotype}`}
-                          disabled
                           onClick={() => handleDelete(data)}>
                           Delete
                         </Button>
