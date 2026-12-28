@@ -406,11 +406,7 @@ const strainRowsGenerator = (
   {
     id: 4,
     title: "Strain Characteristics",
-    content: renderEditableCharacteristicsRow(
-      data.id,
-      data.characteristics,
-      true,
-    ),
+    content: renderEditableCharacteristicsRow(data.id, data.characteristics),
   },
   {
     id: 5,
@@ -421,7 +417,6 @@ const strainRowsGenerator = (
       "Genetic Modification",
       OntologyFile.GENETIC_MODIFICATION,
       data.genetic_modification,
-      true,
     ),
   },
   {
@@ -433,7 +428,6 @@ const strainRowsGenerator = (
       "Mutagenesis Method",
       OntologyFile.MUTAGENESIS_METHOD,
       data.mutagenesis_method,
-      true,
     ),
   },
   {
@@ -454,7 +448,7 @@ const strainRowsGenerator = (
   {
     id: 10,
     title: "Genotype",
-    content: renderEditableGenotypeRow(data.id, data.genotypes, true),
+    content: renderEditableGenotypeRow(data.id, data.genotypes),
   },
   {
     id: 11,
