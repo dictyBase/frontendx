@@ -234,7 +234,7 @@ test("If the strain has 0 phenotypes, still renders the `Phenotypes` tab and pro
   ).toBeInTheDocument()
 })
 
-test("If the strain has 1 or more phenotypes, render a `Phenotypes` tab", () => {
+test("If the strain has 1 or more phenotypes, render a `Phenotypes` tab with disabled row Edit and Delete buttons", () => {
   render(
     <MockedProvider addTypename={false}>
       <MemoryRouter>
@@ -248,4 +248,11 @@ test("If the strain has 1 or more phenotypes, render a `Phenotypes` tab", () => 
   )
 
   expect(screen.getByText(/Phenotypes/)).toBeInTheDocument()
+  expect(
+    screen.getByRole("button", { name: /edit abolished sporulation/i }),
+  ).toBeDisabled()
+  expect(
+    screen.getByRole("button", { name: /delete abolished sporulation/i }),
+  ).toBeDisabled()
+  expect(screen.getByRole("button", { name: /add phenotype/i })).toBeEnabled()
 })

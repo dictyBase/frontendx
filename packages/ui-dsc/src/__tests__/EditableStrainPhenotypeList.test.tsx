@@ -263,3 +263,25 @@ test("displays error alert when phenotype deletion fails", async () => {
     await screen.findByText(phenotypeDeleteFailureError.message),
   ).toBeInTheDocument()
 })
+
+test("disables row Edit and Delete buttons while keeping Add Phenotype enabled when disableRowActions is true", () => {
+  render(
+    <MockedProvider addTypename={false}>
+      <MemoryRouter>
+        <EditableStrainPhenotypeList
+          strainId={strainWithPhenotype.id}
+          phenotypes={strainWithPhenotype.phenotypes as Array<Phenotype>}
+          disableRowActions
+        />
+      </MemoryRouter>
+    </MockedProvider>,
+  )
+
+  expect(
+    screen.getByRole("button", { name: /edit abolished sporulation/i }),
+  ).toBeDisabled()
+  expect(
+    screen.getByRole("button", { name: DELETE_ABOLISHED_LABEL }),
+  ).toBeDisabled()
+  expect(screen.getByRole("button", { name: /add phenotype/i })).toBeEnabled()
+})
