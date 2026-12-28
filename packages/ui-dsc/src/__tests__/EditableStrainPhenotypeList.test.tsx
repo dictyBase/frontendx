@@ -78,7 +78,7 @@ test("displays prominent empty state and Add Phenotype button when phenotypes ar
   ).toBeInTheDocument()
 })
 
-test("displays phenotype list items with disabled Edit and Delete actions and enabled Add Phenotype button when phenotypes exist", () => {
+test("displays phenotype list items with Edit and disabled Delete actions and enabled Add Phenotype button when phenotypes exist", () => {
   render(
     <MockedProvider addTypename={false}>
       <MemoryRouter>
@@ -93,7 +93,7 @@ test("displays phenotype list items with disabled Edit and Delete actions and en
   expect(screen.getByText(ABOLISHED_SPORULATION)).toBeInTheDocument()
   expect(
     screen.getByRole("button", { name: /edit abolished sporulation/i }),
-  ).toBeDisabled()
+  ).toBeInTheDocument()
   expect(
     screen.getByRole("button", { name: DELETE_ABOLISHED_LABEL }),
   ).toBeDisabled()

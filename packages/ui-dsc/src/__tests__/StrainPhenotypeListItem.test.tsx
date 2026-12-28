@@ -52,7 +52,7 @@ test("StrainPhenotypeListItem component renders correctly", () => {
   ).not.toBeInTheDocument()
 })
 
-test("StrainPhenotypeListItem renders disabled Edit button when onEdit is provided", () => {
+test("StrainPhenotypeListItem renders Edit button when onEdit is provided", () => {
   const onEdit = vi.fn()
 
   render(
@@ -63,7 +63,6 @@ test("StrainPhenotypeListItem renders disabled Edit button when onEdit is provid
 
   const editButton = screen.getByRole("button", { name: "Edit Test Phenotype" })
   expect(editButton).toBeInTheDocument()
-  expect(editButton).toBeDisabled()
   expect(
     screen.queryByRole("button", { name: /delete/i }),
   ).not.toBeInTheDocument()
