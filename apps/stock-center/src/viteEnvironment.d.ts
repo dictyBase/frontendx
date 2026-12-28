@@ -2,7 +2,11 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
+  VITE_LOGTO_ENDPOINT: string
   VITE_LOGTO_APPID: string
+  VITE_APP_LOGTO_API_FIRST_RESOURCE: string
+  VITE_APP_LOGTO_API_SECOND_RESOURCE: string
+  VITE_MOCK_AUTH?: string
   VITE_APP_BASENAME: string
   VITE_APP_FRONTPAGE_URL: string
   VITE_APP_STOCKCENTER_URL: string

@@ -6,7 +6,7 @@ const mockPhenotypes = [
     assay: "confocal microscopy",
     publication: {
       id: "11084033",
-      pubDate: "2000-11-17T00:00:00.000Z",
+      pub_date: "2000-11-17T00:00:00.000Z",
       title:
         "Myosin I phosphorylation is increased by chemotactic stimulation.",
       journal: "The Journal of biological chemistry",
@@ -35,7 +35,7 @@ const mockPhenotypes = [
     environment: "during development",
     publication: {
       id: "11084033",
-      pubDate: "2000-11-17T00:00:00.000Z",
+      pub_date: "2000-11-17T00:00:00.000Z",
       title:
         "Myosin I phosphorylation is increased by chemotactic stimulation.",
       journal: "The Journal of biological chemistry",
@@ -62,7 +62,7 @@ const mockPhenotypes = [
     note: "",
     publication: {
       id: "11084033",
-      pubDate: "2000-11-17T00:00:00.000Z",
+      pub_date: "2000-11-17T00:00:00.000Z",
       title:
         "Myosin I phosphorylation is increased by chemotactic stimulation.",
       journal: "The Journal of biological chemistry",
