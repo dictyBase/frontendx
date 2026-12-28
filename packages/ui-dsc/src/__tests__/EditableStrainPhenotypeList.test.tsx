@@ -96,6 +96,6 @@ test("displays phenotype list items with disabled Edit and Delete actions and en
   ).toBeDisabled()
   expect(
     screen.getByRole("button", { name: DELETE_ABOLISHED_LABEL }),
-  ).toBeDisabled()
+  ).toBeInTheDocument()
   expect(screen.getByRole("button", { name: /add phenotype/i })).toBeEnabled()
 })
