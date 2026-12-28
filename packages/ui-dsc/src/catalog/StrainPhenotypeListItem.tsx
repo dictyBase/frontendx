@@ -126,7 +126,6 @@ const StrainPhenotypeListItem = ({
                           variant="contained"
                           color="primary"
                           aria-label={`Edit ${data.phenotype}`}
-                          disabled
                           onClick={() => handleEdit(data)}>
                           Edit
                         </Button>
