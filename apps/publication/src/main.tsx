@@ -33,7 +33,25 @@ const PublicationApp = () => (
   </AppProviders>
 )
 
-const container = document.querySelector("#root")
-if (!container) throw new Error("Failed to find the root element")
-const root = createRoot(container)
-root.render(<PublicationApp />)
+/**
+ * Bootstraps the publication application, enabling the MSW service worker when
+ * `VITE_APP_DEPLOY_ENV === "mock"` before mounting React.
+ *
+ * @returns Promise resolving after the application root has been rendered.
+ */
+const main = async () => {
+  if (import.meta.env.VITE_APP_DEPLOY_ENV === "mock") {
+    const { worker } = await import("./mocks/browser")
+    await worker.start({
+      serviceWorker: {
+        url: "/publication/mockServiceWorker.js",
+      },
+    })
+  }
+  const container = document.querySelector("#root")
+  if (!container) throw new Error("Failed to find the root element")
+  const root = createRoot(container)
+  root.render(<PublicationApp />)
+}
+
+main()

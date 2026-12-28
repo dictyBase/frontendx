@@ -1,4 +1,4 @@
-import { HttpResponse } from "msw"
+import { http, HttpResponse } from "msw"
 import { match } from "ts-pattern"
 import {
   mockGeneGeneralInformationSummaryQuery,
@@ -31,7 +31,18 @@ const SAD_A_GENE = "sadA"
 const PIA_A_GENE = "piaA"
 const ADA_2_GENE = "ada2"
 
+const MOCK_STORAGE_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"></svg>'
+
 const handlers = [
+  http.get(
+    "https://storage.dictybase.dev/*",
+    () =>
+      new HttpResponse(MOCK_STORAGE_SVG, {
+        status: 200,
+        headers: { "Content-Type": "image/svg+xml" },
+      }),
+  ),
   mockGeneGeneralInformationSummaryQuery(({ variables }) => {
     const geneGeneralInformation = match(variables.gene)
       .with(NUM_A_GENE_ID, () => EXPECTED_GENERAL_INFO)

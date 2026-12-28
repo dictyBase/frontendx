@@ -31,7 +31,7 @@ pipe(
   pages,
   Amap(({ group, pageName }) => {
     test(`${pageName} page is properly rendered`, async ({ page }) => {
-      await page.goto("/stockcenter")
+      await page.goto("/stockcenter/")
       await page.getByRole("navigation").filter({ hasText: group }).hover()
       await page
         .getByRole("tooltip")
@@ -54,7 +54,7 @@ test("Redirects unauthenticated user from /information/order to /information/ord
 test("Standard Operating Procedures page renders embedded PDF viewer and download link", async ({
   page,
 }) => {
-  await page.goto("/stockcenter")
+  await page.goto("/stockcenter/")
   await page
     .getByRole("navigation")
     .filter({ hasText: "Dicty Stock Center" })

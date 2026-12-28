@@ -17,6 +17,7 @@ import {
   mockAddStrainPhenotypeMutation,
   mockUpdateStrainPhenotypeMutation,
   mockListStockSuggestionsQuery,
+  mockRecentStockSearchesQuery,
   mockSearchStocksQuery,
   mockListStrainsWithPhenotypeQuery,
   mockContentBySlugQuery,
@@ -136,8 +137,19 @@ const mockStockCounts = {
   },
 }
 
+const MOCK_STORAGE_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"></svg>'
+
 const handlers = [
   ...logtoHandlers,
+  http.get(
+    "https://storage.dictybase.dev/*",
+    () =>
+      new HttpResponse(MOCK_STORAGE_SVG, {
+        status: 200,
+        headers: { "Content-Type": "image/svg+xml" },
+      }),
+  ),
   http.get("*/v1/stocks/counts", () => HttpResponse.json(mockStockCounts)),
   mockStrainListQuery(({ variables }) => {
     const { cursor, limit, filter } = variables
@@ -213,6 +225,13 @@ const handlers = [
             },
           ],
         },
+      },
+    }),
+  ),
+  mockRecentStockSearchesQuery(() =>
+    HttpResponse.json({
+      data: {
+        recentStockSearches: [],
       },
     }),
   ),

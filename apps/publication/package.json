@@ -6,6 +6,7 @@
   "homepage": "/publication",
   "scripts": {
     "dev": "vite --port 5173",
+    "dev:mock": "yarn dev --mode mock",
     "build": "tsc && vite build",
     "serve": "vite preview --port 3000",
     "coverage": "vitest --coverage",
@@ -59,6 +60,7 @@
     "@vitest/coverage-v8": "4.x",
     "eslint-config-custom": "*",
     "husky": "8",
+    "msw": "2.x",
     "prettier": "3.*",
     "react-docgen-typescript": "^2.2.2",
     "source-map-explorer": "^2.5.3",
@@ -75,5 +77,8 @@
     "extends": [
       "custom"
     ]
+  },
+  "msw": {
+    "workerDirectory": "public"
   }
 }

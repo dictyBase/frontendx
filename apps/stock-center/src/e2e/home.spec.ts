@@ -1,9 +1,10 @@
 import { test, expect } from "@dictybase/playwright-config"
 
+const HOME_PATH = "/stockcenter/"
 const SEARCH_TERM = "axe"
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("stockcenter")
+  await page.goto(HOME_PATH)
 })
 
 test("The cart button navigates the user to their cart", async ({ page }) => {
@@ -65,11 +66,11 @@ test("Catalog category cards navigate to full, strain, and plasmid catalogs", as
   await page.getByRole("button", { name: "Full Catalog" }).click()
   await expect(page).toHaveURL(/\/stockcenter\/catalog/)
 
-  await page.goto("stockcenter")
+  await page.goto(HOME_PATH)
   await page.getByRole("button", { name: "Strain Catalog" }).click()
   await expect(page).toHaveURL(/\/stockcenter\/strains\?group=all/)
 
-  await page.goto("stockcenter")
+  await page.goto(HOME_PATH)
   await page.getByRole("button", { name: "Plasmid Catalog" }).click()
   await expect(page).toHaveURL(/\/stockcenter\/plasmids\?group=all/)
 })
