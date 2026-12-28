@@ -112,7 +112,7 @@ test("Renders gene links and publication references with Edit button", () => {
   expect(screen.getByTestId("publication-display")).toBeInTheDocument()
 })
 
-test("Disables editing buttons for Systematic Name, Strain Characteristics, Genetic Modification, Mutagenesis Method, and Genotype", () => {
+test("Disables editing button for Systematic Name and enables editing controls for Strain Characteristics, Genetic Modification, Mutagenesis Method, and Genotype", () => {
   render(
     <MockedProvider addTypename={false}>
       <MemoryRouter>
@@ -134,25 +134,25 @@ test("Disables editing buttons for Systematic Name, Strain Characteristics, Gene
   const strainCharacteristicsRow = getDetailRow(STRAIN_CHARACTERISTICS_TITLE)
   expect(
     within(strainCharacteristicsRow).getByRole("button", { name: /^create$/i }),
-  ).toBeDisabled()
+  ).toBeEnabled()
 
   const geneticModificationRow = getDetailRow(GENETIC_MODIFICATION_TITLE)
   expect(
     within(geneticModificationRow).getByRole("button", { name: /^edit$/i }),
-  ).toBeDisabled()
+  ).toBeEnabled()
 
   const mutagenesisMethodRow = getDetailRow(MUTAGENESIS_METHOD_TITLE)
   expect(
     within(mutagenesisMethodRow).getByRole("button", { name: /^edit$/i }),
-  ).toBeDisabled()
+  ).toBeEnabled()
 
   const genotypeRow = getDetailRow(GENOTYPE_TITLE)
   expect(
     within(genotypeRow).getByRole("button", { name: /^edit$/i }),
-  ).toBeDisabled()
+  ).toBeEnabled()
 })
 
-test("Disables Create buttons when Strain Characteristics, Genetic Modification, Mutagenesis Method, and Genotype are empty", () => {
+test("Enables Create buttons when Strain Characteristics, Genetic Modification, Mutagenesis Method, and Genotype are empty", () => {
   render(
     <MockedProvider addTypename={false}>
       <MemoryRouter>
@@ -174,22 +174,22 @@ test("Disables Create buttons when Strain Characteristics, Genetic Modification,
   const strainCharacteristicsRow = getDetailRow(STRAIN_CHARACTERISTICS_TITLE)
   expect(
     within(strainCharacteristicsRow).getByRole("button", { name: /^create$/i }),
-  ).toBeDisabled()
+  ).toBeEnabled()
 
   const geneticModificationRow = getDetailRow(GENETIC_MODIFICATION_TITLE)
   expect(
     within(geneticModificationRow).getByRole("button", { name: /^create$/i }),
-  ).toBeDisabled()
+  ).toBeEnabled()
 
   const mutagenesisMethodRow = getDetailRow(MUTAGENESIS_METHOD_TITLE)
   expect(
     within(mutagenesisMethodRow).getByRole("button", { name: /^create$/i }),
-  ).toBeDisabled()
+  ).toBeEnabled()
 
   const genotypeRow = getDetailRow(GENOTYPE_TITLE)
   expect(
     within(genotypeRow).getByRole("button", { name: /^create$/i }),
-  ).toBeDisabled()
+  ).toBeEnabled()
 })
 
 test("Displays strain ID in Systematic Name field with disabled Edit button when systematic_name is empty", () => {
