@@ -71,11 +71,13 @@ const mockPublicationData = {
   id: PUBLICATION_ID,
   pub_date: "2000-11-17T00:00:00.000Z",
   title: "Myosin I phosphorylation is increased by chemotactic stimulation.",
+  abstract: "",
   journal: "The Journal of biological chemistry",
   volume: "276",
+  issue: "",
   pages: "5235-5239",
   doi: "10.1074/jbc.m008319200",
-  authors: [{ last_name: "Gliksman" }],
+  authors: [{ initials: "", last_name: "Gliksman" }],
 }
 
 const existingPhenotype: Phenotype = {
@@ -154,10 +156,12 @@ test("renders Add Phenotype mode with empty fields and submits via add mutation"
   )
 
   const noteInput = screen.getByLabelText("Note")
-  await user.type(noteInput, "new note")
+  await user.click(noteInput)
+  await user.paste("new note")
 
   const referenceInput = screen.getByLabelText(REFERENCE_LABEL)
-  await user.type(referenceInput, PUBLICATION_ID)
+  await user.click(referenceInput)
+  await user.paste(PUBLICATION_ID)
   await user.tab()
 
   await waitFor(() => {
@@ -216,7 +220,7 @@ test("renders Edit Phenotype mode pre-populated and submits via update mutation"
 
   const noteInput = screen.getByLabelText("Note")
   await user.clear(noteInput)
-  await user.type(noteInput, "updated spore note")
+  await user.paste("updated spore note")
 
   await user.click(saveButton)
 
@@ -259,7 +263,7 @@ test("canceling Edit Phenotype closes the dialog without invoking mutations", as
 
   const noteInput = screen.getByLabelText("Note")
   await user.clear(noteInput)
-  await user.type(noteInput, "discarded change")
+  await user.paste("discarded change")
 
   await user.click(screen.getByRole("button", { name: "Cancel" }))
 
@@ -314,7 +318,8 @@ test("reports add error and keeps form open when add mutation fails", async () =
   )
 
   const referenceInput = screen.getByLabelText(REFERENCE_LABEL)
-  await user.type(referenceInput, PUBLICATION_ID)
+  await user.click(referenceInput)
+  await user.paste(PUBLICATION_ID)
   await user.tab()
 
   const addButton = screen.getByRole("button", { name: "Add" })
@@ -351,7 +356,7 @@ test("disables Save when publication reference is invalid in edit mode", async (
 
   const referenceInput = screen.getByLabelText(REFERENCE_LABEL)
   await user.clear(referenceInput)
-  await user.type(referenceInput, "99999999")
+  await user.paste("99999999")
   await user.tab()
 
   expect(
