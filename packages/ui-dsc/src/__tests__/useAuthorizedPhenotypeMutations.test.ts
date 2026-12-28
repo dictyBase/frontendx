@@ -9,6 +9,7 @@ import {
 import {
   useAuthorizedAddStrainPhenotype,
   useAuthorizedUpdateStrainPhenotype,
+  phenotypeUserInfoError,
   phenotypeAccessTokenError,
   addPhenotypeFailureError,
   updatePhenotypeFailureError,
@@ -31,11 +32,13 @@ vi.mock("dicty-graphql-schema", async () => {
 
 const STRAIN_ID = "DBS0350966"
 const MOCK_TOKEN = "mock-access-token"
+const MOCK_USER_EMAIL = "curator@dictybase.org"
 const MOCK_RESOURCE = "https://content.dictybase.dev/api"
 const ABOLISHED_SPORULATION = "abolished sporulation"
 const DECREASED_SPORULATION = "decreased sporulation"
 
 const mockGetAccessToken = vi.fn()
+const mockFetchUserInfo = vi.fn()
 const mockAddPhenotype = vi.fn()
 const mockUpdatePhenotype = vi.fn()
 
@@ -43,6 +46,7 @@ beforeEach(() => {
   vi.clearAllMocks()
 
   mockGetAccessToken.mockResolvedValue(MOCK_TOKEN)
+  mockFetchUserInfo.mockResolvedValue({ email: MOCK_USER_EMAIL })
   mockAddPhenotype.mockResolvedValue({
     data: {
       addStrainPhenotype: { id: STRAIN_ID, label: "spaA-", phenotypes: [] },
@@ -56,6 +60,7 @@ beforeEach(() => {
 
   vi.mocked(useLogto).mockReturnValue({
     getAccessToken: mockGetAccessToken,
+    fetchUserInfo: mockFetchUserInfo,
   } as unknown as ReturnType<typeof useLogto>)
 
   vi.mocked(useAddStrainPhenotypeMutation).mockReturnValue([
@@ -73,7 +78,7 @@ afterEach(() => {
   vi.unstubAllEnvs()
 })
 
-test("adds strain phenotype with authorized token", async () => {
+test("adds strain phenotype with authorized token and user email as created_by", async () => {
   const input = {
     phenotype: ABOLISHED_SPORULATION,
     environment: "on non-nutrient agar",
@@ -91,11 +96,43 @@ test("adds strain phenotype with authorized token", async () => {
       },
     }),
   )
+  expect(mockFetchUserInfo).toHaveBeenCalled()
   expect(mockGetAccessToken).toHaveBeenCalledWith(MOCK_RESOURCE)
   expect(mockAddPhenotype).toHaveBeenCalledWith({
-    variables: { strainId: STRAIN_ID, input },
+    variables: {
+      strainId: STRAIN_ID,
+      input: { ...input, created_by: MOCK_USER_EMAIL },
+    },
     context: { headers: { Authorization: `Bearer ${MOCK_TOKEN}` } },
   })
+})
+
+test("returns phenotypeUserInfoError when fetchUserInfo rejects on add", async () => {
+  mockFetchUserInfo.mockRejectedValueOnce(new Error("User info error"))
+
+  const { result } = renderHook(() => useAuthorizedAddStrainPhenotype())
+  const addResult = await result.current(STRAIN_ID, {
+    phenotype: ABOLISHED_SPORULATION,
+    publication: "11084033",
+  })()
+
+  expect(addResult).toEqual(left(phenotypeUserInfoError))
+  expect(mockGetAccessToken).not.toHaveBeenCalled()
+  expect(mockAddPhenotype).not.toHaveBeenCalled()
+})
+
+test("returns phenotypeUserInfoError when user info has no email on add", async () => {
+  mockFetchUserInfo.mockResolvedValueOnce({ name: "Curator" })
+
+  const { result } = renderHook(() => useAuthorizedAddStrainPhenotype())
+  const addResult = await result.current(STRAIN_ID, {
+    phenotype: ABOLISHED_SPORULATION,
+    publication: "11084033",
+  })()
+
+  expect(addResult).toEqual(left(phenotypeUserInfoError))
+  expect(mockGetAccessToken).not.toHaveBeenCalled()
+  expect(mockAddPhenotype).not.toHaveBeenCalled()
 })
 
 test("returns phenotypeAccessTokenError when getAccessToken rejects on add", async () => {

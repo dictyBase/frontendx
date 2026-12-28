@@ -22,7 +22,6 @@ import {
 import { match as TEmatch } from "fp-ts/TaskEither"
 import { FormProvider, type SubmitHandler } from "react-hook-form"
 import {
-  type AddStrainPhenotypeInput,
   type Phenotype,
   type UpdateStrainPhenotypeTargetInput,
 } from "dicty-graphql-schema"
@@ -34,6 +33,7 @@ import {
 import {
   useAuthorizedAddStrainPhenotype,
   useAuthorizedUpdateStrainPhenotype,
+  type AuthorizedAddStrainPhenotypeInput,
   type PhenotypeMutationError,
 } from "./useAuthorizedPhenotypeMutations"
 import { StrainEditErrorAlert } from "./StrainEditErrorAlert"
@@ -90,9 +90,17 @@ const phenotypeToTargetInput = (
   ),
 })
 
+/**
+ * Maps validated phenotype form values into the GraphQL input shape shared by
+ * add and update phenotype mutations (`created_by` is injected by the
+ * authorized add mutation hook).
+ *
+ * @param data - Validated form values from `PhenotypeForm`.
+ * @returns Input payload for phenotype mutations.
+ */
 const formValuesToMutationInput = (
   data: PhenotypeFormValues,
-): AddStrainPhenotypeInput => ({
+): AuthorizedAddStrainPhenotypeInput => ({
   phenotype: data.phenotype,
   environment: data.environment,
   assay: data.assay,
